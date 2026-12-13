@@ -399,15 +399,22 @@ function trailer(id) {
   });
   video.replaceChildren(btn);
 }
-fetch('/api/site').then((r) => r.json()).then((site) => {
-  const list = Array.isArray(site.creators) ? site.creators : [];
+// No creators yet: their section and menu links stay hidden until one is added in the admin panel.
+function showCreators(list) {
+  const none = !list.length;
+  $$('.creators-teaser, a[href="/creators"]').forEach((n) => { n.hidden = none; });
   for (const box of $$('[data-creators]')) {
     const limit = box.dataset.creators === 'all' ? list.length : Number(box.dataset.creators);
     box.replaceChildren(...(list.length ? list.slice(0, limit).map(creatorCard) : [emptyCreators()]));
     watch(box);
   }
+  placeLine();
+}
+showCreators([]);
+fetch('/api/site').then((r) => r.json()).then((site) => {
+  showCreators(Array.isArray(site.creators) ? site.creators : []);
   trailer(site.trailer);
-}).catch(() => $$('[data-creators]').forEach((box) => { box.replaceChildren(emptyCreators()); watch(box); }));
+}).catch(() => {});
 
 /* ================= Start ================= */
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';

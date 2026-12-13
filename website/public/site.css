@@ -148,7 +148,6 @@ main, .foot { position: relative; z-index: 1; }
 .ticker span { color: transparent; font: 600 clamp(40px, 6vw, 84px)/1 var(--display); letter-spacing: -.03em; -webkit-text-stroke: 1px #ffffff40; transition: color .4s; }
 .ticker span:hover { color: var(--accent-light); -webkit-text-stroke-color: transparent; }
 .ticker b { color: var(--accent); font-size: 28px; text-shadow: 0 0 20px var(--accent); }
-@keyframes run { to { transform: translateX(-50%); } }
 
 /* ---------- Pinned horizontal rail ---------- */
 .rail { position: relative; height: 420vh; margin-top: 120px; }
@@ -162,6 +161,19 @@ main, .foot { position: relative; z-index: 1; }
 .rail-card figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-top: 20px; }
 .rail-card b { font: 600 26px var(--display); letter-spacing: -.02em; }
 .rail-card span { color: var(--muted); }
+
+/* ---------- Marquee of shots ---------- */
+.marquee-wrap { position: relative; overflow: hidden; padding: 40px 0 70px; }
+.marquee { position: relative; display: grid; gap: 18px; padding: 80px 0; transform: perspective(1800px) rotateX(16deg) rotate(-5deg) scale(1.1); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.marquee::before { content: ""; position: absolute; inset: -40% -10%; z-index: -1; background: repeating-linear-gradient(115deg, transparent 0 220px, #ffffff0d 220px 221px); }
+.track { display: flex; gap: 18px; width: max-content; padding-right: 18px; animation: run 70s linear infinite; }
+.track > span { display: contents; }
+.track.reverse { animation-direction: reverse; animation-duration: 80s; }
+.track img { width: clamp(260px, 27vw, 420px); aspect-ratio: 16 / 9.6; object-fit: cover; object-position: top left; border-radius: 16px; box-shadow: 0 0 0 1px #ffffff17, 0 24px 50px #000a, 0 0 60px -30px color-mix(in srgb, var(--accent) 60%, transparent); transition: transform .5s var(--spring), filter .4s; }
+.track.reverse img { filter: brightness(.92); }
+.marquee:hover .track { animation-play-state: paused; }
+.track img:hover { transform: scale(1.06) translateY(-6px); filter: brightness(1.12); }
+@keyframes run { to { transform: translateX(-50%); } }
 
 /* ---------- Themes ---------- */
 .themes { margin-top: 160px; }
@@ -296,7 +308,7 @@ main, .foot { position: relative; z-index: 1; }
 
 /* ---------- Inner pages ---------- */
 .page { min-height: 100vh; }
-.page[hidden] { display: none; }
+[hidden] { display: none !important; }
 .page-head { padding: 150px 0 70px; }
 .page-head.center { display: grid; justify-items: center; text-align: center; }
 .page-head.center .lead { margin-inline: auto; }
