@@ -1,8 +1,10 @@
-/** The menu as a dock at the bottom of the window (Settings → Look → Menu). Icons grow under the mouse and can be dragged into another order. */
+/** The menu as a dock at the bottom of the window (Settings → Look → Menu). 
+ * Every page is a leaning bar of ice, like the bars of the logo. The bars rise in a wave under the mouse and can be dragged into another order. */
 const ORDER_KEY = 'dockOrder';
 const DRAG_START = 6;
 
-type Item = { button: HTMLButtonElement; page: string; scale: number; speed: number };
+/** rise: how far the bar stands out right now, in icon sizes. */
+type Item = { button: HTMLButtonElement; page: string; rise: number; speed: number };
 type Drag = { item: Item; pointer: number; startX: number; startY: number; grabX: number; x: number; y: number; moving: boolean };
 
 let dock: HTMLElement | undefined;
@@ -41,7 +43,7 @@ export function resetDockOrder() {
 
 const wake = () => { if (!frame) { before = performance.now(); frame = requestAnimationFrame(tick); } };
 
-/** Every icon follows its wanted size like a small spring; the loop stops once nothing moves. */
+/** Every bar follows its wanted height like a small spring; the loop stops once nothing moves. */
 function tick(now: number) {
   frame = 0;
   if (!dock) return;
@@ -49,18 +51,18 @@ function tick(now: number) {
   before = now;
   const size = number('--dock-size', 46);
   const zoom = number('--dock-zoom', 0);
-  const reach = size * 2.9;
+  const reach = size * 3.4;
   const centres = items.map(({ button }) => { const box = button.getBoundingClientRect(); return box.left + box.width / 2; });
   let busy = false;
   items.forEach((item, index) => {
     const distance = mouse === undefined || drag?.moving || calm() ? reach : Math.min(reach, Math.abs(mouse - centres[index]));
-    const wanted = 1 + zoom * (Math.cos(Math.PI * distance / reach) + 1) / 2;
+    const wanted = zoom * (Math.cos(Math.PI * distance / reach) + 1) / 2 + (item.button.hasAttribute('aria-current') ? .16 : 0);
     for (let step = 0; step < 4; step += 1) {
-      item.speed += ((wanted - item.scale) * 420 - item.speed * 30) * time / 4;
-      item.scale += item.speed * time / 4;
+      item.speed += ((wanted - item.rise) * 360 - item.speed * 19) * time / 4;
+      item.rise += item.speed * time / 4;
     }
-    if (Math.abs(wanted - item.scale) < .001 && Math.abs(item.speed) < .01) { item.scale = wanted; item.speed = 0; } else busy = true;
-    item.button.style.setProperty('--s', item.scale.toFixed(4));
+    if (Math.abs(wanted - item.rise) < .001 && Math.abs(item.speed) < .01) { item.rise = wanted; item.speed = 0; } else busy = true;
+    item.button.style.setProperty('--rise', item.rise.toFixed(4));
   });
   if (drag?.moving) { carry(drag); busy = true; }
   if (busy) { before = now; frame = requestAnimationFrame(tick); }
@@ -119,12 +121,15 @@ function drop() {
   wake();
 }
 
-function bounce(button: HTMLElement) {
+/** A click pushes the bar up and the push runs on through its neighbours. */
+function ripple(from: Item) {
   if (calm()) return;
-  button.querySelector('.dock-tile')?.animate([
-    { transform: 'translateY(0)' }, { transform: 'translateY(-17px)', offset: .28, easing: 'ease-in' }, { transform: 'translateY(0)', offset: .55, easing: 'ease-out' },
-    { transform: 'translateY(-6px)', offset: .75, easing: 'ease-in' }, { transform: 'translateY(0)' },
-  ], { duration: 620, easing: 'ease-out' });
+  const start = items.indexOf(from);
+  for (const item of items) {
+    const distance = Math.abs(items.indexOf(item) - start);
+    if (distance > 5) continue;
+    setTimeout(() => { item.speed += 7.5 * .62 ** distance; wake(); }, distance * 42);
+  }
 }
 
 export function startDock(open: (page: string) => void) {
@@ -154,10 +159,10 @@ export function startDock(open: (page: string) => void) {
     label.textContent = name;
     label.setAttribute('aria-hidden', 'true');
     button.append(tile, label);
-    const item: Item = { button, page, scale: 1, speed: 0 };
+    const item: Item = { button, page, rise: 0, speed: 0 };
     button.addEventListener('click', (event) => {
       if (dragged) { event.preventDefault(); event.stopPropagation(); return; }
-      bounce(button);
+      ripple(item);
       open(page);
     });
     // The same with the keyboard: Alt and an arrow.
@@ -177,6 +182,7 @@ export function startDock(open: (page: string) => void) {
     const mirror = () => {
       if (source.hasAttribute('aria-current')) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
+      wake();
     };
     new MutationObserver(mirror).observe(source, { attributes: true, attributeFilter: ['aria-current'] });
     mirror();
@@ -191,8 +197,7 @@ export function startDock(open: (page: string) => void) {
       drag.y = event.clientY;
       if (!drag.moving && Math.hypot(drag.x - drag.startX, drag.y - drag.startY) > DRAG_START) {
         drag.moving = true;
-        // The icon shrinks back to its normal size in the hand, so it is held in the middle.
-        drag.grabX = number('--dock-size', 46) / 2;
+        drag.grabX = drag.startX - slot(drag.item.button);
         dock!.setPointerCapture(drag.pointer);
         dock!.classList.add('dragging');
         drag.item.button.classList.add('held');

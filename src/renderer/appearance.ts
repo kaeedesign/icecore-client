@@ -6,8 +6,8 @@ type Appearance = {
   accent: string; glowLeft: string; glowRight: string; background: string;
   glow: number; darkness: number; wallpaperOpacity: number; wallpaperBlur: number;
   panel: number; panelBlur: number; radius: number; scale: number;
-  font: string; sidebar: string; cards: string;
-  /** The menu at the side, or as a dock at the bottom with icons of dockSize pixels that grow by dockZoom percent under the mouse. */
+  font: string; cards: string;
+  /** The menu at the side, or as a dock at the bottom with icons of dockSize pixels whose bars rise by dockZoom percent under the mouse. */
   nav: string; dockSize: number; dockZoom: number;
   compact: boolean; photos: boolean; motion: boolean; plainText: boolean;
   /** The theme picked last, by name; and whether the window is fully dark with every theme (Midnight always is). */
@@ -21,7 +21,7 @@ const defaults: Appearance = {
   accent: '#6fc3ff', glowLeft: '#2a7dff', glowRight: '#a02fe8', background: '#040507',
   glow: 100, darkness: 78, wallpaperOpacity: 60, wallpaperBlur: 0,
   panel: 100, panelBlur: 18, radius: 16, scale: 100,
-  font: 'DM Sans', sidebar: 'left', cards: 'medium',
+  font: 'DM Sans', cards: 'medium',
   nav: 'side', dockSize: 46, dockZoom: 60,
   compact: false, photos: true, motion: true, plainText: false,
   theme: 'Ice', solid: false,
@@ -94,7 +94,6 @@ function apply() {
   set('--dock-size', `${current.dockSize}px`);
   set('--dock-zoom', String(current.dockZoom / 100));
   root.dataset.nav = current.nav === 'dock' ? 'dock' : 'side';
-  root.dataset.sidebar = current.sidebar;
   root.dataset.cards = current.cards;
   root.toggleAttribute('data-compact', current.compact);
   root.toggleAttribute('data-no-photos', !current.photos);
@@ -212,7 +211,7 @@ export function renderAppearance(root: HTMLElement, notify: (text: string) => vo
     input.addEventListener('change', () => change({ [key]: Number(input.value) }));
     return [input, output];
   };
-  const choice = (key: 'font' | 'sidebar' | 'cards', options: Array<[string, string]>) => {
+  const choice = (key: 'font' | 'cards', options: Array<[string, string]>) => {
     const select = make('select');
     for (const [value, label] of options) {
       const option = make('option', '', label);
@@ -310,7 +309,7 @@ export function renderAppearance(root: HTMLElement, notify: (text: string) => vo
     row('Panel blur', '', ...slider('panelBlur', 0, 40, 1, ' px')),
     row('Rounded corners', '', ...slider('radius', 0, 28, 1, ' px')),
     make('div', 'look-heading', 'Layout'),
-    ...(docked ? [] : [row('Menu side', '', choice('sidebar', [['left', 'Left'], ['right', 'Right']])), row('Small menu', '', toggle('compact', 'Show only icons'))]),
+    ...(docked ? [] : [row('Small menu', '', toggle('compact', 'Show only icons'))]),
     row('Tile size', 'Instances and versions.', choice('cards', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']])),
     row('Minecraft pictures', '', toggle('photos', 'Show pictures on tiles')),
     row('Start over', 'Back to the normal ICECORE look.', button('Reset appearance', async () => {
@@ -326,10 +325,10 @@ export function renderAppearance(root: HTMLElement, notify: (text: string) => vo
     make('p', 'panel-description', 'Pick a theme. Changes show at once.'),
     themeList,
     row('Window background', current.theme === 'Midnight' ? 'Midnight is always the dark window.' : 'Glass shows your desktop blurred behind the launcher (Windows 11). Dark is solid.', windowMode),
-    row('Menu', docked ? 'Drag the icons in the dock to change their order.' : 'Dock puts the menu at the bottom, as a row of icons.', menuMode),
+    row('Menu', docked ? 'Drag the bars in the dock to change their order.' : 'Dock puts the menu at the bottom, as a row of ice bars.', menuMode),
     ...(docked ? [
       row('Dock icon size', '', ...slider('dockSize', 36, 64, 2, ' px')),
-      row('Dock zoom', 'How much icons grow under the mouse.', ...slider('dockZoom', 0, 100, 10, '%')),
+      row('Dock wave', 'How high the bars rise under the mouse.', ...slider('dockZoom', 0, 100, 10, '%')),
       row('Dock order', '', button('Reset order', resetDockOrder)),
     ] : []),
     row('Background picture', 'Your own picture behind the launcher.', ...wallpaper),
