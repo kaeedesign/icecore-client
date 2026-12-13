@@ -401,3 +401,22 @@ main, .foot { position: relative; z-index: 1; }
 }
 @media (max-width: 560px) { .nav .btn.small { display: none; } .burger { margin-left: auto; } .mail { padding: 24px; } }
 @media (max-width: 980px) { .demo-island { scale: .45; } }
+
+/* ---------- Phones: no pinned scroll scenes ---------- */
+@media (max-width: 760px) {
+  .reveal { height: auto; }
+  .reveal-sticky { position: static; display: block; height: auto; overflow: visible; padding: 70px 0 10px; perspective: none; }
+  .reveal-words { position: static; gap: 2px; padding: 0 20px; }
+  .reveal-line, .reveal-line.on, .reveal-line.off { position: static; font-size: clamp(32px, 9vw, 44px); opacity: 1; transform: none; filter: none; transition: none; }
+  .reveal-window { width: auto; margin: 34px 14px 0; transform: none; will-change: auto; }
+  .rail { height: auto; margin-top: 80px; }
+  .rail-sticky { position: static; display: block; height: auto; overflow: visible; }
+  .rail-bar { display: none; }
+  .rail-track { width: auto; margin-top: 28px; padding: 0 20px 14px; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; transform: none; will-change: auto; -webkit-overflow-scrolling: touch; }
+  .rail-track::-webkit-scrollbar { display: none; }
+  .rail-card { flex: 0 0 84vw; width: 84vw; scroll-snap-align: center; transform: none; opacity: 1; transition: none; }
+  .marquee { transform: perspective(1200px) rotateX(12deg) rotate(-4deg); padding: 40px 0; }
+  .marquee-wrap { padding: 10px 0 30px; }
+  .track img { width: 230px; }
+  .themes { margin-top: 90px; }
+}

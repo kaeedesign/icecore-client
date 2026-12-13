@@ -267,6 +267,7 @@ const hero = $('#hero');
 const reveal = $('#reveal'), revealWin = $('#revealWindow'), revealLines = $$('.reveal-line');
 const rail = $('#rail'), railTrack = $('#railTrack'), railBar = $('#railBar'), railCards = $$('.rail-card');
 let ticking = false;
+const phone = matchMedia('(max-width: 760px)');
 function onScroll() {
   const y = scrollY;
   nav.classList.toggle('solid', y > 30);
@@ -275,6 +276,7 @@ function onScroll() {
   hero.style.setProperty('--heroY', (k * 140).toFixed(1) + 'px');
   hero.style.setProperty('--heroO', (1 - k * 1.5).toFixed(3));
   heroSky?.scroll(k);
+  if (phone.matches) return;
 
   const r = reveal.getBoundingClientRect();
   const p = clamp(-r.top / (r.height - innerHeight));
@@ -297,6 +299,7 @@ function onScroll() {
 }
 addEventListener('scroll', () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; onScroll(); }); }, { passive: true });
 addEventListener('resize', onScroll);
+phone.addEventListener('change', () => { for (const n of [revealWin, railTrack, railBar, ...railCards]) n.removeAttribute('style'); onScroll(); });
 
 /* ================= Pointer effects ================= */
 const glow = $('.glow-cursor');

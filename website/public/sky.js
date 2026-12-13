@@ -131,7 +131,7 @@ export function createSky(canvas, colours) {
   let scroll = 0, visible = true, frame = 0, last = performance.now(), time = Math.random() * 100;
 
   const size = () => {
-    const scale = Math.min(devicePixelRatio || 1, 1.5) * (innerWidth > 1600 ? .8 : 1);
+    const scale = Math.min(devicePixelRatio || 1, 1.5) * (innerWidth > 1600 ? .8 : innerWidth < 760 ? .6 : 1);
     const w = Math.round(canvas.clientWidth * scale), h = Math.round(canvas.clientHeight * scale);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
   };
