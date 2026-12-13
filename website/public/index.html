@@ -4,17 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ICECORE Client · Minecraft launcher and client</title>
-  <meta name="description" content="A free Minecraft: Java Edition launcher and client for Windows. Every version from 1.7.10 to the latest, Fabric, Forge and NeoForge, mods from Modrinth, 3D skins and friends.">
+  <meta name="description" content="A free Minecraft: Java Edition launcher and client for Windows. Every version from 1.7.10 to the latest, Fabric, Forge and NeoForge, a built-in mod marketplace, 3D skins and friends.">
   <meta name="theme-color" content="#05080d">
   <meta property="og:title" content="ICECORE Client">
   <meta property="og:description" content="A Minecraft launcher and client for Windows. Free and open source.">
-  <meta property="og:image" content="https://icecore.app/media/app-ice-instances.webp?v=2">
+  <meta property="og:image" content="https://icecore.app/media/app-ice-instances.webp?v=3">
   <meta property="og:url" content="https://icecore.app/">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.png">
   <link rel="preload" href="/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="modulepreload" href="/vendor/three.module.min.js">
   <link rel="stylesheet" href="/site.css">
   <script src="/site.js" type="module"></script>
 </head>
@@ -45,14 +44,14 @@
     <section class="page" data-path="/" data-title="ICECORE Client · Minecraft launcher and client">
       <div class="hero" id="hero">
         <div class="sky" aria-hidden="true"><i class="aurora a1"></i><i class="aurora a2"></i><i class="aurora a3"></i><i class="stars"></i></div>
-        <canvas class="world" id="world" aria-hidden="true"></canvas>
+        <canvas class="sky-canvas" id="sky" aria-hidden="true"></canvas>
         <div class="hero-shade" aria-hidden="true"></div>
         <div class="hero-inner">
           <span class="hero-mark" aria-hidden="true"><img src="/media/logo.png" alt=""></span>
           <h1 class="hero-title chars">ICECORE <em>CLIENT</em></h1>
           <p class="hero-sub up" style="--d:.7s">A Minecraft launcher and client for Windows.<br>Free, open source, and made to feel fast.</p>
           <div class="hero-cta up" style="--d:.85s">
-            <a class="btn big magnet" href="/download" data-link><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>Download for Windows</a>
+            <a class="btn big" href="/download" data-link><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>Download for Windows</a>
             <a class="btn big glass" href="/features" data-link>See features</a>
           </div>
           <p class="hero-chip up" style="--d:1s"><span class="live"></span><span data-version>Latest version</span><span class="sep"></span>Windows 10 &amp; 11</p>
@@ -70,7 +69,7 @@
           </div>
           <div class="reveal-window" id="revealWindow">
             <div class="shot-frame">
-              <img src="/media/app-ice-instances.webp?v=2" alt="The Instances page of ICECORE Client" loading="lazy">
+              <img src="/media/app-ice-instances.webp?v=3" alt="The Instances page of ICECORE Client" loading="lazy">
               <div class="island demo-island" id="heroIsland"><div class="island-content"></div></div>
             </div>
           </div>
@@ -78,7 +77,7 @@
       </div>
 
       <div class="ticker" aria-hidden="true">
-        <div class="ticker-track"><span>1.7.10 → latest</span><b>✦</b><span>Fabric</span><b>✦</b><span>Forge</span><b>✦</b><span>NeoForge</span><b>✦</b><span>Modrinth</span><b>✦</b><span>11 themes</span><b>✦</b><span>Free forever</span><b>✦</b><span>1.7.10 → latest</span><b>✦</b><span>Fabric</span><b>✦</b><span>Forge</span><b>✦</b><span>NeoForge</span><b>✦</b><span>Modrinth</span><b>✦</b><span>11 themes</span><b>✦</b><span>Free forever</span><b>✦</b></div>
+        <div class="ticker-track"><span>1.7.10 → latest</span><b>✦</b><span>Fabric</span><b>✦</b><span>Forge</span><b>✦</b><span>NeoForge</span><b>✦</b><span>Mod marketplace</span><b>✦</b><span>11 themes</span><b>✦</b><span>Free forever</span><b>✦</b><span>1.7.10 → latest</span><b>✦</b><span>Fabric</span><b>✦</b><span>Forge</span><b>✦</b><span>NeoForge</span><b>✦</b><span>Mod marketplace</span><b>✦</b><span>11 themes</span><b>✦</b><span>Free forever</span><b>✦</b></div>
       </div>
 
       <div class="rail" id="rail">
@@ -89,31 +88,12 @@
             <div class="rail-bar"><i id="railBar"></i></div>
           </div>
           <div class="rail-track" id="railTrack">
-            <figure class="rail-card"><div class="shot-frame"><img src="/media/app-ice-instances.webp?v=2" alt="Instances" loading="lazy"></div><figcaption><b>Instances</b><span>Each one keeps its own mods, worlds and settings.</span></figcaption></figure>
-            <figure class="rail-card"><div class="shot-frame"><img src="/media/app-ice-versions.webp?v=2" alt="Versions" loading="lazy"></div><figcaption><b>Versions</b><span>From 1.7.10 to the newest. Pick one and play.</span></figcaption></figure>
-            <figure class="rail-card"><div class="shot-frame"><img src="/media/app-ice-mods.webp?v=2" alt="Mods" loading="lazy"></div><figcaption><b>Mods</b><span>Search Modrinth and install in one click.</span></figcaption></figure>
-            <figure class="rail-card"><div class="shot-frame"><img src="/media/app-ice-community.webp?v=2" alt="Community" loading="lazy"></div><figcaption><b>Community</b><span>Groups, posts and builds from other players.</span></figcaption></figure>
-            <figure class="rail-card"><div class="shot-frame"><img src="/media/app-ice-servers.webp?v=2" alt="Servers" loading="lazy"></div><figcaption><b>Servers</b><span>Live ping and players. Host your own world too.</span></figcaption></figure>
-            <figure class="rail-card"><div class="shot-frame"><img src="/media/app-ice-profile.webp?v=2" alt="Profile" loading="lazy"></div><figcaption><b>Profile</b><span>Your player card, time played and achievements.</span></figcaption></figure>
-          </div>
-        </div>
-      </div>
-
-      <div class="ingame wrap">
-        <div class="ingame-text">
-          <p class="kicker rise">In the game</p>
-          <h2 class="rise">A client that stays with you in the game.</h2>
-          <p class="body rise">HUD modules, your own crosshair, keystrokes and a settings menu that feels like the launcher. Change your skin without leaving the world.</p>
-          <ul class="ticks rise"><li>FPS, coordinates and CPS</li><li>Keystrokes and armour status</li><li>Custom crosshair</li><li>Skin changer in game</li></ul>
-        </div>
-        <div class="game-frame rise" id="gameFrame">
-          <canvas class="world" id="walk" aria-hidden="true"></canvas>
-          <div class="hud" aria-hidden="true">
-            <div class="hud-box hud-tl"><span>FPS <b id="hudFps">0</b></span><span>XYZ <b id="hudXyz">0 / 0 / 0</b></span><span>CPS <b id="hudCps">0</b></span></div>
-            <div class="hud-keys"><i data-k="w">W</i><i data-k="a">A</i><i data-k="s">S</i><i data-k="d">D</i><i class="wide" data-k="lmb">LMB</i><i class="wide" data-k="rmb">RMB</i></div>
-            <div class="crosshair"></div>
-            <div class="hud-bar"><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="hud-tag"><img src="/media/logo.png" alt="">ICECORE</div>
+            <figure class="rail-card"><div class="shot-frame"><img src="/media/app-ice-instances.webp?v=3" alt="Instances" loading="lazy"></div><figcaption><b>Instances</b><span>Each one keeps its own mods, worlds and settings.</span></figcaption></figure>
+            <figure class="rail-card"><div class="shot-frame"><img src="/media/app-ice-versions.webp?v=3" alt="Versions" loading="lazy"></div><figcaption><b>Versions</b><span>From 1.7.10 to the newest. Pick one and play.</span></figcaption></figure>
+            <figure class="rail-card"><div class="shot-frame"><img src="/media/app-ice-mods.webp?v=3" alt="Mods" loading="lazy"></div><figcaption><b>Mods</b><span>Mods, modpacks and shaders. One click to install.</span></figcaption></figure>
+            <figure class="rail-card"><div class="shot-frame"><img src="/media/app-ice-community.webp?v=3" alt="Community" loading="lazy"></div><figcaption><b>Community</b><span>Groups, posts and builds from other players.</span></figcaption></figure>
+            <figure class="rail-card"><div class="shot-frame"><img src="/media/app-ice-servers.webp?v=3" alt="Servers" loading="lazy"></div><figcaption><b>Servers</b><span>Live ping and players. Host your own world too.</span></figcaption></figure>
+            <figure class="rail-card"><div class="shot-frame"><img src="/media/app-ice-profile.webp?v=3" alt="Profile" loading="lazy"></div><figcaption><b>Profile</b><span>Your player card, time played and achievements.</span></figcaption></figure>
           </div>
         </div>
       </div>
@@ -129,10 +109,10 @@
           </div>
         </div>
         <div class="theme-shot rise">
-          <img class="on" data-for="ice" src="/media/app-ice-instances.webp?v=2" alt="Ice theme" loading="lazy">
-          <img data-for="nether" src="/media/app-nether-instances.webp?v=2" alt="Nether theme" loading="lazy">
-          <img data-for="emerald" src="/media/app-emerald-instances.webp?v=2" alt="Emerald theme" loading="lazy">
-          <img data-for="amethyst" src="/media/app-amethyst-instances.webp?v=2" alt="Amethyst theme" loading="lazy">
+          <img class="on" data-for="ice" src="/media/app-ice-instances.webp?v=3" alt="Ice theme" loading="lazy">
+          <img data-for="nether" src="/media/app-nether-instances.webp?v=3" alt="Nether theme" loading="lazy">
+          <img data-for="emerald" src="/media/app-emerald-instances.webp?v=3" alt="Emerald theme" loading="lazy">
+          <img data-for="amethyst" src="/media/app-amethyst-instances.webp?v=3" alt="Amethyst theme" loading="lazy">
         </div>
       </div>
 
@@ -175,7 +155,7 @@
         <span class="hero-mark small" aria-hidden="true"><img src="/media/logo.png" alt=""></span>
         <h2>Ready to play?</h2>
         <p>Install it, sign in with Microsoft, and you are in.</p>
-        <a class="btn big magnet" href="/download" data-link>Download ICECORE Client</a>
+        <a class="btn big" href="/download" data-link>Download ICECORE Client</a>
       </div>
     </section>
 
@@ -186,17 +166,17 @@
         <h1 class="chars">Everything you need.<br><em>Nothing in the way.</em></h1>
       </div>
       <div class="rows wrap">
-        <article class="row"><div class="row-text"><span class="num">01</span><h3>Every version, every loader</h3><p>From 1.7.10 to the newest release. Fabric, Forge and NeoForge install themselves, Java too.</p></div><div class="shot-frame clip"><img src="/media/app-ice-versions.webp?v=2" alt="Versions" loading="lazy"></div></article>
-        <article class="row flip"><div class="row-text"><span class="num">02</span><h3>Separate instances</h3><p>A modpack, a survival world with friends and a PvP setup, each with its own mods and settings. Nothing gets mixed up.</p></div><div class="shot-frame clip"><img src="/media/app-ice-instances.webp?v=2" alt="Instances" loading="lazy"></div></article>
-        <article class="row"><div class="row-text"><span class="num">03</span><h3>Mods from Modrinth</h3><p>Search, click install, done. Modpacks and shaders work the same way.</p></div><div class="shot-frame clip"><img src="/media/app-ice-mods.webp?v=2" alt="Mods" loading="lazy"></div></article>
-        <article class="row flip"><div class="row-text"><span class="num">04</span><h3>Friends and groups</h3><p>See who is online, chat, send invites and open your world to friends.</p></div><div class="shot-frame clip"><img src="/media/app-ice-community.webp?v=2" alt="Community" loading="lazy"></div></article>
-        <article class="row"><div class="row-text"><span class="num">05</span><h3>Your servers</h3><p>Ping and player count at a glance. One click to join.</p></div><div class="shot-frame clip"><img src="/media/app-ice-servers.webp?v=2" alt="Servers" loading="lazy"></div></article>
-        <article class="row flip"><div class="row-text"><span class="num">06</span><h3>Your player card</h3><p>Time played, the server you play most and the achievements you have unlocked.</p></div><div class="shot-frame clip"><img src="/media/app-ice-profile.webp?v=2" alt="Profile" loading="lazy"></div></article>
-        <article class="row"><div class="row-text"><span class="num">07</span><h3>Your look</h3><p>Eleven themes, your own colours, and the menu at the side or as a dock.</p></div><div class="shot-frame clip"><img src="/media/app-nether-instances.webp?v=2" alt="Nether theme" loading="lazy"></div></article>
+        <article class="row"><div class="row-text"><span class="num">01</span><h3>Every version, every loader</h3><p>From 1.7.10 to the newest release. Fabric, Forge and NeoForge install themselves, Java too.</p></div><div class="shot-frame clip"><img src="/media/app-ice-versions.webp?v=3" alt="Versions" loading="lazy"></div></article>
+        <article class="row flip"><div class="row-text"><span class="num">02</span><h3>Separate instances</h3><p>A modpack, a survival world with friends and a PvP setup, each with its own mods and settings. Nothing gets mixed up.</p></div><div class="shot-frame clip"><img src="/media/app-ice-instances.webp?v=3" alt="Instances" loading="lazy"></div></article>
+        <article class="row"><div class="row-text"><span class="num">03</span><h3>Your own mod marketplace</h3><p>Mods, modpacks, shaders and resource packs from Modrinth and CurseForge, all in one place. Search, click install, done.</p></div><div class="shot-frame clip"><img src="/media/app-ice-mods.webp?v=3" alt="Mods" loading="lazy"></div></article>
+        <article class="row flip"><div class="row-text"><span class="num">04</span><h3>Friends and groups</h3><p>See who is online, chat, send invites and open your world to friends.</p></div><div class="shot-frame clip"><img src="/media/app-ice-community.webp?v=3" alt="Community" loading="lazy"></div></article>
+        <article class="row"><div class="row-text"><span class="num">05</span><h3>Your servers</h3><p>Ping and player count at a glance. One click to join.</p></div><div class="shot-frame clip"><img src="/media/app-ice-servers.webp?v=3" alt="Servers" loading="lazy"></div></article>
+        <article class="row flip"><div class="row-text"><span class="num">06</span><h3>Your player card</h3><p>Time played, the server you play most and the achievements you have unlocked.</p></div><div class="shot-frame clip"><img src="/media/app-ice-profile.webp?v=3" alt="Profile" loading="lazy"></div></article>
+        <article class="row"><div class="row-text"><span class="num">07</span><h3>Your look</h3><p>Eleven themes, your own colours, and the menu at the side or as a dock.</p></div><div class="shot-frame clip"><img src="/media/app-nether-instances.webp?v=3" alt="Nether theme" loading="lazy"></div></article>
       </div>
       <div class="final wrap rise">
         <h2>See it for yourself.</h2>
-        <a class="btn big magnet" href="/download" data-link>Download for free</a>
+        <a class="btn big" href="/download" data-link>Download for free</a>
       </div>
     </section>
 
@@ -236,7 +216,7 @@
       <div class="final wrap rise">
         <h2>Making Minecraft videos?</h2>
         <p>We would like to feature you here.</p>
-        <a class="btn big magnet" href="/work-with-us" data-link>Get in touch</a>
+        <a class="btn big" href="/work-with-us" data-link>Get in touch</a>
       </div>
     </section>
 
@@ -274,7 +254,7 @@
           <span class="hero-mark" aria-hidden="true"><img src="/media/logo.png" alt=""></span>
           <h1>ICECORE Client</h1>
           <p class="ver-big" data-version>Latest version</p>
-          <a class="btn big magnet" href="/download-file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>Download for Windows</a>
+          <a class="btn big" href="/download-file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>Download for Windows</a>
           <p class="small-print">.exe installer · Windows 10 and 11, 64-bit</p>
         </div>
         <ol class="how">

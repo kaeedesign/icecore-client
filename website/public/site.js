@@ -1,4 +1,4 @@
-// ICECORE Client site: smooth scrolling, page changes, the island, scroll scenes, the block world, themes and creators.
+// ICECORE Client site: smooth scrolling, page changes, the island, scroll scenes, the hero sky, themes and creators.
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // Motion stays on even when the system asks for less: the moving parts are what this page is about.
@@ -250,48 +250,17 @@ addEventListener('resize', placeLine);
 document.fonts?.ready.then(placeLine);
 $('#burger').addEventListener('click', () => { const open = $('#links').classList.toggle('open'); $('#burger').setAttribute('aria-expanded', String(open)); });
 
-/* ================= The block world ================= */
-let heroWorld = null, walkWorld = null;
-const FOG = { ice: '#0b1626', nether: '#1c0b0e', emerald: '#071a14', amethyst: '#150c26' };
-import('./world.js').then(({ createWorld }) => {
+/* ================= The hero sky ================= */
+let heroSky = null;
+import('./sky.js').then(({ createSky }) => {
   try {
-    const hero = $('#world');
-    heroWorld = createWorld(hero, { mode: 'fly', seed: 4 });
-    hero.classList.add('ready');
-    const walk = $('#walk');
-    walkWorld = createWorld(walk, { mode: 'walk', seed: 11 });
-    walk.classList.add('ready');
-    const saved = root.dataset.theme;
-    if (saved && FOG[saved]) { heroWorld.tint(FOG[saved]); walkWorld.tint(FOG[saved]); }
-  } catch { /* no WebGL: the sky and aurora still show */ }
+    const canvas = $('#sky');
+    heroSky = createSky(canvas, THEMES[root.dataset.theme] || THEMES.ice);
+    canvas.classList.add('ready');
+  } catch { /* no WebGL: the CSS sky still shows */ }
 }).catch(() => {});
 
-if (!touch) addEventListener('pointermove', (e) => {
-  const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
-  heroWorld?.pointer(x, y);
-  walkWorld?.pointer(x * .6, y * .4);
-}, { passive: true });
-
-// The HUD over the walking world shows real numbers from it, and the keys press as it walks.
-const hud = { fps: $('#hudFps'), xyz: $('#hudXyz'), cps: $('#hudCps'), keys: Object.fromEntries($$('.hud-keys i').map((k) => [k.dataset.k, k])), slots: $$('.hud-bar i') };
-let clicks = [];
-setInterval(() => {
-  if (!walkWorld || !isPage('/')) return;
-  const s = walkWorld.state;
-  hud.fps.textContent = s.fps;
-  hud.xyz.textContent = `${Math.round(s.x)} / ${Math.round(s.y)} / ${Math.round(s.z)}`;
-  hud.keys.w.classList.toggle('on', Math.random() > .08);
-  hud.keys.a.classList.toggle('on', Math.random() > .82);
-  hud.keys.d.classList.toggle('on', Math.random() > .86);
-  hud.keys.s.classList.remove('on');
-  const click = Math.random() > .55;
-  hud.keys.lmb.classList.toggle('on', click);
-  hud.keys.rmb.classList.toggle('on', Math.random() > .93);
-  if (click) clicks.push(Date.now());
-  clicks = clicks.filter((t) => Date.now() - t < 1000);
-  hud.cps.textContent = clicks.length * 2;
-  if (Math.random() > .94) { const on = Math.floor(Math.random() * hud.slots.length); hud.slots.forEach((sl, i) => sl.classList.toggle('on', i === on)); }
-}, 160);
+if (!touch) addEventListener('pointermove', (e) => heroSky?.pointer(e.clientX / innerWidth - .5, e.clientY / innerHeight - .5), { passive: true });
 
 /* ================= Scroll scenes ================= */
 const hero = $('#hero');
@@ -305,7 +274,7 @@ function onScroll() {
   const k = clamp(y / innerHeight);
   hero.style.setProperty('--heroY', (k * 140).toFixed(1) + 'px');
   hero.style.setProperty('--heroO', (1 - k * 1.5).toFixed(3));
-  heroWorld?.scroll(k);
+  heroSky?.scroll(k);
 
   const r = reveal.getBoundingClientRect();
   const p = clamp(-r.top / (r.height - innerHeight));
@@ -341,12 +310,6 @@ if (!touch && !still) {
       card.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
       if (card.classList.contains('creator')) { card.style.setProperty('--ry', ((x - .5) * 8).toFixed(2) + 'deg'); card.style.setProperty('--rx', ((.5 - y) * 8).toFixed(2) + 'deg'); }
     }
-    for (const b of $$('.magnet')) {
-      const r = b.getBoundingClientRect();
-      if (!r.width) continue;
-      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-      b.style.translate = Math.hypot(dx, dy) < 130 ? `${(dx * .2).toFixed(1)}px ${(dy * .28).toFixed(1)}px` : '';
-    }
   }, { passive: true });
   document.addEventListener('pointerout', (e) => {
     const card = e.target.closest?.('.creator');
@@ -373,7 +336,7 @@ function theme(key) {
     if (old) { old.classList.remove('on'); old.classList.add('under'); old.style.zIndex = 1; }
     now.style.zIndex = 2; void now.offsetWidth; now.classList.add('on');
   }
-  heroWorld?.tint(FOG[key] || FOG.ice); walkWorld?.tint(FOG[key] || FOG.ice);
+  heroSky?.tint(t);
   try { localStorage.setItem('theme', key); } catch { /* private mode */ }
 }
 $$('.swatches button').forEach((b) => b.addEventListener('click', (e) => {
