@@ -775,48 +775,75 @@ function themeColours(): Colours {
 }
 
 /**
- * Floating drops of light: straight, rounded pieces of different widths that shine at the top and fade towards the
- * bottom, in the colours of the theme. The top of the Play page shows it; it also stands in where a photo is missing.
+ * Glass at an angle: a few large, tilted panes in the colours of the theme with a thin light edge, over fine
+ * diagonal lines, and one bright line of light across them. Quiet on the left, where the text is.
+ * The top of the Play page shows it; it also stands in where a photo is missing.
  */
 export function paintIce(context: CanvasRenderingContext2D, width: number, height: number, colours = themeColours()) {
   const rgb = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
   const [left, accent, right] = [colours.left, colours.accent, colours.right].map(rgb);
   const mix = (a: number[], b: number[], t: number) => a.map((value, index) => (value + (b[index] - value) * t) | 0);
-  const tint = (x: number) => (x < .5 ? mix(left, accent, x / .5) : mix(accent, right, (x - .5) / .5)).join(' ');
-  let seed = 41;
-  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const tint = (x: number) => (x < .5 ? mix(left, accent, x / .5) : mix(accent, right, Math.min(1, (x - .5) / .5))).join(' ');
   context.save();
   context.fillStyle = '#05070a';
   context.fillRect(0, 0, width, height);
-  const unit = Math.max(.6, Math.min(1.4, height / 300));
-  const pill = (x: number, top: number, wide: number, tall: number, colour: string, alpha: number) => {
-    const fill = context.createLinearGradient(0, top, 0, top + tall);
-    fill.addColorStop(0, `rgb(${colour} / ${alpha})`);
-    fill.addColorStop(1, `rgb(${colour} / ${alpha * .25})`);
-    context.fillStyle = fill;
-    context.beginPath();
-    context.roundRect(x - wide / 2, top, wide, tall, wide / 2);
-    context.fill();
+  const angle = -32 * Math.PI / 180, unit = Math.max(.7, Math.min(1.6, height / 300));
+  // Positions along the page, measured across the tilt: x is where a pane crosses the middle line.
+  const tilted = (draw: () => void, x: number) => {
+    context.save();
+    context.translate(x, height / 2);
+    context.rotate(angle);
+    draw();
+    context.restore();
   };
-  for (let x = 10 * unit; x < width; x += (24 + random() * 16) * unit) {
-    const part = x / width;
-    // Fewer and dimmer ones to the left, where the text is.
-    if (random() > .5 + part * .75) continue;
-    const colour = tint(part);
-    const wide = [8, 14, 20, 26][Math.floor(random() * 4)] * unit;
-    for (let y = -random() * 120 * unit; y < height;) {
-      const tall = wide + (random() < .2 ? 0 : (24 + random() * 110) * unit);
-      const strength = (.2 + part * .5) * (.45 + random() * .55);
-      pill(x, y, wide, tall, colour, strength);
-      y += tall + (10 + random() * 46) * unit;
-    }
+  const reach = Math.hypot(width, height);
+  // Fine lines, only where the panes are.
+  context.lineWidth = 1;
+  for (let x = width * .3; x < width * 1.4; x += 15 * unit) {
+    const part = Math.min(1, (x - width * .3) / (width * .7));
+    tilted(() => {
+      context.strokeStyle = `rgb(255 255 255 / ${.012 + part * .03})`;
+      context.beginPath();
+      context.moveTo(0, -reach);
+      context.lineTo(0, reach);
+      context.stroke();
+    }, x);
   }
-  // A soft glow along the bottom.
-  const floor = context.createLinearGradient(0, height * .55, 0, height);
-  floor.addColorStop(0, 'rgb(0 0 0 / 0)');
-  floor.addColorStop(1, `rgb(${tint(.75)} / .22)`);
-  context.fillStyle = floor;
-  context.fillRect(0, 0, width, height);
+  // [where it crosses the middle, width, how far it starts above and ends below the middle, strength], all in parts of the page.
+  const panes: Array<[number, number, number, number, number]> = [[.52, .07, -.9, .35, .55], [.64, .16, -.45, .9, .8], [.83, .1, -.95, .15, .65], [.97, .2, -.2, .95, 1]];
+  for (const [at, wide, from, to, strength] of panes) {
+    const x = at * width, w = wide * width, top = from * height * 1.4, bottom = to * height * 1.4, colour = tint(at);
+    tilted(() => {
+      const fill = context.createLinearGradient(-w / 2, top, w / 2, bottom);
+      fill.addColorStop(0, `rgb(${colour} / ${.5 * strength})`);
+      fill.addColorStop(.6, `rgb(${colour} / ${.18 * strength})`);
+      fill.addColorStop(1, `rgb(${colour} / ${.03 * strength})`);
+      context.fillStyle = fill;
+      context.beginPath();
+      context.roundRect(-w / 2, top, w, bottom - top, 26 * unit);
+      context.fill();
+      const edge = context.createLinearGradient(0, top, 0, bottom);
+      edge.addColorStop(0, `rgb(255 255 255 / ${.42 * strength})`);
+      edge.addColorStop(.5, `rgb(255 255 255 / ${.08 * strength})`);
+      edge.addColorStop(1, 'rgb(255 255 255 / 0)');
+      context.strokeStyle = edge;
+      context.lineWidth = 1;
+      context.stroke();
+    }, x);
+  }
+  // One thin line of light, with a soft glow around it.
+  tilted(() => {
+    const line = context.createLinearGradient(0, -height, 0, height);
+    line.addColorStop(0, 'rgb(255 255 255 / 0)');
+    line.addColorStop(.42, `rgb(${tint(.75)} / .9)`);
+    line.addColorStop(.5, 'rgb(255 255 255 / .95)');
+    line.addColorStop(.62, `rgb(${tint(.75)} / .6)`);
+    line.addColorStop(1, 'rgb(255 255 255 / 0)');
+    context.shadowColor = `rgb(${tint(.75)} / .9)`;
+    context.shadowBlur = 18 * unit;
+    context.fillStyle = line;
+    context.fillRect(-1, -height, 2.5 * unit, height * 2);
+  }, width * .755);
   context.restore();
 }
 
