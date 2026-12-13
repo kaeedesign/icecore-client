@@ -27,7 +27,7 @@
   },
   "build": {
     "appId": "dev.icecore.launcher",
-    "productName": "IceCore Client",
+    "productName": "ICECORE Client",
     "copyright": "Copyright © 2026 ICECORE contributors",
     "directories": {
       "output": "release"
@@ -168,6 +168,7 @@
       }
     ],
     "win": {
+      "executableName": "IceCore Client",
       "icon": "build/icemedia-logo-256.ico",
       "target": "nsis"
     },

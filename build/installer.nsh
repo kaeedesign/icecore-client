@@ -48,7 +48,21 @@
     !endif
   !macroend
 
+  ; Shortcuts of older versions say "IceCore Client". The template sees no difference in case, so the spelling is put right here.
+  !macro iceRespell LINK
+    ${if} ${FileExists} "${LINK}"
+      ClearErrors
+      Rename "${LINK}" "${LINK}.tmp"
+      ${ifNot} ${Errors}
+        Rename "${LINK}.tmp" "${LINK}"
+      ${endIf}
+      ClearErrors
+    ${endIf}
+  !macroend
+
   !macro customInstall
+    !insertmacro iceRespell "$newStartMenuLink"
+    !insertmacro iceRespell "$newDesktopLink"
     ${ifNot} ${Silent}
     ${andIfNot} ${isUpdated}
     ${andIf} $IceShortcut == "0"
@@ -75,7 +89,7 @@
 !macro customUnInstall
   ${ifNot} ${isUpdated}
   ${andIfNot} ${Silent}
-    MessageBox MB_YESNO|MB_ICONQUESTION "Also delete all IceCore Client data from this PC?$\r$\n$\r$\nSettings, accounts, instances, worlds, screenshots and downloaded game files will be removed. This cannot be undone.$\r$\n$\r$\nChoose No to keep them for a later install." /SD IDNO IDNO icecoreKeepData
+    MessageBox MB_YESNO|MB_ICONQUESTION "Also delete all ICECORE Client data from this PC?$\r$\n$\r$\nSettings, accounts, instances, worlds, screenshots and downloaded game files will be removed. This cannot be undone.$\r$\n$\r$\nChoose No to keep them for a later install." /SD IDNO IDNO icecoreKeepData
       SetShellVarContext current
       !insertmacro icecoreRemoveData "$APPDATA\.icecore"
       !insertmacro icecoreRemoveData "$APPDATA\minecraft-launcher"

@@ -128,7 +128,7 @@ import { registerPageStorage, savedLook } from './page-storage';
 const currentDirectory = dirname(fileURLToPath(import.meta.url));
 let mainWindow: BrowserWindow | undefined;
 
-app.setName('IceCore Client');
+app.setName('ICECORE Client');
 // The network runs inside the main process instead of a process of its own: one fewer program in the background.
 app.commandLine.appendSwitch('enable-features', 'NetworkServiceInProcess2');
 app.setPath('userData', launcherDataFolder(app.getPath('appData')));

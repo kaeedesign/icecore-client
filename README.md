@@ -1,12 +1,12 @@
-# IceCore Client
+# ICECORE Client
 
-IceCore Client is a Windows launcher for Minecraft: Java Edition. It installs and starts the game with Fabric, Forge or NeoForge, signs in with Microsoft, keeps instances and mods separate, browses Modrinth, and manages skins and capes. It also adds an in-game client with HUD modules and a settings menu.
+ICECORE Client is a Windows launcher for Minecraft: Java Edition. It installs and starts the game with Fabric, Forge or NeoForge, signs in with Microsoft, keeps instances and mods separate, browses Modrinth, and manages skins and capes. It also adds an in-game client with HUD modules and a settings menu.
 
 It is not affiliated with Mojang or Microsoft. You need to own Minecraft: Java Edition.
 
 ## Download
 
-Get the installer from the [download page](https://icecore-community.icecore-launcher.workers.dev/download). To remove it, use **Settings → Apps → Installed apps → IceCore Client → Uninstall** in Windows.
+Get the installer from the [download page](https://icecore-community.icecore-launcher.workers.dev/download). To remove it, use **Settings → Apps → Installed apps → ICECORE Client → Uninstall** in Windows.
 
 ## Code signing policy
 

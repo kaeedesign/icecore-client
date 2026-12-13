@@ -26,9 +26,9 @@ function makeActivity(): SetActivity {
     };
   }
   return {
-    name: 'IceCore Client',
+    name: 'ICECORE Client',
     type: 0,
-    details: 'Using IceCore Client',
+    details: 'Using ICECORE Client',
     state: 'Ready to play',
     startTimestamp: desiredPresence.startedAt,
   };

@@ -234,7 +234,7 @@ FunctionEnd
 
 Function IceChange
   Pop $0
-  nsDialogs::SelectFolderDialog "Choose where IceCore goes" "$INSTDIR"
+  nsDialogs::SelectFolderDialog "Choose where ICECORE goes" "$INSTDIR"
   Pop $0
   ${If} $0 == "error"
     Return

@@ -355,7 +355,7 @@ async function writeProperties(folder: string, world: string, options: HostOptio
     'enable-status': 'true',
   };
   for (const [key, value] of Object.entries(set)) old.set(key, value);
-  await writeFile(file, `# Written by IceCore Client for "${options.world}"\n${[...old].map(([key, value]) => `${key}=${value}`).join('\n')}\n`);
+  await writeFile(file, `# Written by ICECORE Client for "${options.world}"\n${[...old].map(([key, value]) => `${key}=${value}`).join('\n')}\n`);
 }
 
 export async function writeWhitelist(folder: string, players: HostPlayer[]) {
@@ -421,7 +421,7 @@ export async function startHosting(options: HostOptions) {
     await hostIntoServer(world, options.host);
     await linkWorld(folder, world);
     await writeProperties(folder, world, { ...options, port });
-    await writeFile(join(folder, 'eula.txt'), `# Accepted in IceCore Client on ${new Date().toISOString()}\neula=true\n`);
+    await writeFile(join(folder, 'eula.txt'), `# Accepted in ICECORE Client on ${new Date().toISOString()}\neula=true\n`);
     await writeWhitelist(folder, [options.host, ...options.allowed]);
     if (options.host.uuid) await writeFile(join(folder, 'ops.json'), JSON.stringify([{ uuid: dashed(options.host.uuid), name: options.host.name, level: 4, bypassesPlayerLimit: true }], null, 2));
     if (options.upnp !== false) {

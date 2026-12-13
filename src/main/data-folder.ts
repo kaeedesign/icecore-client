@@ -1,4 +1,4 @@
-// The launcher's own data folder in %APPDATA%. It used to be called "minecraft-launcher"; it is "IceCore Client" now.
+// The launcher's own data folder in %APPDATA%. It used to be called "minecraft-launcher"; it is "IceCore Client" now (the app itself is written ICECORE Client; the folder keeps its name).
 // On the first start after the rename the old folder is moved over once, and every path written down inside it
 // (saved settings, backups, folder links) is pointed at the new place. If the move can't happen (a file is in use, for
 // example while a game still runs from it), the launcher simply keeps using the old folder and tries again next time.

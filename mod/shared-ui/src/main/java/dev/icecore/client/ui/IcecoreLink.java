@@ -29,7 +29,7 @@ final class IcecoreLink {
     }
 
     static JsonObject request(String method, String path) throws IOException {
-        if (!available()) throw new IOException("Start the game from IceCore Client to use this.");
+        if (!available()) throw new IOException("Start the game from ICECORE Client to use this.");
         HttpURLConnection connection = (HttpURLConnection) new URL(BASE_URL + path).openConnection();
         try {
             connection.setRequestMethod(method);

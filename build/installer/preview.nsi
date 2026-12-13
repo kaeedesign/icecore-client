@@ -2,11 +2,11 @@
 Unicode true
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
-Name "IceCore Client"
+Name "ICECORE Client"
 OutFile "${PREVIEW_OUT}"
 Icon "..\icemedia-logo-256.ico"
 !define MUI_ICON "..\icemedia-logo-256.ico"
-!define APP_FILENAME "icecore-launcher"
+!define APP_FILENAME "ICECORE Client"
 !define MUI_CUSTOMFUNCTION_GUIINIT IceWindow
 ManifestDPIAware true
 InstProgressFlags smooth
@@ -14,7 +14,7 @@ AutoCloseWindow true
 ShowInstDetails nevershow
 !include MUI2.nsh
 !macro iceStartApp
-  MessageBox MB_OK "Preview: IceCore would start now."
+  MessageBox MB_OK "Preview: ICECORE would start now."
 !macroend
 !include ui.nsh
 Page custom IceHome
@@ -23,7 +23,7 @@ Page custom IceHome
 Page custom IceDone IceDoneLeave
 !insertmacro MUI_LANGUAGE "English"
 Function .onInit
-  StrCpy $INSTDIR "$LOCALAPPDATA\Programs\icecore-launcher"
+  StrCpy $INSTDIR "$LOCALAPPDATA\Programs\ICECORE Client"
 FunctionEnd
 ; NSIS moves its bar by the number of finished instructions, so many short waits make it run evenly.
 !macro Wait10
