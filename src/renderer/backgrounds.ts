@@ -774,33 +774,69 @@ function themeColours(): Colours {
   return { accent: read('--accent', '#6fc3ff'), left: read('--glow-left', '#2a7dff'), right: read('--glow-right', '#a02fe8') };
 }
 
-/** The bars of the logo as a pattern, like the top of the Play page: used where a photo is missing. */
-export function paintBars(context: CanvasRenderingContext2D, width: number, height: number, colours = themeColours()) {
+/**
+ * Floating drops of light: straight, rounded pieces of different widths that shine at the top and fade towards the
+ * bottom, in the colours of the theme. The top of the Play page shows it; it also stands in where a photo is missing.
+ */
+export function paintIce(context: CanvasRenderingContext2D, width: number, height: number, colours = themeColours()) {
+  const rgb = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
+  const [left, accent, right] = [colours.left, colours.accent, colours.right].map(rgb);
+  const mix = (a: number[], b: number[], t: number) => a.map((value, index) => (value + (b[index] - value) * t) | 0);
+  const tint = (x: number) => (x < .5 ? mix(left, accent, x / .5) : mix(accent, right, (x - .5) / .5)).join(' ');
+  let seed = 41;
+  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   context.save();
   context.fillStyle = '#05070a';
   context.fillRect(0, 0, width, height);
-  context.translate(width / 2, height / 2);
-  context.rotate(17 * Math.PI / 180);
-  const reach = Math.hypot(width, height) / 2, unit = width / 1200, step = 54 * unit, wide = 37 * unit;
-  let seed = 7;
-  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  for (let x = -reach; x < reach; x += step) {
-    const part = (x + reach) / (reach * 2);
-    for (let y = -reach - random() * 200 * unit; y < reach;) {
-      const length = (60 + random() * 210) * unit;
-      const fill = context.createLinearGradient(0, y, 0, y + length);
-      const colour = part < .4 ? colours.left : part < .68 ? colours.accent : colours.right;
-      fill.addColorStop(0, colour);
-      fill.addColorStop(1, `${colour}28`);
-      context.globalAlpha = .16 + random() * .5;
-      context.fillStyle = fill;
-      context.beginPath();
-      context.roundRect(x, y, wide, length, wide / 2);
-      context.fill();
-      y += length + 22 * unit;
+  const unit = Math.max(.6, Math.min(1.4, height / 300));
+  const pill = (x: number, top: number, wide: number, tall: number, colour: string, alpha: number) => {
+    const fill = context.createLinearGradient(0, top, 0, top + tall);
+    fill.addColorStop(0, `rgb(${colour} / ${alpha})`);
+    fill.addColorStop(1, `rgb(${colour} / ${alpha * .25})`);
+    context.fillStyle = fill;
+    context.beginPath();
+    context.roundRect(x - wide / 2, top, wide, tall, wide / 2);
+    context.fill();
+  };
+  for (let x = 10 * unit; x < width; x += (24 + random() * 16) * unit) {
+    const part = x / width;
+    // Fewer and dimmer ones to the left, where the text is.
+    if (random() > .5 + part * .75) continue;
+    const colour = tint(part);
+    const wide = [8, 14, 20, 26][Math.floor(random() * 4)] * unit;
+    for (let y = -random() * 120 * unit; y < height;) {
+      const tall = wide + (random() < .2 ? 0 : (24 + random() * 110) * unit);
+      const strength = (.2 + part * .5) * (.45 + random() * .55);
+      pill(x, y, wide, tall, colour, strength);
+      y += tall + (10 + random() * 46) * unit;
     }
   }
+  // A soft glow along the bottom.
+  const floor = context.createLinearGradient(0, height * .55, 0, height);
+  floor.addColorStop(0, 'rgb(0 0 0 / 0)');
+  floor.addColorStop(1, `rgb(${tint(.75)} / .22)`);
+  context.fillStyle = floor;
+  context.fillRect(0, 0, width, height);
   context.restore();
+}
+
+/** Keeps a canvas painted with paintIce at its own size and in the theme's colours. */
+export function liveIce(canvas: HTMLCanvasElement) {
+  let drawn = '';
+  const draw = () => {
+    const ratio = Math.min(window.devicePixelRatio || 1, 2), width = canvas.clientWidth, height = canvas.clientHeight;
+    const colours = themeColours(), key = `${width}x${height}@${ratio} ${colours.left}${colours.accent}${colours.right}`;
+    if (!width || !height || key === drawn) return;
+    drawn = key;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    const context = canvas.getContext('2d')!;
+    context.scale(ratio, ratio);
+    paintIce(context, width, height, colours);
+  };
+  new ResizeObserver(draw).observe(canvas);
+  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class', 'data-theme'] });
+  draw();
 }
 
 /** A small picture of a background for the pickers. */
@@ -812,7 +848,7 @@ export function backgroundPreview(id: string, photo?: string) {
   const context = canvas.getContext('2d')!;
   context.scale(.5, .5);
   if (!paintBackground(id, context, 1200, 630, themeColours())) {
-    paintBars(context, 1200, 630);
+    paintIce(context, 1200, 630);
     const image = new Image();
     image.onload = () => {
       const scale = Math.max(1200 / image.width, 630 / image.height);

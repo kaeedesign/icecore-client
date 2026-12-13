@@ -196,6 +196,8 @@
     "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
     "ffmpeg-static": "^5.3.0",
+    "lucide": "^1.74.0",
+    "skinview3d": "^3.4.2",
     "typescript": "^7.0.2",
     "vite": "^8.3.8"
   },
@@ -203,9 +205,7 @@
     "@xhayper/discord-rpc": "^1.5.1",
     "@xmcl/unzip": "2.1.2",
     "electron-updater": "^6.8.11",
-    "eml-lib": "^2.7.4",
-    "lucide": "^1.74.0",
-    "skinview3d": "^3.4.2"
+    "eml-lib": "^2.7.4"
   },
   "allowScripts": {
     "ffmpeg-static@5.3.0": true

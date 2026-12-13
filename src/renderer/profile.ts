@@ -5,7 +5,7 @@ import type { IconNode } from 'lucide';
 import type { Achievement, PlayerStats } from '../shared/types';
 import { el, errorText } from './extras';
 import { isDoNotDisturb } from './friends';
-import { chosenBackground, customPicture, loadOwned, openBackgroundPicker, paintBackground, paintBars } from './backgrounds';
+import { chosenBackground, customPicture, loadOwned, openBackgroundPicker, paintBackground, paintIce } from './backgrounds';
 import { coin, setBalance } from './economy';
 import { Image as ImageIcon } from 'lucide';
 
@@ -138,7 +138,7 @@ function loadPhoto(url: string | undefined) {
     const pattern = document.createElement('canvas');
     pattern.width = 1200;
     pattern.height = 630;
-    paintBars(pattern.getContext('2d')!, 1200, 630);
+    paintIce(pattern.getContext('2d')!, 1200, 630);
     return loadImage(pattern.toDataURL()).catch(() => undefined);
   };
   if (!url) return fallback();

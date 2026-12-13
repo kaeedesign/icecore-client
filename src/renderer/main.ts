@@ -20,6 +20,7 @@ import { renderWorldMap } from './world-map';
 import { openSimilarMods, sparkleIcon } from './similar-mods';
 import { announceAchievements, faceOf as skinFace, renderProfile } from './profile';
 import { startFriends } from './friends';
+import { liveIce } from './backgrounds';
 import { startUiPolish } from './ui-polish';
 import { startNotifications } from './notify';
 import { showIsland, startIsland } from './island';
@@ -355,7 +356,10 @@ function enableSmoothScrolling() {
     const origin = event.target instanceof Element ? event.target : null;
     // Text boxes scroll smoothly too (their own text first, then the page); only a focused number field keeps the wheel to change its value.
     if (origin?.closest('input[type="number"]:focus, [data-native-scroll]')) return;
-    const box = scrollerFor(origin, event.deltaY);
+    // Over something that floats above the page (the dock), the page under it scrolls.
+    const floating = origin?.closest('.dock-holder');
+    const under = floating ? document.elementsFromPoint(event.clientX, event.clientY).find((element) => !floating.contains(element)) ?? null : origin;
+    const box = scrollerFor(under, event.deltaY);
     if (!box) return;
     event.preventDefault();
     let glide = glides.get(box);
@@ -4591,6 +4595,7 @@ rest();
         showToast(made ? `${made.name} is ready in Instances.` : 'Installed.');
       },
     });
+    liveIce(byId<HTMLCanvasElement>('heroIce'));
     startFriends({ toast: showToast, openCommunity: () => setPage('community'), join: (host) => void joinHostedWorld({ host }, hostTools()) });
     startEconomy({ toast: showToast, errorText: errorMessage, openShop: () => setPage('shop'), viewer: shopViewer });
     window.launcher.onGameExit((code) => {
