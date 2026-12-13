@@ -25,7 +25,7 @@ import { startNotifications } from './notify';
 import { showIsland, startIsland } from './island';
 import { setIslandActions } from './island-actions';
 import { renderSoulSettings, soulLaunched, soulProgress, soulSkin, startIslandSoul } from './island-soul';
-import { SOUND_THEMES, onMelody, playUiClick, setSoundTheme, soundChoices, soundOn, soundTheme } from './island-sound';
+import { SOUND_THEMES, onMelody, playLaunch, playSuccess, playUiClick, setSoundTheme, soundChoices, soundTheme } from './island-sound';
 import { startDevPanel } from './devpanel';
 import { startSettingsUi } from './settings-ui';
 import { joinHostedWorld, renderHostPage, type HostTools } from './hosting';
@@ -48,128 +48,6 @@ const byId = <T extends HTMLElement = HTMLElement>(id: string) => {
 };
 
 const UI_SOUNDS_KEY = 'icecore.interfaceSounds';
-const UI_CLICK_SOUND_URLS = [
-  new URL('./assets/click-high.mp3', import.meta.url).href,
-  new URL('./assets/click-low.mp3', import.meta.url).href,
-];
-const UI_ACTION_SOUND_URLS = [
-  new URL('./assets/mixkit-fairy-water-spell-863.wav', import.meta.url).href,
-  new URL('./assets/export_success.mp3', import.meta.url).href,
-];
-const UI_CLICK_SOURCE_OFFSETS = [.125, .245] as const;
-let uiAudioContext: AudioContext | undefined;
-let uiClickStep = 0;
-const uiClickAudioLoading: Array<Promise<AudioBuffer> | undefined> = [];
-const uiClickAudioData: Array<Promise<ArrayBuffer> | undefined> = [];
-const uiActionAudioLoading: Array<Promise<AudioBuffer> | undefined> = [];
-const uiActionAudioData: Array<Promise<ArrayBuffer> | undefined> = [];
-
-function getInterfaceAudioContext() {
-  if (typeof window.AudioContext !== 'function') return undefined;
-  return uiAudioContext ?? (uiAudioContext = new AudioContext());
-}
-
-function loadInterfaceClickData(index: number) {
-  const cached = uiClickAudioData[index];
-  if (cached) return cached;
-  const loading = fetch(UI_CLICK_SOUND_URLS[index])
-    .then((response) => {
-      if (!response.ok) throw new Error('Interface click sound is unavailable.');
-      return response.arrayBuffer();
-    });
-  uiClickAudioData[index] = loading;
-  void loading.catch(() => {
-    if (uiClickAudioData[index] === loading) uiClickAudioData[index] = undefined;
-  });
-  return loading;
-}
-
-function loadInterfaceClick(index: number, context: AudioContext) {
-  const cached = uiClickAudioLoading[index];
-  if (cached) return cached;
-  const loading = loadInterfaceClickData(index).then((audio) => context.decodeAudioData(audio.slice(0)));
-  uiClickAudioLoading[index] = loading;
-  void loading.catch(() => {
-    if (uiClickAudioLoading[index] === loading) uiClickAudioLoading[index] = undefined;
-  });
-  return loading;
-}
-
-function loadInterfaceActionData(index: number) {
-  const cached = uiActionAudioData[index];
-  if (cached) return cached;
-  const loading = fetch(UI_ACTION_SOUND_URLS[index]).then((response) => {
-    if (!response.ok) throw new Error('Interface action sound is unavailable.');
-    return response.arrayBuffer();
-  });
-  uiActionAudioData[index] = loading;
-  void loading.catch(() => {
-    if (uiActionAudioData[index] === loading) uiActionAudioData[index] = undefined;
-  });
-  return loading;
-}
-
-function loadInterfaceAction(index: number, context: AudioContext) {
-  const cached = uiActionAudioLoading[index];
-  if (cached) return cached;
-  const loading = loadInterfaceActionData(index).then((audio) => context.decodeAudioData(audio.slice(0)));
-  uiActionAudioLoading[index] = loading;
-  void loading.catch(() => {
-    if (uiActionAudioLoading[index] === loading) uiActionAudioLoading[index] = undefined;
-  });
-  return loading;
-}
-
-function playInterfaceAction(index: number, volume: number) {
-  const context = getInterfaceAudioContext();
-  if (!context) return;
-  const ready = context.state === 'running' ? Promise.resolve() : context.resume();
-  void Promise.all([loadInterfaceAction(index, context), ready]).then(([buffer]) => {
-    if (context.state !== 'running') return;
-    const source = context.createBufferSource();
-    const gain = context.createGain();
-    const startAt = context.currentTime;
-    source.buffer = buffer;
-    gain.gain.setValueAtTime(volume, startAt);
-    source.connect(gain);
-    gain.connect(context.destination);
-    source.start(startAt);
-  }).catch(() => undefined);
-}
-
-function playClickLayer(index: number, delay: number, volume: number, playbackRate: number) {
-  const context = getInterfaceAudioContext();
-  if (!context) return;
-  const ready = context.state === 'running' ? Promise.resolve() : context.resume();
-  void Promise.all([loadInterfaceClick(index, context), ready]).then(([buffer]) => {
-    if (context.state !== 'running') return;
-    const source = context.createBufferSource();
-    const highpass = context.createBiquadFilter();
-    const lowpass = context.createBiquadFilter();
-    const gain = context.createGain();
-    const startAt = context.currentTime + delay;
-    const sourceOffset = Math.min(UI_CLICK_SOURCE_OFFSETS[index], buffer.duration * .6);
-    const duration = Math.min(.18, buffer.duration - sourceOffset);
-    source.buffer = buffer;
-    source.playbackRate.setValueAtTime(playbackRate, startAt);
-    highpass.type = 'highpass';
-    highpass.frequency.setValueAtTime(170, startAt);
-    highpass.Q.setValueAtTime(.5, startAt);
-    lowpass.type = 'lowpass';
-    lowpass.frequency.setValueAtTime(7200, startAt);
-    lowpass.Q.setValueAtTime(.45, startAt);
-    gain.gain.setValueAtTime(.0001, startAt);
-    gain.gain.exponentialRampToValueAtTime(volume, startAt + .014);
-    gain.gain.setValueAtTime(volume, startAt + Math.min(.045, duration * .35));
-    gain.gain.exponentialRampToValueAtTime(.0001, startAt + duration);
-    source.connect(highpass);
-    highpass.connect(lowpass);
-    lowpass.connect(gain);
-    gain.connect(context.destination);
-    source.start(startAt, sourceOffset, duration);
-  }).catch(() => undefined);
-}
-
 /** Ordinary clicks use the synth click that matches the island and the friends panel. */
 function playButtonClickSound() {
   playUiClick();
@@ -177,19 +55,10 @@ function playButtonClickSound() {
 // The secret "Composer" achievement: a long run of clicks turns into a melody.
 onMelody(() => achieve('melody'));
 
-function playGameLaunchSound() {
-  playInterfaceAction(0, .28);
-}
-
-function playInterfaceSuccessSound() {
-  if (!soundOn('success')) return;
-  playInterfaceAction(1, .42);
-}
-
 function playInterfaceSound(isLaunch = false) {
   const toggle = document.getElementById('uiSoundsToggle') as HTMLInputElement | null;
   if (!toggle?.checked) return;
-  if (isLaunch) { if (soundOn('launch')) playGameLaunchSound(); }
+  if (isLaunch) playLaunch();
   else playButtonClickSound();
 }
 
@@ -223,19 +92,11 @@ function initializeInterfaceSounds() {
   } catch {
     toggle.checked = false;
   }
-  const preloadSounds = () => {
-    UI_CLICK_SOUND_URLS.forEach((_, index) => void loadInterfaceClickData(index).catch(() => undefined));
-    UI_ACTION_SOUND_URLS.forEach((_, index) => void loadInterfaceActionData(index).catch(() => undefined));
-  };
-  if (toggle.checked) preloadSounds();
   toggle.addEventListener('change', () => {
     try {
       localStorage.setItem(UI_SOUNDS_KEY, String(toggle.checked));
     } catch {}
-    if (toggle.checked) {
-      preloadSounds();
-      playInterfaceSound();
-    }
+    if (toggle.checked) playInterfaceSound();
   });
   document.addEventListener('click', (event) => {
     const target = event.target;
@@ -521,68 +382,6 @@ function enableSmoothScrolling() {
   window.addEventListener('pointerdown', stopUnder, { passive: true });
   window.addEventListener('touchstart', stopUnder, { passive: true });
   window.addEventListener('keydown', stopUnder);
-}
-
-function initializeWallpaper() {
-  const canvas = byId<HTMLCanvasElement>('frostfallFoliage');
-  // The picture behind the window is hidden, so nothing has to be animated.
-  if (canvas.closest('[hidden]')) return;
-  const context = canvas.getContext('2d');
-  if (!context) return;
-  const tips: Array<[number, number, number]> = [
-    [.145, .235, -1], [.300, .235, 1], [.105, .315, -1], [.355, .315, 1], [.055, .535, -1], [.375, .535, 1],
-    [.645, .235, -1], [.800, .235, 1], [.605, .315, -1], [.855, .315, 1], [.595, .535, -1], [.915, .535, 1],
-  ];
-  const grass: Array<[number, number, number]> = [
-    [.025, .735, 25], [.385, .715, 27], [.415, .712, 22], [.575, .715, 24], [.625, .710, 28], [.875, .708, 24], [.945, .735, 21],
-  ];
-  let width = 0;
-  let height = 0;
-  const draw = (time: number) => {
-    context.clearRect(0, 0, width, height);
-    tips.forEach(([x, y, direction], index) => {
-      const pixel = Math.max(3, Math.min(5, Math.round(Math.min(width / 280, height / 160))));
-      const sway = Math.sin(time * .0011 + index * .63) * pixel * 2.45;
-      const baseX = x * width + sway;
-      const baseY = y * height + Math.cos(time * .00075 + index) * pixel * .6;
-      context.fillStyle = '#17485a';
-      context.fillRect(Math.round(baseX), Math.round(baseY), pixel * 2, pixel * 2);
-      context.fillRect(Math.round(baseX + direction * pixel), Math.round(baseY - pixel), pixel * 2, pixel * 2);
-      context.fillStyle = '#54aab8';
-      context.fillRect(Math.round(baseX + direction * pixel * 2), Math.round(baseY - pixel * 2), pixel * 2, pixel);
-      context.fillStyle = '#8bdce2';
-      context.globalAlpha = .62;
-      context.fillRect(Math.round(baseX + direction * pixel), Math.round(baseY - pixel * 2), pixel, pixel);
-      context.globalAlpha = 1;
-    });
-    grass.forEach(([x, y, grassHeight], index) => {
-      const pixel = Math.max(2, Math.min(4, Math.round(Math.min(width / 350, height / 180))));
-      const colors = ['#173b4b', '#215665', '#2b6b79', '#418793'];
-      for (let blade = 0; blade < 5; blade++) {
-        const direction = blade - 2;
-        const tall = grassHeight * Math.min(1, height / 600) * (.52 + ((blade * 7 + index * 3) % 6) / 12);
-        const sway = Math.sin(time * .0011 + index * .9 + blade * .42);
-        const steps = Math.max(3, Math.round(tall / pixel));
-        for (let step = 0; step < steps; step++) {
-          const progress = step / steps;
-          const drift = sway * progress * progress * (blade % 2 ? 1 : -1) * pixel * 4.1 + direction * pixel * .8 * progress;
-          context.fillStyle = colors[(blade + step + index) % colors.length];
-          context.fillRect(Math.round(x * width + drift), Math.round(y * height - step * pixel), pixel + (blade % 2), pixel + 1);
-        }
-      }
-    });
-  };
-  const resize = () => {
-    width = window.innerWidth;
-    height = window.innerHeight;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    draw(0);
-  };
-  window.addEventListener('resize', resize, { passive: true });
-  resize();
 }
 
 function loaderLabel(loader: LauncherSettings['loader']) {
@@ -1203,6 +1002,7 @@ function renderSettings(settings: LauncherSettings) {
   byId<HTMLInputElement>('launchArgsInput').value = settings.launchArgs ?? '';
   byId<HTMLInputElement>('discordImageHostUrl').value = settings.discordImageHostUrl ?? '';
   byId<HTMLInputElement>('showSkinUsername').checked = settings.showSkinUsername !== false;
+  byId<HTMLInputElement>('shareStatus').checked = settings.shareStatus !== false;
   byId('gameDirectoryValue').textContent = settings.gameDirectory;
   byId('javaPathValue').textContent = settings.javaPath || 'Automatic';
 }
@@ -2074,7 +1874,7 @@ function renderModsProjects(projects: ModrinthProject[]) {
           try {
             await window.launcher.installModpackLink(`https://modrinth.com/modpack/${project.slug}`);
             await refreshBootstrap();
-            playInterfaceSuccessSound();
+            playSuccess();
             showToast(`${project.title} is installed. Find it in Instances.`);
             achieve('packFromLink');
             install.textContent = 'Installed';
@@ -4106,7 +3906,7 @@ function bindEvents() {
       instanceEditorDirty = false;
       finishClosingInstanceEditor();
       await refreshBootstrap();
-      if (!isEditing) playInterfaceSuccessSound();
+      if (!isEditing) playSuccess();
       showToast(isEditing ? 'Instance profile saved.' : 'Instance created.');
     } catch (error) {
       showToast(errorMessage(error));
@@ -4146,7 +3946,7 @@ function bindEvents() {
       instanceEditorDirty = false;
       finishClosingInstanceEditor();
       await refreshBootstrap();
-      playInterfaceSuccessSound();
+      playSuccess();
       showToast(`${selectedModpackPreview.name} imported.`);
     } catch (error) {
       button.disabled = false;
@@ -4191,7 +3991,7 @@ function bindEvents() {
       instanceEditorDirty = false;
       finishClosingInstanceEditor();
       await refreshBootstrap();
-      playInterfaceSuccessSound();
+      playSuccess();
       showToast('The pack is installed.');
     } catch (error) {
       installCode.disabled = false;
@@ -4236,7 +4036,7 @@ function bindEvents() {
       instanceEditorDirty = false;
       finishClosingInstanceEditor();
       await refreshBootstrap();
-      playInterfaceSuccessSound();
+      playSuccess();
       showToast('The modpack is installed as a new instance.');
       achieve('packFromLink');
     } catch (error) {
@@ -4593,7 +4393,7 @@ function bindEvents() {
       renderSkinLibrary(result.skins);
       soulSkin(selected.name);
       await refreshBootstrap();
-      playInterfaceSuccessSound();
+      playSuccess();
       showToast('Skin applied to your Minecraft account.');
     } catch (error) {
       showToast(errorMessage(error));
@@ -4651,6 +4451,16 @@ function bindEvents() {
       renderSkinPreview(skinAssets.find((skin) => skin.selected));
     } catch (error) {
       input.checked = bootstrap?.settings.showSkinUsername !== false;
+      showToast(errorMessage(error));
+    }
+  });
+  byId<HTMLInputElement>('shareStatus').addEventListener('change', async (event) => {
+    const input = event.currentTarget as HTMLInputElement;
+    try {
+      const settings = await window.launcher.saveSettings({ shareStatus: input.checked });
+      if (bootstrap) bootstrap.settings = settings;
+    } catch (error) {
+      input.checked = bootstrap?.settings.shareStatus !== false;
       showToast(errorMessage(error));
     }
   });
@@ -4721,7 +4531,6 @@ function bindEvents() {
 if (navigator.userAgent.includes('Electron/') && navigator.userAgent.includes('Windows')) {
   document.documentElement.classList.add('windows-titlebar');
 }
-initializeWallpaper();
 initializeInterfaceSounds();
 // Every colour field opens the launcher's own picker (color-picker.ts).
 installColorPicker();

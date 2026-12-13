@@ -18,6 +18,8 @@ Var IceDialog
 Var IcePath
 Var IceFont
 Var IceShortcut
+Var IceShare ; the game on Discord and badges in the game
+Var IceOn
 Var IceAlpha
 Var IceHover
 Var IceHand
@@ -205,8 +207,13 @@ Function IceShow
   System::Call '*$4(p r6, i r8)'
   IntOp $0 $8 * 4
   IntOp $0 $0 + 8
+  StrCpy $IceOn 1
   ${If} $5 = 1
-  ${AndIf} $IceShortcut = 0
+    StrCpy $IceOn $IceShortcut
+  ${ElseIf} $5 = 5
+    StrCpy $IceOn $IceShare
+  ${EndIf}
+  ${If} $IceOn = 0
     IntOp $0 $0 + 16
   ${EndIf}
   IntOp $0 $0 + $4
@@ -225,6 +232,20 @@ Function IceToggleShortcut
   IntOp $4 $IceButtons + 40
   System::Call '*$4(p.r6, i.r8)'
   Call IceShow
+FunctionEnd
+
+Function IceToggleShare
+  Pop $6
+  IntOp $IceShare 1 - $IceShare
+  StrCpy $5 5
+  IntOp $4 $IceButtons + 200
+  System::Call '*$4(p.r6, i.r8)'
+  Call IceShow
+FunctionEnd
+
+Function IcePrivacy
+  Pop $0
+  ExecShell "open" "https://github.com/kaeedesign/icecore-client/blob/main/PRIVACY.md"
 FunctionEnd
 
 ; Shows $INSTDIR, shortened when it does not fit.
@@ -284,6 +305,8 @@ Function IceHome
   !insertmacro IceButton 2 "change" "${ICE_CHANGE_BOX}" "" IceChange
   !insertmacro IceButton 3 "min" "${ICE_MIN_BOX}" "" IceMinimize
   !insertmacro IceButton 4 "close" "${ICE_CLOSE_BOX}" "" IceClose
+  !insertmacro IceButton 5 "share" "${ICE_SHARE_BOX}" "-off" IceToggleShare
+  !insertmacro IceButton 6 "privacy" "${ICE_PRIVACY_BOX}" "" IcePrivacy
   ${If} $IceShortcut = 0
     StrCpy $5 1
     StrCpy $8 0
@@ -381,6 +404,7 @@ Function IceWindow
   StrCpy $IceHover 0
   StrCpy $IceAlpha 0
   StrCpy $IceShortcut 1
+  StrCpy $IceShare 1
   File /oname=$PLUGINSDIR\DMSans-Medium.ttf "${ICE_FONTS}\DMSans-Medium.ttf"
   SetOutPath $PLUGINSDIR
   File "${ICE_ART}\*.png"

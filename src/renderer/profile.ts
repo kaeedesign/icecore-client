@@ -5,7 +5,7 @@ import type { IconNode } from 'lucide';
 import type { Achievement, PlayerStats } from '../shared/types';
 import { el, errorText } from './extras';
 import { isDoNotDisturb } from './friends';
-import { chosenBackground, customPicture, loadOwned, openBackgroundPicker, paintBackground } from './backgrounds';
+import { chosenBackground, customPicture, loadOwned, openBackgroundPicker, paintBackground, paintBars } from './backgrounds';
 import { coin, setBalance } from './economy';
 import { Image as ImageIcon } from 'lucide';
 
@@ -134,11 +134,17 @@ function themeColours() {
 }
 
 function loadPhoto(url: string | undefined) {
-  const fallback = () => loadImage('./frostfall-wallpaper.webp').catch(() => undefined);
+  const fallback = () => {
+    const pattern = document.createElement('canvas');
+    pattern.width = 1200;
+    pattern.height = 630;
+    paintBars(pattern.getContext('2d')!, 1200, 630);
+    return loadImage(pattern.toDataURL()).catch(() => undefined);
+  };
   if (!url) return fallback();
   return new Promise<HTMLImageElement | undefined>((resolve) => {
     const image = new Image();
-    // Without CORS the card could not be saved, so a photo that does not allow it is replaced by the wallpaper.
+    // Without CORS the card could not be saved, so a photo that does not allow it is replaced by the pattern.
     if (!url.startsWith('data:')) image.crossOrigin = 'anonymous';
     image.onload = () => resolve(image);
     image.onerror = () => void fallback().then(resolve);

@@ -241,7 +241,16 @@ function registerHandlers() {
   });
   ipcMain.handle('settings:save', async (_event, settings) => {
     if (settings?.discordImageHostUrl !== undefined || settings?.communityServerUrl !== undefined) await requireAdminAccount();
-    return updateSettings(settings);
+    const before = getSettings().shareStatus;
+    const saved = await updateSettings(settings);
+    if (saved.shareStatus !== before) {
+      if (saved.shareStatus) startDiscordPresence();
+      else {
+        await stopDiscordPresence();
+        if (isCommunityConfigured()) void communityRequest(getMainWindow(), 'POST', '/v1/presence', { offline: true }).catch(() => undefined);
+      }
+    }
+    return saved;
   });
   ipcMain.handle('versions:art', () => getVersionArt(requestedVersions));
   ipcMain.handle('update:state', () => getUpdateState());
@@ -583,7 +592,7 @@ app.whenReady().then(async () => {
   delete process.env.ICECORE_DISCORD_IMAGE_UPLOAD_TOKEN;
   if (imageHostUrl) await updateSettings({ discordImageHostUrl: imageHostUrl });
   if (imageUploadToken) await saveDiscordImageUploadToken(imageUploadToken);
-  startDiscordPresence();
+  if (getSettings().shareStatus) startDiscordPresence();
   registerHandlers();
   await startClips(sendToRenderer).catch((error: unknown) => console.warn('Clips:', error));
   Menu.setApplicationMenu(null);

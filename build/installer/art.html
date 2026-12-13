@@ -34,10 +34,11 @@
   .win { top: 18px; width: 32px; height: 32px; border-radius: 10px; color: color-mix(in srgb, #b7c7d6, #fff calc(var(--h) * 100%)); background: rgb(255 255 255 / calc(var(--h) * .13)); }
   .win.x { right: 18px; background: rgb(255 86 110 / calc(var(--h) * .85)); } .win.m { right: 52px; }
   .win svg { width: 12px; height: 12px; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; fill: none; }
-  .check { left: 20px; bottom: 19px; width: 190px; height: 30px; display: flex; align-items: center; justify-content: flex-start; gap: 11px; font: 500 13px/1 DM; color: color-mix(in srgb, #bcd4e6, #fff calc(var(--h) * 100%)); }
+  .check { left: 20px; bottom: 19px; width: 164px; height: 30px; white-space: nowrap; display: flex; align-items: center; justify-content: flex-start; gap: 11px; font: 500 13px/1 DM; color: color-mix(in srgb, #bcd4e6, #fff calc(var(--h) * 100%)); }
   .switch { position: relative; width: 36px; height: 21px; border-radius: 12px; background: color-mix(in srgb, #253243, #33465c calc(var(--h) * 100%)); }
   .switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 15px; height: 15px; border-radius: 50%; background: #9db1c3; }
   .on .switch { background: linear-gradient(112deg, #8fdcff, #4aa8ff); } .on .switch::after { left: 18px; background: #fff; }
+  .link { color: color-mix(in srgb, #8ca2b5, #fff calc(var(--h) * 100%)); font: 500 12px/1 DM; text-decoration: underline rgb(255 255 255 / .25); text-underline-offset: 4px; }
   .path { position: absolute; left: 20px; top: 33px; width: 560px; height: 22px; }
   .rule { position: absolute; left: 20px; right: 20px; top: 67px; height: 1px; background: #ffffff12; }
   .track { position: absolute; left: 22px; right: 22px; top: 62px; height: 8px; border-radius: 5px; background: #1b2636; }
@@ -60,6 +61,9 @@
     <div class="b soft" data-b="change" style="right:20px;top:17px;width:92px;height:34px">Change</div><div class="rule"></div>
     <div class="b check on" data-b="shortcut" data-toggle>
       <span class="switch"></span>Desktop shortcut</div>
+    <div class="b check on" data-b="share" data-toggle style="left:204px;width:176px">
+      <span class="switch"></span>Share game status</div>
+    <div class="b link" data-b="privacy" style="left:398px;bottom:19px;width:56px;height:30px">Privacy</div>
     <div class="b main" data-b="install" style="right:20px;bottom:13px;width:168px;height:42px;font-size:14px">Install</div></div>
   <div class="b win m" data-b="min"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></div>
   <div class="b win x" data-b="close"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></div>

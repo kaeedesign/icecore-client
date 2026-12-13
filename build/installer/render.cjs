@@ -1,7 +1,7 @@
 // Draws art.html into build/installer/art: one picture per page, four hover steps per button, and art.nsh with their places.
 // Run: npm run installer:art
 const { app, BrowserWindow } = require("electron");
-const { writeFileSync, rmSync, mkdirSync } = require("node:fs");
+const { writeFileSync, rmSync, mkdirSync, readdirSync } = require("node:fs");
 const { join } = require("node:path");
 
 const STEPS = 4;
@@ -20,8 +20,9 @@ app.whenReady().then(async () => {
     await new Promise((done) => setTimeout(done, 120));
     return win.webContents.capturePage();
   };
-  rmSync(out, { recursive: true, force: true });
+  // The folder itself stays: Windows may still hold it for a moment after a delete.
   mkdirSync(out, { recursive: true });
+  for (const file of readdirSync(out)) rmSync(join(out, file), { force: true });
   const defines = ["; Made by render.cjs, do not edit.", `!define ICE_W 760`, `!define ICE_H 460`];
   const place = (name, r) => defines.push(`!define ICE_${name.toUpperCase()}_BOX "${r.x} ${r.y} ${r.w} ${r.h}"`);
   for (const page of ["home", "work", "done"]) {

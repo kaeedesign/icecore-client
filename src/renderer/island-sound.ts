@@ -300,6 +300,34 @@ export function playAddSynth(opening: boolean) {
   if (opening) tone(audioContext, 1244.51 * 2, now + .3, { volume: .012, attack: .05, decay: 1.2 });
 }
 
+/**
+ * The game starts: a wide, slow E major chord swells up from below while small icy bells climb over it, and the last
+ * one rings out high above.
+ */
+export function playLaunch() {
+  const audioContext = audio('launch');
+  if (!audioContext) return;
+  const now = audioContext.currentTime + .01;
+  [82.41, 164.81, 246.94, 415.30].forEach((frequency, index) => darkPad(audioContext, frequency, now + index * .05, { length: 2.6, volume: index ? .04 : .07, open: 1500 + index * 350, attack: .28, echoed: .5 }));
+  [659.26, 830.61, 987.77, 1244.51, 1661.22, 1975.53].forEach((frequency, index) => {
+    const at = now + .12 + index * .085, last = index === 5;
+    tone(audioContext, frequency, at, { type: 'triangle', volume: .035, attack: .008, decay: last ? 1.8 : .6 });
+    tone(audioContext, frequency * 2, at, { volume: .014, attack: .008, decay: last ? 2 : .7, detune: 7 });
+  });
+}
+
+/** Something is done: two soft bells, the second a fourth higher, over a short warm note. */
+export function playSuccess() {
+  const audioContext = audio('success');
+  if (!audioContext) return;
+  const now = audioContext.currentTime + .01;
+  darkPad(audioContext, 164.81, now, { length: .9, volume: .045, open: 1400, attack: .02, echoed: .35 });
+  [[987.77, 0, .5], [1318.51, .11, 1.3]].forEach(([frequency, wait, decay]) => {
+    tone(audioContext, frequency, now + wait, { type: 'triangle', volume: .06, attack: .006, decay });
+    tone(audioContext, frequency * 2, now + wait, { volume: .02, attack: .006, decay: decay * .8, detune: 5 });
+  });
+}
+
 // The notes of an ordinary click: E major pentatonic, so any two clicks in a row sound good together.
 const TAPS = [329.63, 369.99, 415.30, 493.88, 554.37];
 let lastTap = -1;

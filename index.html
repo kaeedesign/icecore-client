@@ -6,9 +6,6 @@
   <meta name="theme-color" content="#07141b">
   <title>ICECORE Client</title>
   <link rel="icon" type="image/png" href="./icemedia-logo.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       color-scheme: dark;
@@ -1144,13 +1141,8 @@
     html.windows-titlebar .icecore-titlebar { position: relative; z-index: 3; display: flex; height: 32px; align-items: center; gap: 8px; padding: 0 150px 0 10px; overflow: hidden; border-bottom: 1px solid #31566a; color: #c4eaf3; background: #07111d; font: 10px var(--mono); white-space: nowrap; user-select: none; -webkit-app-region: drag; }
     .icecore-titlebar img { width: 18px; height: 18px; flex: 0 0 18px; object-fit: contain; }
     html.windows-titlebar body { background: #07111d; }
-    html.windows-titlebar .frostfall-wallpaper { top: 32px; }
     html.windows-titlebar .app { height: calc(100vh - 32px); }
     html.windows-titlebar .sidebar, html.windows-titlebar .main { height: 100%; }
-    .frostfall-wallpaper { position: fixed; z-index: 0; inset: 0; overflow: hidden; isolation: isolate; background: #153b58; pointer-events: none; }
-    .frostfall-art { position: absolute; inset: -1.6%; width: 103.2%; height: 103.2%; object-fit: cover; object-position: center; image-rendering: pixelated; }
-    .frostfall-foliage, .frostfall-shade { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-    .frostfall-shade { background: linear-gradient(180deg, rgba(7,25,48,.08) 0%, transparent 38%, rgba(5,20,35,.10) 100%); }
     @media (max-width: 700px) {
       .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
       .sidebar { position: static; height: auto; flex-direction: row; align-items: center; gap: 8px; overflow-x: auto; overflow-y: hidden; padding: 8px 12px; }
@@ -1251,9 +1243,6 @@
       --display: "Space Grotesk", sans-serif;
     }
     body { color: var(--ink); background: #07111d; font-family: var(--sans); }
-    .frostfall-wallpaper { background: #07111d; }
-    .frostfall-art { filter: brightness(.54) saturate(.82); image-rendering: auto; }
-    .frostfall-shade { background: linear-gradient(90deg, #06101ccc 0%, #06101caa 34%, #06101c78 74%, #06101c91 100%), linear-gradient(180deg, #07111a4d, #07111a78); }
     .app { position: relative; isolation: isolate; }
     .sidebar { border-right: 1px solid var(--line); background: #071321a6; }
     .main { background: #07132145; }
@@ -1321,7 +1310,7 @@
     .page.active { animation: launcher-page-in .28s ease both; }
     @keyframes launcher-page-in { from { opacity: .55; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
     @media (prefers-reduced-motion: reduce) {
-      .frostfall-art, .page.active { animation: none; }
+      .page.active { animation: none; }
     }
     @media (max-width: 1000px) {
       .hero { grid-template-columns: minmax(0, 1fr); }
@@ -1399,12 +1388,9 @@
     }
 
     /* Glass window: the desktop shows through, blurred by Windows 11. */
-    body, html.windows-titlebar body, .frostfall-wallpaper { background: transparent !important; }
+    body, html.windows-titlebar body { background: transparent !important; }
     /* Dark tint over the whole window, title bar included. */
     html { background: #02060cb8 !important; }
-    .frostfall-art { opacity: .34; }
-    .frostfall-foliage { opacity: .4; }
-    .frostfall-shade { background: linear-gradient(180deg, #06101c33, #06101c66); }
     html.windows-titlebar .icecore-titlebar { border-bottom-color: #8bdbf71f; background: #06101c40; }
     .app { background: transparent; }
     .sidebar { background: #06101c59; backdrop-filter: none; }
@@ -1469,7 +1455,12 @@
     .info-panel:not(:where(#page-instances *, .instance-editor-modal, .instance-editor-modal *)), .content-panel:not(:where(#page-instances *, .instance-editor-modal, .instance-editor-modal *)) { backdrop-filter: blur(var(--panel-blur)); }
     .screenshot-card:hover:not(:disabled):not(:where(#page-instances *, .instance-editor-modal, .instance-editor-modal *)) { border-color: #ffffff33; background: linear-gradient(160deg, #ffffff1c, #ffffff0a); box-shadow: inset 0 1px #ffffff22, 0 18px 40px #00000080; }
     .hero { border-color: #ffffff1a; background: #00000059; box-shadow: inset 0 1px #ffffff1a, 0 20px 50px #00000080; }
-    .hero-art { filter: brightness(.6) saturate(.8); }
+    /* The bars of the logo as a pattern, in the colours of the theme. A soft light wanders over them. */
+    .hero-art { overflow: hidden; }
+    .hero-bars { position: absolute; inset: -70% -12%; overflow: hidden; rotate: 17deg; opacity: .62; background: linear-gradient(100deg, var(--glow-left) 35%, var(--accent) 62%, var(--glow-right) 92%); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='152' height='340'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='.16'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='6' y='0' width='26' height='96' rx='13' fill='url(%23g)' opacity='0.5'/%3E%3Crect x='6' y='112' width='26' height='150' rx='13' fill='url(%23g)' opacity='0.9'/%3E%3Crect x='6' y='278' width='26' height='46' rx='13' fill='url(%23g)' opacity='0.3'/%3E%3Crect x='44' y='40' width='26' height='170' rx='13' fill='url(%23g)' opacity='0.35'/%3E%3Crect x='44' y='226' width='26' height='62' rx='13' fill='url(%23g)' opacity='1'/%3E%3Crect x='44' y='304' width='26' height='60' rx='13' fill='url(%23g)' opacity='0.55'/%3E%3Crect x='44' y='-36' width='26' height='60' rx='13' fill='url(%23g)' opacity='0.55'/%3E%3Crect x='82' y='-30' width='26' height='120' rx='13' fill='url(%23g)' opacity='0.75'/%3E%3Crect x='82' y='310' width='26' height='120' rx='13' fill='url(%23g)' opacity='0.75'/%3E%3Crect x='82' y='106' width='26' height='54' rx='13' fill='url(%23g)' opacity='0.3'/%3E%3Crect x='82' y='176' width='26' height='118' rx='13' fill='url(%23g)' opacity='0.6'/%3E%3Crect x='120' y='20' width='26' height='74' rx='13' fill='url(%23g)' opacity='0.35'/%3E%3Crect x='120' y='110' width='26' height='190' rx='13' fill='url(%23g)' opacity='0.8'/%3E%3Crect x='120' y='316' width='26' height='28' rx='13' fill='url(%23g)' opacity='0.25'/%3E%3Crect x='120' y='-24' width='26' height='28' rx='13' fill='url(%23g)' opacity='0.25'/%3E%3Crect x='120' y='-24' width='26' height='28' rx='13' fill='url(%23g)' opacity='0.25'/%3E%3Crect x='120' y='316' width='26' height='28' rx='13' fill='url(%23g)' opacity='0.25'/%3E%3C/svg%3E") 0 0 / 152px 340px; }
+    .hero-bars::after { position: absolute; top: 0; bottom: 0; left: 0; width: 46%; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent-light) 70%, #fff) 50%, transparent); opacity: .8; transform: translateX(-110%); animation: hero-light 11s ease-in-out infinite; content: ""; }
+    @keyframes hero-light { 0%, 12% { transform: translateX(-60%); } 78%, 100% { transform: translateX(260%); } }
+    html[data-still] .hero-bars::after { animation: none; transform: translateX(120%); opacity: .45; }
     .hero::after { background: linear-gradient(90deg, #050609e0 0%, #050609a6 42%, #0506094d 72%, #05060926 100%); }
     .version-trigger:not(:where(#page-instances *, .instance-editor-modal, .instance-editor-modal *)), .profile-trigger:not(:where(#page-instances *, .instance-editor-modal, .instance-editor-modal *)), .tiny-action:not(:where(#page-instances *, .instance-editor-modal, .instance-editor-modal *)), .modal-close:not(:where(#page-instances *, .instance-editor-modal, .instance-editor-modal *)), .skin-model-button:not(:where(#page-instances *, .instance-editor-modal, .instance-editor-modal *)), .mod-tab:not(:where(#page-instances *, .instance-editor-modal, .instance-editor-modal *)), .mods-project-tab:not(:where(#page-instances *, .instance-editor-modal, .instance-editor-modal *)), .mods-loader-pill:not(:where(#page-instances *, .instance-editor-modal, .instance-editor-modal *)), .cape-option:not(:where(#page-instances *, .instance-editor-modal, .instance-editor-modal *)) { border-color: #ffffff1a; color: #dfe3ea; background: #ffffff0d; box-shadow: inset 0 1px #ffffff14; backdrop-filter: blur(14px); }
     .version-trigger:hover:not(:disabled):not(:where(#page-instances *, .instance-editor-modal, .instance-editor-modal *)), .profile-trigger:hover:not(:disabled):not(:where(#page-instances *, .instance-editor-modal, .instance-editor-modal *)), .tiny-action:hover:not(:disabled):not(:where(#page-instances *, .instance-editor-modal, .instance-editor-modal *)), .modal-close:hover:not(:disabled):not(:where(#page-instances *, .instance-editor-modal, .instance-editor-modal *)), .skin-model-button:hover:not(:disabled):not(:where(#page-instances *, .instance-editor-modal, .instance-editor-modal *)), .mod-tab:hover:not(:disabled):not(:where(#page-instances *, .instance-editor-modal, .instance-editor-modal *)), .mods-project-tab:hover:not(:disabled):not(:where(#page-instances *, .instance-editor-modal, .instance-editor-modal *)), .mods-loader-pill:hover:not(:disabled):not(:where(#page-instances *, .instance-editor-modal, .instance-editor-modal *)), .cape-option:hover:not(:disabled):not(:where(#page-instances *, .instance-editor-modal, .instance-editor-modal *)) { border-color: #ffffff38; color: #fff; background: #ffffff1a; }
@@ -1503,7 +1494,13 @@
     #page-skins .skin-tile-name { color: #f2f4f8; }
     #page-skins .skin-tile-variant { color: #8f949e; }
     #page-skins .add-skin-tile { border-color: #ffffff2e; border-radius: 14px; background: #11121699; box-shadow: none; }
-    @font-face { font-family: "Minecraft"; src: url("./minecraft.woff2") format("woff2"); }
+    /* The fonts come with the launcher (SIL Open Font License, see fonts/LICENSES.txt); nothing is loaded from the internet. "Minecraft" is the name in saved settings, the font is Monocraft. */
+    @font-face { font-family: "DM Sans"; src: url("./fonts/dm-sans-latin-ext.woff2") format("woff2"); font-weight: 100 1000; font-display: block; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: "DM Sans"; src: url("./fonts/dm-sans-latin.woff2") format("woff2"); font-weight: 100 1000; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: "Space Grotesk"; src: url("./fonts/space-grotesk-latin-ext.woff2") format("woff2"); font-weight: 300 700; font-display: block; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: "Space Grotesk"; src: url("./fonts/space-grotesk-latin.woff2") format("woff2"); font-weight: 300 700; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: "Press Start 2P"; src: url("./fonts/press-start-2p-latin.woff2") format("woff2"); font-weight: 400; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: "Minecraft"; src: url("./fonts/monocraft.woff2") format("woff2"); font-weight: 400; font-display: block; }
     .boot-screen { position: fixed; z-index: 100000; inset: 0; display: grid; place-content: center; justify-items: center; gap: 26px; overflow: hidden; background: #07111d; transition: opacity .55s ease, visibility .55s; animation: boot-away .5s 8s forwards; -webkit-app-region: drag; }
     @keyframes boot-away { to { visibility: hidden; opacity: 0; } }
     .boot-screen.done { visibility: hidden; opacity: 0; pointer-events: none; }
@@ -3882,9 +3879,6 @@
     <div class="boot-track"></div>
   </div>
   <div class="icecore-titlebar" aria-hidden="true"><img src="./icemedia-logo.png" alt=""><span>ICECORE Client</span></div>
-  <div class="frostfall-wallpaper" hidden style="display:none" aria-hidden="true">
-    <img class="frostfall-art" src="./frostfall-wallpaper.webp" alt=""><canvas class="frostfall-foliage" id="frostfallFoliage"></canvas><div class="frostfall-shade"></div>
-  </div>
   <div class="app">
     <aside class="sidebar" aria-label="Main navigation">
       <div class="brand">
@@ -3930,7 +3924,7 @@
           <div><div class="eyebrow">ICECORE / JAVA INSTANCE</div><h1 id="playTitle">Ready to play</h1><div class="heading-detail">Select a version and loader, then launch.</div></div>
         </div>
         <section class="hero" aria-label="Launch Minecraft">
-          <img class="hero-art" src="./frostfall-wallpaper.webp" alt="" aria-hidden="true">
+          <div class="hero-art" aria-hidden="true"><div class="hero-bars"></div></div>
           <div class="hero-glow" aria-hidden="true"></div>
           <div class="online-status"><span class="status-dot"></span><span id="runtimeStatus">Checking Fabric catalog</span></div>
           <div class="hero-copy">
@@ -4126,6 +4120,7 @@
           <div class="panel-title">Game</div>
           <div class="setting-row"><div><div class="setting-label">Memory (RAM)</div><div class="setting-help">How much memory Minecraft can use. 4–6 GB is enough for most players; big modpacks like 8 GB or more.</div></div><div class="setting-control memory-control"><div class="memory-presets" id="memoryPresets"><button type="button" data-memory="4">4 GB</button><button type="button" data-memory="6">6 GB</button><button type="button" data-memory="8">8 GB</button><button type="button" data-memory="12">12 GB</button></div><input id="memoryRange" type="range" min="2" max="16" step="0.25" value="4" aria-label="Memory in gigabytes"><label class="memory-custom" title="Type any amount"><input id="memoryCustom" type="number" min="2" max="16" step="0.25" value="4" inputmode="decimal" aria-label="Memory in gigabytes, typed"><span>GB</span></label></div></div>
           <div class="setting-row"><div><div class="setting-label">Name above my skin</div><div class="setting-help">Shows your Minecraft name over the 3D skin.</div></div><div class="setting-control"><label class="skin-username-toggle"><input id="showSkinUsername" type="checkbox"><span>Show name</span></label></div></div>
+          <div class="setting-row"><div><div class="setting-label">Share my game status</div><div class="setting-help">Shows what you play on Discord and to friends, and ICECORE badges and group tags next to names in the game. When it is off, friends see you as offline.</div></div><div class="setting-control"><label class="skin-username-toggle"><input id="shareStatus" type="checkbox"><span>Share</span></label></div></div>
           <div class="panel-title settings-subtitle" id="launcherSettingsTitle">Launcher</div>
         </section>
         <section class="content-panel" id="islandSettingsPanel" data-settings-group="island">

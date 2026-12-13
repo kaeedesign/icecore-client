@@ -177,6 +177,8 @@ async function authorized(window: BrowserWindow, method: string, path: string, b
 
 export function communityRequest(window: BrowserWindow, method: unknown, path: unknown, body: unknown) {
   if (typeof method !== 'string' || typeof path !== 'string' || !allowedRequests.some(([verb, pattern]) => verb === method && pattern.test(path))) throw new Error('Unknown Community request.');
+  // Whoever does not share their game status looks offline to friends.
+  if (path === '/v1/presence' && !getSettings().shareStatus && !(body as { offline?: unknown } | undefined)?.offline) return Promise.resolve({});
   return authorized(window, method, path, method === 'POST' ? body ?? {} : undefined);
 }
 
@@ -317,6 +319,7 @@ let tagsPausedUntil = 0;
  * which is how others see the badge. Failures only mean that nothing is shown.
  */
 export async function communityTags(window: BrowserWindow, values: string[]): Promise<Array<[string, string]>> {
+  if (!getSettings().shareStatus) return [];
   const ids = [...new Set(values.map((value) => value.replaceAll('-', '').toLowerCase()).filter((value) => /^[0-9a-f]{32}$/.test(value)))].slice(0, 300);
   const now = Date.now();
   const missing = ids.filter((id) => (tagCache.get(id)?.expires ?? 0) <= now);

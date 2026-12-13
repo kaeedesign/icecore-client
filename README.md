@@ -48,6 +48,6 @@ Read the [code signing policy](CODE_SIGNING.md) and the [privacy policy](PRIVACY
 
 ## License
 
-ICECORE Client is free software under the [GNU General Public License, version 3](LICENSE). Libraries and fonts keep their own licenses.
+ICECORE Client is free software under the [GNU General Public License, version 3](LICENSE). Libraries and fonts keep [their own licenses](THIRD-PARTY.md).
 
 ICECORE Client is not an official Minecraft product and is not approved by or associated with Mojang or Microsoft.

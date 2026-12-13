@@ -24,8 +24,3 @@ mod/icesmp-tab/
 mod/config/
 mod/menu-preview/config/
 mod/menu-preview/data/
-# Licence not known yet, so not published
-public/frostfall-wallpaper.webp
-public/minecraft.woff2
-src/renderer/assets/*.mp3
-src/renderer/assets/*.wav

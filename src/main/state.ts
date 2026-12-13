@@ -42,6 +42,8 @@ export interface LauncherSettings {
   instanceId?: string;
   memory: number;
   showSkinUsername: boolean;
+  /** The game on Discord, and the ICECORE badge and group tags in the game. */
+  shareStatus: boolean;
   discordChannelId: string;
   discordImageHostUrl: string;
   communityServerUrl: string;
@@ -293,6 +295,7 @@ const defaults = (): PersistedState => ({
     loader: 'fabric',
     memory: 4,
     showSkinUsername: true,
+    shareStatus: true,
     discordChannelId: '',
     discordImageHostUrl: '',
     communityServerUrl: '',
@@ -542,6 +545,13 @@ export async function initializeState() {
       delete skin.capeAccountId;
     }
   }
+  // What was chosen in the installer is taken over once.
+  const choices = join(app.getPath('userData'), 'install-choices.json');
+  try {
+    const { shareStatus } = JSON.parse(await readFile(choices, 'utf8')) as { shareStatus?: unknown };
+    if (typeof shareStatus === 'boolean') state.settings.shareStatus = shareStatus;
+    await rm(choices, { force: true });
+  } catch { /* No installer ran since the last start. */ }
   const recovered = await recoverInstances();
   if (recovered) console.log(`Put back ${recovered} instance(s) from their folders.`);
   await saveState();
@@ -1175,6 +1185,7 @@ export async function updateSettings(update: Partial<LauncherSettings>) {
   if (update.showSkinUsername !== undefined && typeof update.showSkinUsername !== 'boolean') {
     throw new Error('Skin username visibility must be enabled or disabled.');
   }
+  if (update.shareStatus !== undefined && typeof update.shareStatus !== 'boolean') throw new Error('Sharing the game status must be on or off.');
   if (update.discordChannelId !== undefined && (typeof update.discordChannelId !== 'string' || (update.discordChannelId !== '' && !/^\d{17,20}$/.test(update.discordChannelId)))) {
     throw new Error('Enter a valid Discord channel ID.');
   }

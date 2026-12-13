@@ -774,6 +774,35 @@ function themeColours(): Colours {
   return { accent: read('--accent', '#6fc3ff'), left: read('--glow-left', '#2a7dff'), right: read('--glow-right', '#a02fe8') };
 }
 
+/** The bars of the logo as a pattern, like the top of the Play page: used where a photo is missing. */
+export function paintBars(context: CanvasRenderingContext2D, width: number, height: number, colours = themeColours()) {
+  context.save();
+  context.fillStyle = '#05070a';
+  context.fillRect(0, 0, width, height);
+  context.translate(width / 2, height / 2);
+  context.rotate(17 * Math.PI / 180);
+  const reach = Math.hypot(width, height) / 2, unit = width / 1200, step = 54 * unit, wide = 37 * unit;
+  let seed = 7;
+  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let x = -reach; x < reach; x += step) {
+    const part = (x + reach) / (reach * 2);
+    for (let y = -reach - random() * 200 * unit; y < reach;) {
+      const length = (60 + random() * 210) * unit;
+      const fill = context.createLinearGradient(0, y, 0, y + length);
+      const colour = part < .4 ? colours.left : part < .68 ? colours.accent : colours.right;
+      fill.addColorStop(0, colour);
+      fill.addColorStop(1, `${colour}28`);
+      context.globalAlpha = .16 + random() * .5;
+      context.fillStyle = fill;
+      context.beginPath();
+      context.roundRect(x, y, wide, length, wide / 2);
+      context.fill();
+      y += length + 22 * unit;
+    }
+  }
+  context.restore();
+}
+
 /** A small picture of a background for the pickers. */
 export function backgroundPreview(id: string, photo?: string) {
   const canvas = document.createElement('canvas');
@@ -783,14 +812,13 @@ export function backgroundPreview(id: string, photo?: string) {
   const context = canvas.getContext('2d')!;
   context.scale(.5, .5);
   if (!paintBackground(id, context, 1200, 630, themeColours())) {
-    context.fillStyle = '#0b1220';
-    context.fillRect(0, 0, 1200, 630);
+    paintBars(context, 1200, 630);
     const image = new Image();
     image.onload = () => {
       const scale = Math.max(1200 / image.width, 630 / image.height);
       context.drawImage(image, (1200 - image.width * scale) / 2, (630 - image.height * scale) / 2, image.width * scale, image.height * scale);
     };
-    image.src = photo || './frostfall-wallpaper.webp';
+    if (photo) image.src = photo;
   }
   return canvas;
 }

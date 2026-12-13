@@ -68,6 +68,18 @@
     ${andIf} $IceShortcut == "0"
       Delete "$newDesktopLink"
     ${endIf}
+    ; The launcher takes this over at its next start (state.ts).
+    ${ifNot} ${Silent}
+    ${andIfNot} ${isUpdated}
+      CreateDirectory "$APPDATA\IceCore Client"
+      FileOpen $0 "$APPDATA\IceCore Client\install-choices.json" w
+      ${if} $IceShare == "0"
+        FileWrite $0 '{"shareStatus":false}'
+      ${else}
+        FileWrite $0 '{"shareStatus":true}'
+      ${endIf}
+      FileClose $0
+    ${endIf}
   !macroend
 !endif
 

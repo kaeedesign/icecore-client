@@ -72,7 +72,6 @@ async function connectToDiscord() {
 
 export function startDiscordPresence() {
   shuttingDown = false;
-  desiredPresence = { kind: 'launcher', startedAt: new Date() };
   void connectToDiscord();
 }
 
