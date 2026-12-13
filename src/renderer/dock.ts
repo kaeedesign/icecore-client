@@ -1,11 +1,12 @@
 /** The menu as a dock at the bottom of the window (Settings → Look → Menu). 
- * Every page is a leaning bar of ice, like the bars of the logo. The bars rise in a wave under the mouse and can be dragged into another order. */
+ * One round piece of glass with round icons. They swell under the mouse, the open page stretches to show its name,
+ * and the icons can be dragged into another order. */
 const ORDER_KEY = 'dockOrder';
 const DRAG_START = 6;
 
-/** rise: how far the bar stands out right now, in icon sizes. */
-type Item = { button: HTMLButtonElement; page: string; rise: number; speed: number };
-type Drag = { item: Item; pointer: number; startX: number; startY: number; grabX: number; x: number; y: number; moving: boolean };
+/** rise: how much the icon has grown right now, in icon sizes. open: how far its name is unfolded, 0 to 1. */
+type Item = { button: HTMLButtonElement; name: HTMLElement; page: string; rise: number; speed: number; open: number; openSpeed: number };
+type Drag = { item: Item; pointer: number; startX: number; startY: number; /** Where in the icon it is held, from 0 (left) to 1 (right). */ grabX: number; x: number; y: number; moving: boolean };
 
 let dock: HTMLElement | undefined;
 let items: Item[] = [];
@@ -43,7 +44,7 @@ export function resetDockOrder() {
 
 const wake = () => { if (!frame) { before = performance.now(); frame = requestAnimationFrame(tick); } };
 
-/** Every bar follows its wanted height like a small spring; the loop stops once nothing moves. */
+/** Every icon follows its wanted size like a small spring; the loop stops once nothing moves. */
 function tick(now: number) {
   frame = 0;
   if (!dock) return;
@@ -56,12 +57,21 @@ function tick(now: number) {
   let busy = false;
   items.forEach((item, index) => {
     const distance = mouse === undefined || drag?.moving || calm() ? reach : Math.min(reach, Math.abs(mouse - centres[index]));
-    const wanted = zoom * (Math.cos(Math.PI * distance / reach) + 1) / 2 + (item.button.hasAttribute('aria-current') ? .16 : 0);
+    const current = item.button.hasAttribute('aria-current');
+    // The open page is already wide, so it swells less.
+    const wanted = zoom * (Math.cos(Math.PI * distance / reach) + 1) / 2 * (current ? .4 : 1);
+    const unfolded = current ? 1 : 0;
+    if (calm()) { item.open = unfolded; item.openSpeed = 0; }
     for (let step = 0; step < 4; step += 1) {
-      item.speed += ((wanted - item.rise) * 360 - item.speed * 19) * time / 4;
+      item.speed += ((wanted - item.rise) * 360 - item.speed * 23) * time / 4;
       item.rise += item.speed * time / 4;
+      item.openSpeed += ((unfolded - item.open) * 260 - item.openSpeed * 24) * time / 4;
+      item.open += item.openSpeed * time / 4;
     }
     if (Math.abs(wanted - item.rise) < .001 && Math.abs(item.speed) < .01) { item.rise = wanted; item.speed = 0; } else busy = true;
+    if (Math.abs(unfolded - item.open) < .002 && Math.abs(item.openSpeed) < .01) { item.open = unfolded; item.openSpeed = 0; } else busy = true;
+    item.button.style.setProperty('--name', `${(Math.max(0, item.open) * item.name.scrollWidth).toFixed(2)}px`);
+    item.button.style.setProperty('--open', Math.min(1, Math.max(0, item.open)).toFixed(3));
     item.button.style.setProperty('--rise', item.rise.toFixed(4));
   });
   if (drag?.moving) { carry(drag); busy = true; }
@@ -75,15 +85,16 @@ const slot = (button: HTMLElement) => dock!.getBoundingClientRect().left + dock!
 function carry(current: Drag) {
   const { item } = current;
   const width = item.button.offsetWidth;
-  const centre = current.x - current.grabX + width / 2;
+  const left = current.x - current.grabX * width;
+  const centre = left + width / 2;
   const index = items.indexOf(item);
   const middle = (other?: Item) => (other ? slot(other.button) + other.button.offsetWidth / 2 : undefined);
-  const left = middle(items[index - 1]);
-  const right = middle(items[index + 1]);
-  if (left !== undefined && centre < left) move(index, index - 1);
-  else if (right !== undefined && centre > right) move(index, index + 1);
+  const before = middle(items[index - 1]);
+  const after = middle(items[index + 1]);
+  if (before !== undefined && centre < before) move(index, index - 1);
+  else if (after !== undefined && centre > after) move(index, index + 1);
   const lift = Math.max(-34, Math.min(8, current.y - current.startY)) - 8;
-  item.button.style.transform = `translate(${current.x - current.grabX - slot(item.button)}px, ${lift}px)`;
+  item.button.style.transform = `translate(${left - slot(item.button)}px, ${lift}px)`;
 }
 
 function move(from: number, to: number) {
@@ -121,14 +132,14 @@ function drop() {
   wake();
 }
 
-/** A click pushes the bar up and the push runs on through its neighbours. */
+/** A click makes the icon jump in size and the push runs on through its neighbours. */
 function ripple(from: Item) {
   if (calm()) return;
   const start = items.indexOf(from);
   for (const item of items) {
     const distance = Math.abs(items.indexOf(item) - start);
     if (distance > 5) continue;
-    setTimeout(() => { item.speed += 7.5 * .62 ** distance; wake(); }, distance * 42);
+    setTimeout(() => { item.speed += (distance ? 4.2 : -3.5) * .55 ** distance; wake(); }, distance * 42);
   }
 }
 
@@ -153,13 +164,18 @@ export function startDock(open: (page: string) => void) {
     const tile = document.createElement('span');
     tile.className = 'dock-tile';
     const icon = source.querySelector('svg')?.cloneNode(true);
+    const inside = document.createElement('span');
+    inside.className = 'dock-name';
+    inside.textContent = name;
+    inside.setAttribute('aria-hidden', 'true');
     if (icon) tile.append(icon);
+    tile.append(inside);
     const label = document.createElement('span');
     label.className = 'dock-label';
     label.textContent = name;
     label.setAttribute('aria-hidden', 'true');
     button.append(tile, label);
-    const item: Item = { button, page, rise: 0, speed: 0 };
+    const item: Item = { button, name: inside, page, rise: 0, speed: 0, open: source.hasAttribute('aria-current') ? 1 : 0, openSpeed: 0 };
     button.addEventListener('click', (event) => {
       if (dragged) { event.preventDefault(); event.stopPropagation(); return; }
       ripple(item);
@@ -189,6 +205,9 @@ export function startDock(open: (page: string) => void) {
     items.push(item);
   }
   sortItems(savedOrder());
+  // The width of a name depends on the font and on the dock being shown.
+  new ResizeObserver(wake).observe(dock);
+  void document.fonts.ready.then(wake);
 
   dock.addEventListener('pointermove', (event) => {
     if (event.pointerType === 'mouse') mouse = event.clientX;
@@ -197,7 +216,7 @@ export function startDock(open: (page: string) => void) {
       drag.y = event.clientY;
       if (!drag.moving && Math.hypot(drag.x - drag.startX, drag.y - drag.startY) > DRAG_START) {
         drag.moving = true;
-        drag.grabX = drag.startX - slot(drag.item.button);
+        drag.grabX = (drag.startX - slot(drag.item.button)) / drag.item.button.offsetWidth;
         dock!.setPointerCapture(drag.pointer);
         dock!.classList.add('dragging');
         drag.item.button.classList.add('held');
