@@ -7,8 +7,8 @@ type Appearance = {
   glow: number; darkness: number; wallpaperOpacity: number; wallpaperBlur: number;
   panel: number; panelBlur: number; radius: number; scale: number;
   font: string; cards: string;
-  /** The menu at the side, or as a dock at the bottom with icons of dockSize pixels that grow by dockZoom percent under the mouse under the mouse. */
-  nav: string; dockSize: number; dockZoom: number;
+  /** The menu at the side, or as a dock at the bottom with icons of dockSize pixels that grow by dockGrow percent under the mouse. */
+  nav: string; dockSize: number; dockGrow: number;
   compact: boolean; photos: boolean; motion: boolean; plainText: boolean;
   /** The theme picked last, by name; and whether the window is fully dark with every theme (Midnight always is). */
   theme: string; solid: boolean;
@@ -22,7 +22,7 @@ const defaults: Appearance = {
   glow: 100, darkness: 78, wallpaperOpacity: 60, wallpaperBlur: 0,
   panel: 100, panelBlur: 18, radius: 16, scale: 100,
   font: 'DM Sans', cards: 'medium',
-  nav: 'side', dockSize: 44, dockZoom: 40,
+  nav: 'side', dockSize: 44, dockGrow: 18,
   compact: false, photos: true, motion: true, plainText: false,
   theme: 'Ice', solid: false,
 };
@@ -92,7 +92,7 @@ function apply() {
   set('--mono', font);
   set('--display', current.font === 'DM Sans' ? fonts['Space Grotesk'] : font);
   set('--dock-size', `${current.dockSize}px`);
-  set('--dock-zoom', String(current.dockZoom / 100));
+  set('--dock-zoom', String(current.dockGrow / 100));
   root.dataset.nav = current.nav === 'dock' ? 'dock' : 'side';
   root.dataset.cards = current.cards;
   root.toggleAttribute('data-compact', current.compact);
@@ -328,7 +328,7 @@ export function renderAppearance(root: HTMLElement, notify: (text: string) => vo
     row('Menu', docked ? 'Drag the icons in the dock to change their order.' : 'Dock puts the menu at the bottom, as round glass.', menuMode),
     ...(docked ? [
       row('Dock icon size', '', ...slider('dockSize', 36, 64, 2, ' px')),
-      row('Dock zoom', 'How much the icons grow under the mouse.', ...slider('dockZoom', 0, 100, 10, '%')),
+      row('Dock zoom', 'How much the icons grow under the mouse.', ...slider('dockGrow', 0, 60, 2, '%')),
       row('Dock order', '', button('Reset order', resetDockOrder)),
     ] : []),
     row('Background picture', 'Your own picture behind the launcher.', ...wallpaper),

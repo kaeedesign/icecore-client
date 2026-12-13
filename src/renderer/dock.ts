@@ -139,7 +139,7 @@ function ripple(from: Item) {
   for (const item of items) {
     const distance = Math.abs(items.indexOf(item) - start);
     if (distance > 5) continue;
-    setTimeout(() => { item.speed += (distance ? 4.2 : -3.5) * .55 ** distance; wake(); }, distance * 42);
+    setTimeout(() => { item.speed += (distance ? 1.8 : -2) * .5 ** distance; wake(); }, distance * 42);
   }
 }
 
