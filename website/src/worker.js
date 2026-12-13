@@ -2,7 +2,7 @@
 //   GET  /api/site            creators and the trailer, for the public pages
 //   GET  /api/version         the newest launcher version, read from the update feed
 //   GET  /img/<id>            a creator's picture
-//   GET  /download            the installer
+//   GET  /download-file       the installer
 //   PUT  /api/admin/site      save creators and the trailer      (admin)
 //   POST /api/admin/image     upload a picture, returns its id   (admin)
 // The admin key is the ADMIN_TOKEN secret. Data lives in the SITE KV namespace.
@@ -103,7 +103,11 @@ export default {
       return Response.redirect(url.href, 301);
     }
 
-    if (pathname === '/download') return Response.redirect(`${UPDATES}/download`, 302);
+    if (pathname === '/download-file') return Response.redirect(`${UPDATES}/download`, 302);
+
+    // The site was in Polish for a day; old links still work.
+    const OLD = { '/pobierz': '/download', '/funkcje': '/features', '/wyspa': '/island', '/tworcy': '/creators', '/wspolpraca': '/work-with-us' };
+    if (OLD[pathname]) return Response.redirect(url.origin + OLD[pathname], 301);
 
     if (pathname === '/api/site' && method === 'GET') {
       return json(await readSite(env), 200, { 'cache-control': 'public, max-age=30' });

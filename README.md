@@ -36,7 +36,7 @@ A Minecraft: Java Edition launcher and in-game client for Windows.
 
 ## Download
 
-Get the installer from [icecore.app](https://icecore.app/pobierz). You need Windows 10 or 11 and a Microsoft account that owns Minecraft: Java Edition.
+Get the installer from [icecore.app](https://icecore.app/download). You need Windows 10 or 11 and a Microsoft account that owns Minecraft: Java Edition.
 
 To remove it, open **Settings → Apps → Installed apps** in Windows and choose **ICECORE Client → Uninstall**.
 

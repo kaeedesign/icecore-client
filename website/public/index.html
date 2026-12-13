@@ -1,347 +1,307 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ICECORE Client · launcher do Minecraft: Java Edition</title>
-  <meta name="description" content="Darmowy launcher i klient do Minecraft: Java Edition na Windows. Wersje od 1.7.10 do najnowszej, Fabric, Forge i NeoForge, mody z Modrinth, skiny w 3D i znajomi.">
-  <meta name="theme-color" content="#040507">
+  <title>ICECORE Client · Minecraft launcher and client</title>
+  <meta name="description" content="A free Minecraft: Java Edition launcher and client for Windows. Every version from 1.7.10 to the latest, Fabric, Forge and NeoForge, mods from Modrinth, 3D skins and friends.">
+  <meta name="theme-color" content="#05080d">
   <meta property="og:title" content="ICECORE Client">
-  <meta property="og:description" content="Launcher i klient do Minecraft: Java Edition. Wszystko w jednym oknie.">
-  <meta property="og:image" content="https://icecore.app/media/app-ice-instances.webp">
+  <meta property="og:description" content="A Minecraft launcher and client for Windows. Free and open source.">
+  <meta property="og:image" content="https://icecore.app/media/app-ice-instances.webp?v=2">
   <meta property="og:url" content="https://icecore.app/">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.png">
   <link rel="preload" href="/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="/vendor/three.module.min.js">
   <link rel="stylesheet" href="/site.css">
-  <script src="/site.js" defer></script>
+  <script src="/site.js" type="module"></script>
 </head>
 <body>
-  <div class="backdrop" aria-hidden="true">
-    <div class="pane p1"></div><div class="pane p2"></div><div class="pane p3"></div><div class="pane p4"></div>
-    <div class="lines"></div>
-    <div class="beam"></div>
-    <div class="grain"></div>
-  </div>
-  <div class="progress" aria-hidden="true"></div>
+  <div class="glow-cursor" aria-hidden="true"></div>
+  <div class="curtain" aria-hidden="true"><img src="/media/logo.png" alt=""></div>
 
-  <!-- The island: the same black pill that sits at the top of the launcher. On the site it says hello and confirms things. -->
-  <div class="island" id="island" aria-live="polite"><div class="island-content"></div></div>
-
-  <header class="top">
-    <nav class="bar" aria-label="Menu">
-      <a class="brand" href="/" data-link><img src="/media/logo.png" alt="" width="28" height="28"><span>ICECORE</span></a>
-      <div class="tabs" id="tabs">
-        <span class="tab-pill" aria-hidden="true"></span>
-        <a href="/" data-link>Start</a>
-        <a href="/funkcje" data-link>Funkcje</a>
-        <a href="/wyspa" data-link>Wyspa</a>
-        <a href="/tworcy" data-link>Twórcy</a>
-        <a href="/wspolpraca" data-link>Współpraca</a>
-      </div>
-      <a class="btn small" href="/pobierz" data-link>Pobierz</a>
-      <button class="menu-btn" id="menuBtn" aria-label="Otwórz menu" aria-expanded="false"><i></i><i></i></button>
+  <header class="nav" id="nav">
+    <a class="brand" href="/" data-link aria-label="ICECORE Client home">
+      <span class="mark"><img src="/media/logo.png" alt="" width="30" height="30"></span>
+      <span class="brand-name">ICECORE</span>
+    </a>
+    <nav class="links" id="links" aria-label="Main">
+      <a href="/" data-link>Home</a>
+      <a href="/features" data-link>Features</a>
+      <a href="/island" data-link>Island</a>
+      <a href="/creators" data-link>Creators</a>
+      <a href="/work-with-us" data-link>Work with us</a>
+      <span class="links-line" aria-hidden="true"></span>
     </nav>
+    <a class="btn small" href="/download" data-link><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>Download</a>
+    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
   </header>
 
   <main id="pages">
 
-    <!-- ============ START ============ -->
-    <section class="page" data-path="/" data-title="ICECORE Client · launcher do Minecraft: Java Edition">
-      <div class="hero">
-        <div class="hero-text">
-          <p class="eyebrow" data-reveal><span class="dot"></span> Launcher do Minecraft: Java Edition</p>
-          <h1 class="split">Wchodzisz. <em>Grasz.</em></h1>
-          <p class="lead" data-reveal style="--d:.35s">Darmowy launcher i klient na Windows. Każda wersja od 1.7.10 do najnowszej, Fabric, Forge i NeoForge, mody z Modrinth, skiny w 3D i znajomi online. Wszystko w jednym oknie.</p>
-          <div class="cta" data-reveal style="--d:.5s">
-            <a class="btn big magnet" href="/pobierz" data-link>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
-              Pobierz za darmo
-            </a>
-            <a class="btn ghost big" href="/funkcje" data-link>Zobacz, co potrafi</a>
+    <!-- ================= HOME ================= -->
+    <section class="page" data-path="/" data-title="ICECORE Client · Minecraft launcher and client">
+      <div class="hero" id="hero">
+        <div class="sky" aria-hidden="true"><i class="aurora a1"></i><i class="aurora a2"></i><i class="aurora a3"></i><i class="stars"></i></div>
+        <canvas class="world" id="world" aria-hidden="true"></canvas>
+        <div class="hero-shade" aria-hidden="true"></div>
+        <div class="hero-inner">
+          <span class="hero-mark" aria-hidden="true"><img src="/media/logo.png" alt=""></span>
+          <h1 class="hero-title chars">ICECORE <em>CLIENT</em></h1>
+          <p class="hero-sub up" style="--d:.7s">A Minecraft launcher and client for Windows.<br>Free, open source, and made to feel fast.</p>
+          <div class="hero-cta up" style="--d:.85s">
+            <a class="btn big magnet" href="/download" data-link><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>Download for Windows</a>
+            <a class="btn big glass" href="/features" data-link>See features</a>
           </div>
-          <p class="meta" data-reveal style="--d:.6s"><span>Windows 10 i 11</span><span>Open source</span><span class="ver" data-version>wersja …</span></p>
+          <p class="hero-chip up" style="--d:1s"><span class="live"></span><span data-version>Latest version</span><span class="sep"></span>Windows 10 &amp; 11</p>
         </div>
+        <a class="scroll-cue" href="#reveal" aria-label="Scroll down"><span></span></a>
+      </div>
 
-        <div class="stage" id="stage">
-          <div class="float f1" data-depth="40"><img src="/media/game-sunset.webp" alt="Zachód słońca nad wodą w Minecrafcie" loading="eager"></div>
-          <div class="float f2" data-depth="70"><img src="/media/game-raccoons.webp" alt="Szopy w trawie w Minecrafcie" loading="eager"></div>
-          <div class="window" id="heroWindow">
-            <div class="window-bar"><span>ICECORE Client</span><i></i><i></i><i></i></div>
-            <div class="window-screens">
-              <img class="on" src="/media/app-ice-instances.webp" alt="Strona instancji w launcherze ICECORE">
-              <img src="/media/app-ice-versions.webp" alt="Wybór wersji Minecrafta w launcherze" loading="lazy">
-              <img src="/media/app-ice-play.webp" alt="Strona Graj w launcherze" loading="lazy">
+      <div class="reveal" id="reveal">
+        <div class="reveal-sticky">
+          <div class="reveal-words">
+            <p class="kicker">One window</p>
+            <h2 class="reveal-line l1">Every version.</h2>
+            <h2 class="reveal-line l2">Every mod.</h2>
+            <h2 class="reveal-line l3">All your friends.</h2>
+          </div>
+          <div class="reveal-window" id="revealWindow">
+            <div class="shot-frame">
+              <img src="/media/app-ice-instances.webp?v=2" alt="The Instances page of ICECORE Client" loading="lazy">
+              <div class="island demo-island" id="heroIsland"><div class="island-content"></div></div>
             </div>
-            <div class="mini-island" id="heroIsland" aria-hidden="true"><div class="island-content"></div></div>
           </div>
         </div>
       </div>
 
-      <div class="marquee" aria-label="Zrzuty ekranu z gry">
-        <div class="track">
-          <img src="/media/game-river.webp" alt="Rzeka i bagna" loading="lazy">
-          <img src="/media/game-mesa.webp" alt="Badlandy z góry" loading="lazy">
-          <img src="/media/game-hills.webp" alt="Wysoka trawa na równinie" loading="lazy">
-          <img src="/media/game-landscape.webp" alt="Sawanna z lotu ptaka" loading="lazy">
-          <img src="/media/game-night.webp" alt="Szop w skrzyni" loading="lazy">
-          <img src="/media/game-sunset.webp" alt="Zachód słońca" loading="lazy">
-        </div>
-        <div class="track reverse">
-          <img src="/media/app-ice-community.webp" alt="Społeczność w launcherze" loading="lazy">
-          <img src="/media/app-ice-skins.webp" alt="Skiny w launcherze" loading="lazy">
-          <img src="/media/app-nether-play.webp" alt="Motyw Nether" loading="lazy">
-          <img src="/media/app-ice-look.webp" alt="Ustawienia wyglądu" loading="lazy">
-          <img src="/media/app-emerald-play.webp" alt="Motyw Emerald" loading="lazy">
-          <img src="/media/app-ice-mods.webp" alt="Mody w launcherze" loading="lazy">
-        </div>
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker-track"><span>1.7.10 → latest</span><b>✦</b><span>Fabric</span><b>✦</b><span>Forge</span><b>✦</b><span>NeoForge</span><b>✦</b><span>Modrinth</span><b>✦</b><span>11 themes</span><b>✦</b><span>Free forever</span><b>✦</b><span>1.7.10 → latest</span><b>✦</b><span>Fabric</span><b>✦</b><span>Forge</span><b>✦</b><span>NeoForge</span><b>✦</b><span>Modrinth</span><b>✦</b><span>11 themes</span><b>✦</b><span>Free forever</span><b>✦</b></div>
       </div>
 
-      <div class="stats wrap">
-        <div data-reveal><b>1.7.10</b><span>najstarsza wersja,<br>aż do najnowszej</span></div>
-        <div data-reveal style="--d:.08s"><b data-count="3">0</b><span>loadery: Fabric,<br>Forge i NeoForge</span></div>
-        <div data-reveal style="--d:.16s"><b data-count="11">0</b><span>motywów i własne<br>kolory</span></div>
-        <div data-reveal style="--d:.24s"><b>0 zł</b><span>bez reklam<br>i bez konta premium</span></div>
-      </div>
-
-      <div class="story wrap" id="story">
-        <div class="story-text">
-          <p class="eyebrow" data-reveal>Jak to wygląda w środku</p>
-          <h2 data-reveal>Jedno okno.<br>Cała gra.</h2>
-          <ol class="steps">
-            <li class="on" data-shot="app-ice-instances"><b>Instancje</b><span>Każda ma własne mody, światy i ustawienia. Survival z kolegami nie miesza się z paczką modów.</span></li>
-            <li data-shot="app-ice-versions"><b>Wersje</b><span>Od 1.7.10 do najnowszej. Wybierasz, a launcher sam pobiera resztę.</span></li>
-            <li data-shot="app-ice-mods"><b>Mody i paczki</b><span>Szukasz na Modrinth i instalujesz bez wychodzenia z launchera. Shadery też.</span></li>
-            <li data-shot="app-ice-skins"><b>Skiny i peleryny</b><span>Podgląd w 3D, zmiana jednym kliknięciem. W grze też.</span></li>
-            <li data-shot="app-ice-community"><b>Znajomi</b><span>Widzisz, kto gra, piszesz na czacie i otwierasz swój świat dla innych.</span></li>
-            <li data-shot="app-ice-look"><b>Twój wygląd</b><span>Jedenaście motywów, własne kolory, menu z boku albo jako dock na dole.</span></li>
-          </ol>
-        </div>
-        <div class="story-screen">
-          <div class="screen-frame">
-            <img class="on" src="/media/app-ice-instances.webp" alt="Instancje" loading="lazy">
-            <img src="/media/app-ice-versions.webp" alt="Wersje" loading="lazy">
-            <img src="/media/app-ice-mods.webp" alt="Mody" loading="lazy">
-            <img src="/media/app-ice-skins.webp" alt="Skiny" loading="lazy">
-            <img src="/media/app-ice-community.webp" alt="Znajomi" loading="lazy">
-            <img src="/media/app-ice-look.webp" alt="Wygląd" loading="lazy">
+      <div class="rail" id="rail">
+        <div class="rail-sticky">
+          <div class="rail-head wrap">
+            <p class="kicker">Inside the launcher</p>
+            <h2>Take a look around.</h2>
+            <div class="rail-bar"><i id="railBar"></i></div>
           </div>
-          <div class="screen-count"><span id="storyNum">01</span> / 06</div>
+          <div class="rail-track" id="railTrack">
+            <figure class="rail-card"><div class="shot-frame"><img src="/media/app-ice-instances.webp?v=2" alt="Instances" loading="lazy"></div><figcaption><b>Instances</b><span>Each one keeps its own mods, worlds and settings.</span></figcaption></figure>
+            <figure class="rail-card"><div class="shot-frame"><img src="/media/app-ice-versions.webp?v=2" alt="Versions" loading="lazy"></div><figcaption><b>Versions</b><span>From 1.7.10 to the newest. Pick one and play.</span></figcaption></figure>
+            <figure class="rail-card"><div class="shot-frame"><img src="/media/app-ice-mods.webp?v=2" alt="Mods" loading="lazy"></div><figcaption><b>Mods</b><span>Search Modrinth and install in one click.</span></figcaption></figure>
+            <figure class="rail-card"><div class="shot-frame"><img src="/media/app-ice-community.webp?v=2" alt="Community" loading="lazy"></div><figcaption><b>Community</b><span>Groups, posts and builds from other players.</span></figcaption></figure>
+            <figure class="rail-card"><div class="shot-frame"><img src="/media/app-ice-servers.webp?v=2" alt="Servers" loading="lazy"></div><figcaption><b>Servers</b><span>Live ping and players. Host your own world too.</span></figcaption></figure>
+            <figure class="rail-card"><div class="shot-frame"><img src="/media/app-ice-profile.webp?v=2" alt="Profile" loading="lazy"></div><figcaption><b>Profile</b><span>Your player card, time played and achievements.</span></figcaption></figure>
+          </div>
+        </div>
+      </div>
+
+      <div class="ingame wrap">
+        <div class="ingame-text">
+          <p class="kicker rise">In the game</p>
+          <h2 class="rise">A client that stays with you in the game.</h2>
+          <p class="body rise">HUD modules, your own crosshair, keystrokes and a settings menu that feels like the launcher. Change your skin without leaving the world.</p>
+          <ul class="ticks rise"><li>FPS, coordinates and CPS</li><li>Keystrokes and armour status</li><li>Custom crosshair</li><li>Skin changer in game</li></ul>
+        </div>
+        <div class="game-frame rise" id="gameFrame">
+          <canvas class="world" id="walk" aria-hidden="true"></canvas>
+          <div class="hud" aria-hidden="true">
+            <div class="hud-box hud-tl"><span>FPS <b id="hudFps">0</b></span><span>XYZ <b id="hudXyz">0 / 0 / 0</b></span><span>CPS <b id="hudCps">0</b></span></div>
+            <div class="hud-keys"><i data-k="w">W</i><i data-k="a">A</i><i data-k="s">S</i><i data-k="d">D</i><i class="wide" data-k="lmb">LMB</i><i class="wide" data-k="rmb">RMB</i></div>
+            <div class="crosshair"></div>
+            <div class="hud-bar"><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="hud-tag"><img src="/media/logo.png" alt="">ICECORE</div>
+          </div>
         </div>
       </div>
 
       <div class="themes wrap">
         <div class="themes-head">
-          <p class="eyebrow" data-reveal>Motywy</p>
-          <h2 data-reveal>Kliknij kolor.<br>Ta strona też się zmieni.</h2>
+          <div><p class="kicker rise">Themes</p><h2 class="rise">Pick a colour.<br>This page follows.</h2></div>
+          <div class="swatches rise" role="radiogroup" aria-label="Theme">
+            <button role="radio" aria-checked="true" data-theme="ice" style="--c:#6fc3ff;--c2:#a02fe8">Ice</button>
+            <button role="radio" aria-checked="false" data-theme="nether" style="--c:#ff5f5f;--c2:#7a0f2b">Nether</button>
+            <button role="radio" aria-checked="false" data-theme="emerald" style="--c:#4ade80;--c2:#14b8a6">Emerald</button>
+            <button role="radio" aria-checked="false" data-theme="amethyst" style="--c:#b794ff;--c2:#d13bff">Amethyst</button>
+          </div>
         </div>
-        <div class="swatches" role="radiogroup" aria-label="Motyw" data-reveal>
-          <button role="radio" aria-checked="true" data-theme="ice" style="--c:#6fc3ff;--c2:#a02fe8">Ice</button>
-          <button role="radio" aria-checked="false" data-theme="nether" style="--c:#ff5f5f;--c2:#7a0f2b">Nether</button>
-          <button role="radio" aria-checked="false" data-theme="emerald" style="--c:#4ade80;--c2:#14b8a6">Emerald</button>
-          <button role="radio" aria-checked="false" data-theme="amethyst" style="--c:#b794ff;--c2:#d13bff">Amethyst</button>
-        </div>
-        <div class="theme-shot" data-reveal>
-          <img class="on" data-for="ice" src="/media/app-ice-play.webp" alt="Launcher w motywie Ice" loading="lazy">
-          <img data-for="nether" src="/media/app-nether-play.webp" alt="Launcher w motywie Nether" loading="lazy">
-          <img data-for="emerald" src="/media/app-emerald-play.webp" alt="Launcher w motywie Emerald" loading="lazy">
-          <img data-for="amethyst" src="/media/app-amethyst-play.webp" alt="Launcher w motywie Amethyst" loading="lazy">
+        <div class="theme-shot rise">
+          <img class="on" data-for="ice" src="/media/app-ice-instances.webp?v=2" alt="Ice theme" loading="lazy">
+          <img data-for="nether" src="/media/app-nether-instances.webp?v=2" alt="Nether theme" loading="lazy">
+          <img data-for="emerald" src="/media/app-emerald-instances.webp?v=2" alt="Emerald theme" loading="lazy">
+          <img data-for="amethyst" src="/media/app-amethyst-instances.webp?v=2" alt="Amethyst theme" loading="lazy">
         </div>
       </div>
 
+      <div class="island-teaser wrap">
+        <div class="teaser-text">
+          <p class="kicker rise">The island</p>
+          <h2 class="rise">It grows when it<br>has something to say.</h2>
+          <p class="body rise">A small black pill at the top of the launcher. Friends coming online, invites, achievements and downloads show up there, then it gets out of your way.</p>
+          <a class="arrow rise" href="/island" data-link>Play with the island <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+        </div>
+        <div class="island-pad rise"><div class="island" id="teaserIsland"><div class="island-content"></div></div></div>
+      </div>
+
       <div class="trailer wrap" id="trailer">
-        <p class="eyebrow" data-reveal>Trailer</p>
-        <div class="video" data-reveal>
+        <p class="kicker rise">Trailer</p>
+        <div class="video rise">
           <div class="video-empty">
-            <div class="pane-mini a"></div><div class="pane-mini b"></div><div class="pane-mini c"></div>
             <span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>
-            <b>Trailer już niedługo</b>
-            <small>Tu pojawi się film z ICECORE Client.</small>
+            <b>Trailer coming soon</b>
+            <small>A video of ICECORE Client will play here.</small>
           </div>
         </div>
       </div>
 
       <div class="creators-teaser wrap">
         <div class="row-head">
-          <div><p class="eyebrow" data-reveal>Kto używa ICECORE?</p><h2 data-reveal>Grają z nami</h2></div>
-          <a class="link-arrow" href="/tworcy" data-link data-reveal>Wszyscy twórcy <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+          <div><p class="kicker rise">Who uses ICECORE?</p><h2 class="rise">Played by creators</h2></div>
+          <a class="arrow rise" href="/creators" data-link>All creators <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
         </div>
         <div class="creators" data-creators="3"></div>
       </div>
 
-      <div class="final wrap" data-reveal>
-        <h2>Gotowy, żeby zagrać?</h2>
-        <p>Instalacja zajmuje chwilę. Logujesz się kontem Microsoft i grasz.</p>
-        <a class="btn big magnet" href="/pobierz" data-link>Pobierz ICECORE Client</a>
+      <a class="studio wrap rise" href="https://ice-media.pl" target="_blank" rel="noopener">
+        <img src="/media/icemedia.png" alt="" width="64" height="64">
+        <div><small>Made by ICE MEDIA</small><b>Need thumbnails, edits or a build?</b><span>ICE MEDIA is a creative studio for Minecraft: YouTube thumbnails, video editing, animations and 3D builds.</span></div>
+        <span class="studio-go">ice-media.pl <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </a>
+
+      <div class="final wrap rise">
+        <span class="hero-mark small" aria-hidden="true"><img src="/media/logo.png" alt=""></span>
+        <h2>Ready to play?</h2>
+        <p>Install it, sign in with Microsoft, and you are in.</p>
+        <a class="btn big magnet" href="/download" data-link>Download ICECORE Client</a>
       </div>
     </section>
 
-    <!-- ============ FUNKCJE ============ -->
-    <section class="page" data-path="/funkcje" data-title="Funkcje · ICECORE Client" hidden>
+    <!-- ================= FEATURES ================= -->
+    <section class="page" data-path="/features" data-title="Features · ICECORE Client" hidden>
       <div class="page-head wrap">
-        <p class="eyebrow" data-reveal>Funkcje</p>
-        <h1 class="split">Wszystko, czego potrzebujesz. <em>Nic, co przeszkadza.</em></h1>
+        <p class="kicker up">Features</p>
+        <h1 class="chars">Everything you need.<br><em>Nothing in the way.</em></h1>
       </div>
-
-      <div class="bento wrap">
-        <article class="card wide" data-reveal>
-          <div class="card-text"><h3>Wersje i loadery</h3><p>Każda wersja od 1.7.10 do najnowszej. Fabric, Forge i NeoForge instalują się same, razem z Javą.</p></div>
-          <img src="/media/app-ice-versions.webp" alt="Lista wersji Minecrafta" loading="lazy">
-        </article>
-        <article class="card" data-reveal style="--d:.08s">
-          <div class="card-text"><h3>Osobne instancje</h3><p>Mody, światy i ustawienia trzymane osobno dla każdej instancji.</p></div>
-          <img src="/media/app-ice-instances.webp" alt="Instancje" loading="lazy">
-        </article>
-        <article class="card" data-reveal>
-          <div class="card-text"><h3>Mody z Modrinth</h3><p>Szukasz, klikasz, gotowe. Paczki modów i shadery też.</p></div>
-          <img src="/media/app-ice-mods.webp" alt="Wyszukiwarka modów" loading="lazy">
-        </article>
-        <article class="card wide" data-reveal style="--d:.08s">
-          <div class="card-text"><h3>Skiny w 3D</h3><p>Obracasz postać, przymierzasz pelerynę i zmieniasz skin bez wchodzenia na stronę Minecrafta.</p></div>
-          <img src="/media/app-ice-skins.webp" alt="Wybór skina" loading="lazy">
-        </article>
-        <article class="card wide" data-reveal>
-          <div class="card-text"><h3>Znajomi i grupy</h3><p>Lista znajomych, czat, zaproszenia i hostowanie świata dla kolegów.</p></div>
-          <img src="/media/app-ice-community.webp" alt="Społeczność" loading="lazy">
-        </article>
-        <article class="card" data-reveal style="--d:.08s">
-          <div class="card-text"><h3>Galeria i klipy</h3><p>Nagrywasz grę, przycinasz klip i masz wszystkie zrzuty w jednym miejscu.</p></div>
-          <img src="/media/app-ice-gallery.webp" alt="Galeria" loading="lazy">
-        </article>
+      <div class="rows wrap">
+        <article class="row"><div class="row-text"><span class="num">01</span><h3>Every version, every loader</h3><p>From 1.7.10 to the newest release. Fabric, Forge and NeoForge install themselves, Java too.</p></div><div class="shot-frame clip"><img src="/media/app-ice-versions.webp?v=2" alt="Versions" loading="lazy"></div></article>
+        <article class="row flip"><div class="row-text"><span class="num">02</span><h3>Separate instances</h3><p>A modpack, a survival world with friends and a PvP setup, each with its own mods and settings. Nothing gets mixed up.</p></div><div class="shot-frame clip"><img src="/media/app-ice-instances.webp?v=2" alt="Instances" loading="lazy"></div></article>
+        <article class="row"><div class="row-text"><span class="num">03</span><h3>Mods from Modrinth</h3><p>Search, click install, done. Modpacks and shaders work the same way.</p></div><div class="shot-frame clip"><img src="/media/app-ice-mods.webp?v=2" alt="Mods" loading="lazy"></div></article>
+        <article class="row flip"><div class="row-text"><span class="num">04</span><h3>Friends and groups</h3><p>See who is online, chat, send invites and open your world to friends.</p></div><div class="shot-frame clip"><img src="/media/app-ice-community.webp?v=2" alt="Community" loading="lazy"></div></article>
+        <article class="row"><div class="row-text"><span class="num">05</span><h3>Your servers</h3><p>Ping and player count at a glance. One click to join.</p></div><div class="shot-frame clip"><img src="/media/app-ice-servers.webp?v=2" alt="Servers" loading="lazy"></div></article>
+        <article class="row flip"><div class="row-text"><span class="num">06</span><h3>Your player card</h3><p>Time played, the server you play most and the achievements you have unlocked.</p></div><div class="shot-frame clip"><img src="/media/app-ice-profile.webp?v=2" alt="Profile" loading="lazy"></div></article>
+        <article class="row"><div class="row-text"><span class="num">07</span><h3>Your look</h3><p>Eleven themes, your own colours, and the menu at the side or as a dock.</p></div><div class="shot-frame clip"><img src="/media/app-nether-instances.webp?v=2" alt="Nether theme" loading="lazy"></div></article>
       </div>
-
-      <div class="ingame wrap">
-        <div class="ingame-text">
-          <p class="eyebrow" data-reveal>W grze</p>
-          <h2 data-reveal>Klient, który<br>zostaje z tobą w grze.</h2>
-          <ul class="ticks" data-reveal>
-            <li>Moduły HUD: FPS, koordynaty, zbroja i więcej</li>
-            <li>Własny celownik</li>
-            <li>Zmiana skina bez wychodzenia z gry</li>
-            <li>Własne menu ustawień</li>
-          </ul>
-        </div>
-        <div class="tilt-stack" data-reveal>
-          <img src="/media/game-landscape.webp" alt="Sawanna z HUD-em ICECORE" loading="lazy">
-          <img src="/media/game-mesa.webp" alt="Badlandy" loading="lazy">
-          <img src="/media/game-river.webp" alt="Rzeka" loading="lazy">
-        </div>
-      </div>
-
-      <div class="final wrap" data-reveal>
-        <h2>Sprawdź sam.</h2>
-        <a class="btn big magnet" href="/pobierz" data-link>Pobierz za darmo</a>
+      <div class="final wrap rise">
+        <h2>See it for yourself.</h2>
+        <a class="btn big magnet" href="/download" data-link>Download for free</a>
       </div>
     </section>
 
-    <!-- ============ WYSPA ============ -->
-    <section class="page" data-path="/wyspa" data-title="Wyspa · ICECORE Client" hidden>
+    <!-- ================= ISLAND ================= -->
+    <section class="page" data-path="/island" data-title="The island · ICECORE Client" hidden>
       <div class="page-head wrap center">
-        <p class="eyebrow" data-reveal>Wyspa</p>
-        <h1 class="split">Mała rzecz <em>na górze okna.</em></h1>
-        <p class="lead" data-reveal style="--d:.3s">Czarna pigułka u góry launchera. Rośnie, kiedy ma coś do powiedzenia, i chowa się, kiedy nie ma. Kliknij, żeby zobaczyć, co potrafi.</p>
+        <p class="kicker up">The island</p>
+        <h1 class="chars">Small thing.<br><em>Big presence.</em></h1>
+        <p class="lead up" style="--d:.5s">This is the same island that sits at the top of the launcher, with the same motion. Pick what happens.</p>
       </div>
-      <div class="island-show wrap" data-reveal>
-        <div class="island-stage">
-          <div class="big-island" id="bigIsland"><div class="island-content"></div></div>
-          <div class="island-under"></div>
-        </div>
-        <div class="island-buttons" id="islandButtons">
-          <button data-kind="friend" class="on">Znajomy online</button>
-          <button data-kind="achievement">Osiągnięcie</button>
-          <button data-kind="invite">Zaproszenie</button>
-          <button data-kind="quest">Zadanie</button>
-          <button data-kind="download">Pobieranie</button>
-          <button data-kind="music">Muzyka</button>
+      <div class="island-show wrap up" style="--d:.6s">
+        <div class="island-stage"><div class="island big" id="bigIsland"><div class="island-content"></div></div></div>
+        <div class="chips" id="islandChips">
+          <button data-kind="friend" class="on">Friend online</button>
+          <button data-kind="message">Message</button>
+          <button data-kind="invite">Invite</button>
+          <button data-kind="achievement">Achievement</button>
+          <button data-kind="quest">Quest</button>
+          <button data-kind="download">Download</button>
         </div>
       </div>
-      <div class="island-notes wrap">
-        <div data-reveal><b>Znajomi</b><p>Kiedy ktoś z twoich znajomych wejdzie do gry, wyspa pokaże to na chwilę i zniknie.</p></div>
-        <div data-reveal style="--d:.08s"><b>Zaproszenia</b><p>Odpowiadasz od razu, z przyciskami w samej wyspie.</p></div>
-        <div data-reveal style="--d:.16s"><b>Postęp</b><p>Pobieranie wersji i modów widać w spoczynku jako cienki pasek.</p></div>
+      <div class="notes3 wrap">
+        <div class="rise"><b>Friends</b><p>When a friend starts playing, you see it for a moment and it goes away.</p></div>
+        <div class="rise" style="--d:.08s"><b>Invites</b><p>Answer right away, with the buttons inside the island.</p></div>
+        <div class="rise" style="--d:.16s"><b>Progress</b><p>Downloads of versions and mods show up as they happen.</p></div>
       </div>
     </section>
 
-    <!-- ============ TWÓRCY ============ -->
-    <section class="page" data-path="/tworcy" data-title="Twórcy · ICECORE Client" hidden>
+    <!-- ================= CREATORS ================= -->
+    <section class="page" data-path="/creators" data-title="Creators · ICECORE Client" hidden>
       <div class="page-head wrap">
-        <p class="eyebrow" data-reveal>Twórcy</p>
-        <h1 class="split">Kto używa <em>ICECORE?</em></h1>
-        <p class="lead" data-reveal style="--d:.3s">Twórcy i gracze, którzy grają na ICECORE Client. Kliknij kartę, żeby przejść na ich kanał.</p>
+        <p class="kicker up">Creators</p>
+        <h1 class="chars">Who uses <em>ICECORE?</em></h1>
+        <p class="lead up" style="--d:.5s">Creators and players who play on ICECORE Client. Click a card to visit their channel.</p>
       </div>
       <div class="creators wrap" data-creators="all"></div>
-      <div class="final wrap" data-reveal>
-        <h2>Nagrywasz Minecrafta?</h2>
-        <p>Chętnie pokażemy cię tutaj.</p>
-        <a class="btn big magnet" href="/wspolpraca" data-link>Napisz do nas</a>
+      <div class="final wrap rise">
+        <h2>Making Minecraft videos?</h2>
+        <p>We would like to feature you here.</p>
+        <a class="btn big magnet" href="/work-with-us" data-link>Get in touch</a>
       </div>
     </section>
 
-    <!-- ============ POBIERZ ============ -->
-    <section class="page" data-path="/pobierz" data-title="Pobierz · ICECORE Client" hidden>
-      <div class="download wrap">
-        <div class="download-card" data-reveal>
-          <img class="download-logo" src="/media/logo.png" alt="" width="96" height="96">
-          <h1>ICECORE Client</h1>
-          <p class="ver-big" data-version>wersja …</p>
-          <a class="btn big magnet" href="/download">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
-            Pobierz dla Windows
-          </a>
-          <p class="small-print">Instalator .exe · Windows 10 i 11 (64-bit)</p>
-        </div>
-        <ol class="how">
-          <li data-reveal><span>1</span><b>Pobierz instalator</b><p>Jeden plik. Wybierasz, gdzie zainstalować i czy pokazywać status gry.</p></li>
-          <li data-reveal style="--d:.08s"><span>2</span><b>Zaloguj się</b><p>Kontem Microsoft, które ma Minecraft: Java Edition.</p></li>
-          <li data-reveal style="--d:.16s"><span>3</span><b>Graj</b><p>Wybierz wersję albo instancję i kliknij Graj. Java pobierze się sama.</p></li>
-        </ol>
-        <div class="notes" data-reveal>
-          <p><b>Aktualizacje</b> instalują się same po uruchomieniu launchera.</p>
-          <p><b>Podpis kodu.</b> Free code signing provided by <a href="https://about.signpath.io/" rel="noopener">SignPath.io</a>, certificate by <a href="https://signpath.org/" rel="noopener">SignPath Foundation</a>. Zasady: <a href="https://github.com/kaeedesign/icecore-client/blob/main/CODE_SIGNING.md" rel="noopener">code signing policy</a>.</p>
-          <p><b>Prywatność.</b> Co launcher wysyła i jak to wyłączyć: <a href="https://github.com/kaeedesign/icecore-client/blob/main/PRIVACY.md" rel="noopener">polityka prywatności</a>.</p>
-          <p><b>Kod źródłowy</b> na <a href="https://github.com/kaeedesign/icecore-client" rel="noopener">GitHubie</a>, licencja GPL-3.0.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ WSPÓŁPRACA ============ -->
-    <section class="page" data-path="/wspolpraca" data-title="Współpraca · ICECORE Client" hidden>
+    <!-- ================= WORK WITH US ================= -->
+    <section class="page" data-path="/work-with-us" data-title="Work with us · ICECORE Client" hidden>
       <div class="page-head wrap">
-        <p class="eyebrow" data-reveal>Współpraca</p>
-        <h1 class="split">Zróbmy coś <em>razem.</em></h1>
-        <p class="lead" data-reveal style="--d:.3s">ICECORE Client tworzy ICE MEDIA. Nagrywasz, prowadzisz serwer albo masz pomysł na akcję dla graczy? Napisz.</p>
+        <p class="kicker up">Work with us</p>
+        <h1 class="chars">Let's make something <em>together.</em></h1>
+        <p class="lead up" style="--d:.5s">ICECORE Client is made by ICE MEDIA. Making videos, running a server, or have an idea for players? Write to us.</p>
       </div>
-      <div class="mail wrap" data-reveal>
+      <div class="mail wrap up" style="--d:.6s">
         <img src="/media/icemedia.png" alt="ICE MEDIA" width="72" height="72">
-        <div class="mail-text">
-          <small>Mail biznesowy</small>
-          <a class="mail-link" href="mailto:biznes@ice-media.pl">biznes@ice-media.pl</a>
-        </div>
-        <button class="btn ghost" id="copyMail" data-copy="biznes@ice-media.pl">
+        <div class="mail-text"><small>Business email</small><span class="mail-address">biznes@ice-media.pl</span></div>
+        <button class="btn glass" id="copyMail" data-copy="biznes@ice-media.pl" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
-          Kopiuj
+          <span>Copy</span>
         </button>
       </div>
       <div class="coop wrap">
-        <article class="card plain" data-reveal><span class="num">01</span><h3>Twórcy</h3><p>Pokaż ICECORE na kanale albo na streamie. Dostaniesz materiały i odpowiemy na każde pytanie.</p></article>
-        <article class="card plain" data-reveal style="--d:.08s"><span class="num">02</span><h3>Serwery</h3><p>Prowadzisz serwer? Porozmawiajmy o tym, jak gracze mogą łatwiej do was trafić.</p></article>
-        <article class="card plain" data-reveal style="--d:.16s"><span class="num">03</span><h3>Marki</h3><p>Konkursy, akcje i wydarzenia dla graczy Minecrafta.</p></article>
+        <article class="card rise"><span class="num">01</span><h3>Creators</h3><p>Show ICECORE on your channel or stream. We send you what you need and answer every question.</p></article>
+        <article class="card rise" style="--d:.08s"><span class="num">02</span><h3>Servers</h3><p>Run a server? Let's talk about helping players find you.</p></article>
+        <article class="card rise" style="--d:.16s"><span class="num">03</span><h3>Brands</h3><p>Giveaways, events and campaigns for Minecraft players.</p></article>
       </div>
+      <a class="studio wrap rise" href="https://ice-media.pl" target="_blank" rel="noopener">
+        <img src="/media/icemedia.png" alt="" width="64" height="64">
+        <div><small>ICE MEDIA studio</small><b>Minecraft services, made to order</b><span>YouTube thumbnails, video editing, animations and 3D builds. See the portfolio and order on ice-media.pl.</span></div>
+        <span class="studio-go">Visit ice-media.pl <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </a>
     </section>
 
+    <!-- ================= DOWNLOAD ================= -->
+    <section class="page" data-path="/download" data-title="Download · ICECORE Client" hidden>
+      <div class="download wrap">
+        <div class="download-card up">
+          <span class="hero-mark" aria-hidden="true"><img src="/media/logo.png" alt=""></span>
+          <h1>ICECORE Client</h1>
+          <p class="ver-big" data-version>Latest version</p>
+          <a class="btn big magnet" href="/download-file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>Download for Windows</a>
+          <p class="small-print">.exe installer · Windows 10 and 11, 64-bit</p>
+        </div>
+        <ol class="how">
+          <li class="rise"><span>1</span><b>Get the installer</b><p>One file. Choose where it goes and whether friends see what you play.</p></li>
+          <li class="rise" style="--d:.08s"><span>2</span><b>Sign in</b><p>With the Microsoft account that owns Minecraft: Java Edition.</p></li>
+          <li class="rise" style="--d:.16s"><span>3</span><b>Play</b><p>Pick a version or an instance and press Play. Java downloads by itself.</p></li>
+        </ol>
+        <div class="notes rise">
+          <p><b>Updates</b> install by themselves when you start the launcher.</p>
+          <p><b>Code signing.</b> Free code signing provided by <a href="https://about.signpath.io/" rel="noopener">SignPath.io</a>, certificate by <a href="https://signpath.org/" rel="noopener">SignPath Foundation</a>. Read the <a href="https://github.com/kaeedesign/icecore-client/blob/main/CODE_SIGNING.md" rel="noopener">code signing policy</a>.</p>
+          <p><b>Privacy.</b> What the launcher sends and how to turn it off: <a href="https://github.com/kaeedesign/icecore-client/blob/main/PRIVACY.md" rel="noopener">privacy policy</a>.</p>
+          <p><b>Source code</b> is on <a href="https://github.com/kaeedesign/icecore-client" rel="noopener">GitHub</a> under the GPL-3.0 licence.</p>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="foot wrap">
-    <div class="foot-brand"><img src="/media/logo.png" alt="" width="32" height="32"><div><b>ICECORE Client</b><small>od ICE MEDIA</small></div></div>
-    <nav class="foot-links" aria-label="Linki">
+    <div class="foot-brand"><span class="mark"><img src="/media/logo.png" alt="" width="30" height="30"></span><div><b>ICECORE Client</b><small>by <a href="https://ice-media.pl" target="_blank" rel="noopener">ICE MEDIA</a></small></div></div>
+    <nav class="foot-links" aria-label="Footer">
       <a href="https://github.com/kaeedesign/icecore-client" rel="noopener">GitHub</a>
-      <a href="https://github.com/kaeedesign/icecore-client/blob/main/PRIVACY.md" rel="noopener">Prywatność</a>
-      <a href="https://github.com/kaeedesign/icecore-client/blob/main/CODE_SIGNING.md" rel="noopener">Podpis kodu</a>
-      <a href="https://github.com/kaeedesign/icecore-client/issues" rel="noopener">Zgłoś błąd</a>
-      <a href="/wspolpraca" data-link>Kontakt</a>
+      <a href="https://github.com/kaeedesign/icecore-client/blob/main/PRIVACY.md" rel="noopener">Privacy</a>
+      <a href="https://github.com/kaeedesign/icecore-client/blob/main/CODE_SIGNING.md" rel="noopener">Code signing</a>
+      <a href="https://github.com/kaeedesign/icecore-client/issues" rel="noopener">Report a bug</a>
+      <a href="https://ice-media.pl" target="_blank" rel="noopener">ICE MEDIA</a>
     </nav>
-    <p class="legal">Nie jest oficjalnym produktem Minecraft. Nie jest zatwierdzony przez Mojang ani Microsoft i nie jest z nimi powiązany.</p>
+    <p class="legal">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
   </footer>
 </body>
 </html>

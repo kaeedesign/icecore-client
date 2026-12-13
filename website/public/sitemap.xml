@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://icecore.app/</loc></url>
-  <url><loc>https://icecore.app/funkcje</loc></url>
-  <url><loc>https://icecore.app/wyspa</loc></url>
-  <url><loc>https://icecore.app/tworcy</loc></url>
-  <url><loc>https://icecore.app/pobierz</loc></url>
-  <url><loc>https://icecore.app/wspolpraca</loc></url>
+  <url><loc>https://icecore.app/features</loc></url>
+  <url><loc>https://icecore.app/island</loc></url>
+  <url><loc>https://icecore.app/creators</loc></url>
+  <url><loc>https://icecore.app/download</loc></url>
+  <url><loc>https://icecore.app/work-with-us</loc></url>
 </urlset>
