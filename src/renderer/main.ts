@@ -8,6 +8,7 @@ import { SkinViewer, WalkingAnimation } from 'skinview3d';
 import { askChoice, askConfirm, showMessage } from './dialog';
 import { dropFiles, showFiles } from './instance-files';
 import { applyAppearance, renderAppearance } from './appearance';
+import { startDock } from './dock';
 import { ago, communityHighlights, faceOf, myPlus, openCommunityPost, plusIcon, setCommunityVisible, shareToCommunity } from './community';
 import { startUpdateGate } from './update';
 import { renderSpaceCleaner, showRecap, showShaderDoctor } from './extras';
@@ -4835,4 +4836,5 @@ rest();
     hideBootScreen();
   }
 renderAppearance(byId('appearanceSettings'), showToast);
+startDock((page) => setPage(page as Parameters<typeof setPage>[0]));
 startUpdateGate();

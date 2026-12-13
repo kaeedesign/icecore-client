@@ -1,11 +1,14 @@
 import { Paintbrush, createElement } from 'lucide';
 import { askConfirm } from './dialog';
+import { resetDockOrder } from './dock';
 /** How the launcher looks. Every choice is kept on this computer and applied as CSS variables and attributes of the page. */
 type Appearance = {
   accent: string; glowLeft: string; glowRight: string; background: string;
   glow: number; darkness: number; wallpaperOpacity: number; wallpaperBlur: number;
   panel: number; panelBlur: number; radius: number; scale: number;
   font: string; sidebar: string; cards: string;
+  /** The menu at the side, or as a dock at the bottom with icons of dockSize pixels that grow by dockZoom percent under the mouse. */
+  nav: string; dockSize: number; dockZoom: number;
   compact: boolean; photos: boolean; motion: boolean; plainText: boolean;
   /** The theme picked last, by name; and whether the window is fully dark with every theme (Midnight always is). */
   theme: string; solid: boolean;
@@ -19,6 +22,7 @@ const defaults: Appearance = {
   glow: 100, darkness: 78, wallpaperOpacity: 60, wallpaperBlur: 0,
   panel: 100, panelBlur: 18, radius: 16, scale: 100,
   font: 'DM Sans', sidebar: 'left', cards: 'medium',
+  nav: 'side', dockSize: 46, dockZoom: 60,
   compact: false, photos: true, motion: true, plainText: false,
   theme: 'Ice', solid: false,
 };
@@ -87,6 +91,9 @@ function apply() {
   set('--sans', font);
   set('--mono', font);
   set('--display', current.font === 'DM Sans' ? fonts['Space Grotesk'] : font);
+  set('--dock-size', `${current.dockSize}px`);
+  set('--dock-zoom', String(current.dockZoom / 100));
+  root.dataset.nav = current.nav === 'dock' ? 'dock' : 'side';
   root.dataset.sidebar = current.sidebar;
   root.dataset.cards = current.cards;
   root.toggleAttribute('data-compact', current.compact);
@@ -239,6 +246,17 @@ export function renderAppearance(root: HTMLElement, notify: (text: string) => vo
     option.addEventListener('click', () => { change({ solid, ...(!solid && current.darkness >= 90 ? { darkness: defaults.darkness } : {}) }); redraw(); });
     windowMode.append(option);
   }
+  const menuMode = make('div', 'look-mode');
+  menuMode.setAttribute('role', 'group');
+  menuMode.setAttribute('aria-label', 'Menu');
+  const docked = current.nav === 'dock';
+  for (const [nav, label] of [['side', 'Side'], ['dock', 'Dock']] as const) {
+    const option = make('button', 'look-mode-option', label);
+    option.type = 'button';
+    option.setAttribute('aria-pressed', String(docked === (nav === 'dock')));
+    option.addEventListener('click', () => { change({ nav }); redraw(); });
+    menuMode.append(option);
+  }
   const themeList = make('div', 'look-themes');
   for (const [name, colors] of themes) {
     const tile = make('button', 'look-theme');
@@ -292,14 +310,14 @@ export function renderAppearance(root: HTMLElement, notify: (text: string) => vo
     row('Panel blur', '', ...slider('panelBlur', 0, 40, 1, ' px')),
     row('Rounded corners', '', ...slider('radius', 0, 28, 1, ' px')),
     make('div', 'look-heading', 'Layout'),
-    row('Menu side', '', choice('sidebar', [['left', 'Left'], ['right', 'Right']])),
-    row('Small menu', '', toggle('compact', 'Show only icons')),
+    ...(docked ? [] : [row('Menu side', '', choice('sidebar', [['left', 'Left'], ['right', 'Right']])), row('Small menu', '', toggle('compact', 'Show only icons'))]),
     row('Tile size', 'Instances and versions.', choice('cards', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']])),
     row('Minecraft pictures', '', toggle('photos', 'Show pictures on tiles')),
     row('Start over', 'Back to the normal ICECORE look.', button('Reset appearance', async () => {
       if (!await askConfirm('Reset all appearance settings?', 'Reset', true)) return;
       localStorage.removeItem(WALLPAPER_KEY);
       change(defaults);
+      resetDockOrder();
       redraw();
     })),
   );
@@ -308,6 +326,12 @@ export function renderAppearance(root: HTMLElement, notify: (text: string) => vo
     make('p', 'panel-description', 'Pick a theme. Changes show at once.'),
     themeList,
     row('Window background', current.theme === 'Midnight' ? 'Midnight is always the dark window.' : 'Glass shows your desktop blurred behind the launcher (Windows 11). Dark is solid.', windowMode),
+    row('Menu', docked ? 'Drag the icons in the dock to change their order.' : 'Dock puts the menu at the bottom, as a row of icons.', menuMode),
+    ...(docked ? [
+      row('Dock icon size', '', ...slider('dockSize', 36, 64, 2, ' px')),
+      row('Dock zoom', 'How much icons grow under the mouse.', ...slider('dockZoom', 0, 100, 10, '%')),
+      row('Dock order', '', button('Reset order', resetDockOrder)),
+    ] : []),
     row('Background picture', 'Your own picture behind the launcher.', ...wallpaper),
     row('Font', '', choice('font', Object.keys(fonts).map((name) => [name, name]))),
     row('Page size', 'Makes everything bigger or smaller.', ...slider('scale', 80, 130, 5, '%')),
