@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Panel · ICECORE Client</title>
+  <link rel="icon" href="/favicon.png">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/admin.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body class="admin">
+  <div class="backdrop" aria-hidden="true"><div class="pane p2"></div><div class="pane p3"></div><div class="lines"></div><div class="grain"></div></div>
+
+  <form class="login" id="login">
+    <img src="/media/logo.png" alt="" width="64" height="64">
+    <h1>Panel strony</h1>
+    <p>Wpisz klucz admina.</p>
+    <input id="key" type="password" autocomplete="current-password" placeholder="Klucz" required>
+    <button class="btn big" type="submit">Wejdź</button>
+    <p class="err" id="loginErr" role="alert"></p>
+  </form>
+
+  <div class="panel" id="panel" hidden>
+    <header class="panel-top">
+      <div class="brand"><img src="/media/logo.png" alt="" width="28" height="28"><span>Panel strony</span></div>
+      <div class="panel-actions">
+        <a class="btn ghost small" href="/" target="_blank" rel="noopener">Otwórz stronę</a>
+        <button class="btn ghost small" id="logout" type="button">Wyloguj</button>
+        <button class="btn small" id="save" type="button">Zapisz</button>
+      </div>
+    </header>
+
+    <section class="box">
+      <h2>Trailer</h2>
+      <p class="hint">Wklej link do filmu z YouTube. Zostaw puste, a na stronie będzie napis „Trailer już niedługo”.</p>
+      <input id="trailer" type="url" placeholder="https://www.youtube.com/watch?v=...">
+    </section>
+
+    <section class="box">
+      <div class="box-head">
+        <div><h2>Kto używa ICECORE?</h2><p class="hint">Karty w zakładce Twórcy. Pierwsze trzy widać też na stronie głównej. Kolejność zmieniasz strzałkami.</p></div>
+        <button class="btn ghost small" id="add" type="button">+ Dodaj osobę</button>
+      </div>
+      <div id="list" class="list"></div>
+    </section>
+
+    <p class="status" id="status" role="status"></p>
+  </div>
+
+  <template id="row">
+    <article class="person">
+      <label class="pic" title="Zmień zdjęcie">
+        <img alt="">
+        <span>Zdjęcie</span>
+        <input type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      </label>
+      <div class="fields">
+        <div class="two">
+          <label>Nick<input data-f="name" maxlength="40" placeholder="np. Frost" required></label>
+          <label>Kim jest<input data-f="role" maxlength="60" placeholder="np. YouTuber"></label>
+        </div>
+        <div class="two">
+          <label>Link do kanału<input data-f="link" type="url" maxlength="300" placeholder="https://youtube.com/@..."></label>
+          <label>Widzowie (opcjonalnie)<input data-f="followers" maxlength="20" placeholder="np. 120 tys."></label>
+        </div>
+        <label>Opinia<textarea data-f="quote" maxlength="400" rows="3" placeholder="Co mówi o ICECORE"></textarea></label>
+      </div>
+      <div class="tools">
+        <button type="button" data-a="up" title="Wyżej">↑</button>
+        <button type="button" data-a="down" title="Niżej">↓</button>
+        <button type="button" data-a="del" title="Usuń" class="del">✕</button>
+      </div>
+    </article>
+  </template>
+</body>
+</html>
