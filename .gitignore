@@ -1,0 +1,31 @@
+node_modules/
+out/
+release/
+.tools/
+.gradle/
+build/*
+!build/*.ico
+!build/*.png
+!build/*.ps1
+!build/*.nsh
+!build/installer/
+mod/**/build/
+mod/**/run/
+mod/**/.gradle/
+*.log
+.wrangler/
+.dev.vars
+.env*
+.vscode/
+# Not part of the launcher: the servers, a private mod and personal preview data
+community-server/
+image-host/
+mod/icesmp-tab/
+mod/config/
+mod/menu-preview/config/
+mod/menu-preview/data/
+# Licence not known yet, so not published
+public/frostfall-wallpaper.webp
+public/minecraft.woff2
+src/renderer/assets/*.mp3
+src/renderer/assets/*.wav

@@ -1,0 +1,146 @@
+package dev.icecore.client.modern;
+
+import dev.icecore.client.media.IcecoreLyricsRenderer;
+import dev.icecore.client.media.IcecoreLyricsStyle;
+import dev.icecore.client.media.IcecoreLyricsTrail;
+import dev.icecore.client.media.IcecoreMedia;
+import dev.icecore.client.media.IcecoreSongFade;
+
+import dev.icecore.client.ui.IcecoreMenuTheme;
+
+/** Decides what the in-game HUD shows (floating lyrics, on-screen lyrics, now-playing widget) and where. */
+public final class IcecoreHudLayer {
+    private static final float STACK_W = 400.0F;
+    private static final float STACK_H = 190.0F;
+    private static final long LYRICS_MS = 30L;
+    private static final long WIDGET_MS = 200L;
+
+    /** Shows a picture stretched over a rectangle given in GUI pixels. */
+    public interface Blitter {
+        void blit(IcecoreSurface surface, float x, float y, float width, float height);
+    }
+
+    /** The camera and the player's eyes; angles in degrees, vertical field of view in degrees. */
+    public static final class View {
+        public double eyeX, eyeY, eyeZ;
+        public double cameraX, cameraY, cameraZ;
+        public float playerYaw, cameraYaw, cameraPitch, fov;
+    }
+
+    private static final IcecoreSurface[] NOTES = new IcecoreSurface[IcecoreLyricsTrail.SLOTS];
+    private static final float NOTE_H = 110.0F;
+    private static IcecoreSurface worldSurface;
+    private static IcecoreSurface screenSurface;
+    private static IcecoreSurface widgetSurface;
+
+    public static void render(int width, int height, float guiScale, View view, boolean flat, Blitter blitter) {
+        if (view != null && IcecoreLyricsRenderer.inWorld()) world(width, height, guiScale, view, blitter);
+        // Like on 1.8.9, everything flat hides while a screen or the debug overlay is open.
+        if (!flat) return;
+        if (IcecoreLyricsRenderer.onScreen()) screen(width, height, guiScale, blitter);
+        if (IcecoreLyricsRenderer.widgetVisible()) {
+            float[] position = IcecoreLyricsRenderer.widgetPosition(width, height);
+            widget(position[0], position[1], guiScale, blitter);
+        }
+    }
+
+    private static void world(int width, int height, float guiScale, View view, Blitter blitter) {
+        if (IcecoreLyricsRenderer.trail()) {
+            long now = System.currentTimeMillis();
+            for (IcecoreLyricsTrail.Note note : IcecoreLyricsTrail.update(view.eyeX, view.eyeY, view.eyeZ, view.playerYaw)) {
+                float[] spot = project(width, height, view, note.x - view.cameraX, note.y - view.cameraY, note.z - view.cameraZ, NOTE_H);
+                if (spot == null) continue;
+                IcecoreSurface surface = NOTES[note.slot];
+                if (surface == null) surface = NOTES[note.slot] = new IcecoreSurface("lyrics_note_" + note.slot, true);
+                boolean live = note.leftAt == 0L;
+                String key = "note" + note.id;
+                // Old lines hardly change, so they are rarely painted again.
+                surface.updateInBackground(-STACK_W / 2.0F, -NOTE_H / 2.0F, STACK_W, NOTE_H, sharpness(surface, spot[2], guiScale, live ? 5.0F : 4.0F), live ? LYRICS_MS : 2000L, key, () -> IcecoreLyricsRenderer.renderNote(note, 1.0F));
+                if (!surface.shows(key)) continue;
+                surface.opacity = note.alpha(now);
+                blitter.blit(surface, spot[0], spot[1], spot[2], spot[3]);
+            }
+            return;
+        }
+        double[] anchor = IcecoreLyricsRenderer.worldAnchor(view.eyeX - view.cameraX, view.eyeY - view.cameraY, view.eyeZ - view.cameraZ, view.playerYaw);
+        float[] spot = project(width, height, view, anchor[0], anchor[1], anchor[2], STACK_H);
+        if (spot == null) return;
+        if (worldSurface == null) worldSurface = new IcecoreSurface("lyrics_world", true);
+        worldSurface.updateInBackground(-STACK_W / 2.0F, -STACK_H / 2.0F, STACK_W, STACK_H, sharpness(worldSurface, spot[2], guiScale, 6.0F), LYRICS_MS, "", IcecoreLyricsRenderer::drawWorldStack);
+        blitter.blit(worldSurface, spot[0], spot[1], spot[2], spot[3]);
+    }
+
+    private static final float[] SHARPNESS = {1.5F, 2.0F, 3.0F, 4.0F, 5.0F, 6.0F};
+
+    /** Pixels to paint per lyric pixel: at least as many as the picture covers on the screen, so it is never blown up. */
+    private static float sharpness(IcecoreSurface surface, float guiWidth, float guiScale, float maximum) {
+        float wanted = guiWidth * guiScale / STACK_W;
+        float now = surface.width / STACK_W;
+        // Small steps back and forth would repaint all the time.
+        if (now >= wanted && now <= Math.max(2.0F, wanted * 1.8F) && now <= maximum) return now;
+        for (float step : SHARPNESS) if (step >= wanted || step >= maximum) return Math.min(step, maximum);
+        return maximum;
+    }
+
+    /** Left, top, width and height on the screen of a picture at this place relative to the camera; null when it is out of sight. */
+    private static float[] project(int width, int height, View view, double x, double y, double z, float tall) {
+        float[] point = point(width, height, view, x, y, z);
+        if (point == null) return null;
+        float centerX = point[0];
+        float centerY = point[1];
+        // One lyric pixel is 0.022 blocks, the same as on 1.8.9.
+        float scale = 0.022F * IcecoreLyricsStyle.scale * point[2];
+        float w = STACK_W * scale;
+        float h = tall * scale;
+        if (centerX + w / 2.0F < 0.0F || centerX - w / 2.0F > width || centerY + h / 2.0F < 0.0F || centerY - h / 2.0F > height) return null;
+        return new float[] {centerX - w / 2.0F, centerY - h / 2.0F, w, h};
+    }
+
+    /** X and y on the screen of a place relative to the camera, and how many pixels one block is there; null behind the camera. */
+    public static float[] point(int width, int height, View view, double x, double y, double z) {
+        double yaw = Math.toRadians(view.cameraYaw);
+        double pitch = Math.toRadians(view.cameraPitch);
+        double forwardX = -Math.sin(yaw) * Math.cos(pitch);
+        double forwardY = -Math.sin(pitch);
+        double forwardZ = Math.cos(yaw) * Math.cos(pitch);
+        double depth = x * forwardX + y * forwardY + z * forwardZ;
+        if (depth < 0.15) return null;
+        double right = -x * Math.cos(yaw) - z * Math.sin(yaw);
+        double up = -x * Math.sin(yaw) * Math.sin(pitch) + y * Math.cos(pitch) + z * Math.cos(yaw) * Math.sin(pitch);
+        double focal = height / 2.0 / Math.tan(Math.toRadians(view.fov) / 2.0);
+        double stretch = dev.icecore.client.mods.IcecoreHud.stretch(width / (float) height);
+        return new float[] {(float) (width / 2.0 + right / depth * focal * stretch), (float) (height / 2.0 - up / depth * focal), (float) (focal / depth)};
+    }
+
+    private static void screen(int width, int height, float guiScale, Blitter blitter) {
+        float scale = 0.72F * IcecoreLyricsStyle.scale;
+        float maxWidth = (width - 40) / scale;
+        float boxHeight = STACK_H * scale;
+        if (screenSurface == null) screenSurface = new IcecoreSurface("lyrics_screen", true);
+        screenSurface.updateInBackground(-width / 2.0F, -boxHeight / 2.0F, width, boxHeight, guiScale, LYRICS_MS, "", () -> {
+            IcecoreMenuTheme.push();
+            IcecoreMenuTheme.scale(scale, scale);
+            IcecoreLyricsRenderer.drawScreenStack(maxWidth);
+            IcecoreMenuTheme.pop();
+        });
+        // On a whole screen pixel, so the text stays sharp.
+        blitter.blit(screenSurface, 0.0F, Math.round((height - 72.0F - boxHeight / 2.0F) * guiScale) / guiScale, screenSurface.width / guiScale, screenSurface.height / guiScale);
+    }
+
+    /** The now-playing card with its top-left corner at (x, y). */
+    public static void widget(float x, float y, float guiScale, Blitter blitter) {
+        float scale = IcecoreLyricsStyle.widgetScale;
+        if (widgetSurface == null) widgetSurface = new IcecoreSurface("widget", true);
+        String key = IcecoreMedia.track() + '\u0000' + IcecoreMedia.artist() + IcecoreMedia.playing() + scale;
+        widgetSurface.updateInBackground(-1.0F, -1.0F, IcecoreLyricsRenderer.WIDGET_W * scale + 2.0F, IcecoreLyricsRenderer.WIDGET_H * scale + 2.0F, guiScale,
+            IcecoreSongFade.moving() ? 16L : WIDGET_MS, key, () -> IcecoreLyricsRenderer.renderWidget(0.0F, 0.0F, scale, 1.0F));
+        widgetSurface.opacity = IcecoreSongFade.visible();
+        // Start on a whole screen pixel so the text stays sharp.
+        float left = Math.round((x - 1.0F) * guiScale) / guiScale;
+        float top = Math.round((y - 1.0F) * guiScale) / guiScale;
+        blitter.blit(widgetSurface, left, top, widgetSurface.width / guiScale, widgetSurface.height / guiScale);
+    }
+
+    private IcecoreHudLayer() {
+    }
+}

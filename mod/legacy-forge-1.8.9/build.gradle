@@ -1,0 +1,73 @@
+buildscript {
+    repositories {
+        mavenCentral()
+        maven { url = 'https://maven.minecraftforge.net/' }
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:2.1-SNAPSHOT'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle.forge'
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://jitpack.io' }
+}
+
+configurations {
+    nanoVG
+}
+
+group = 'dev.icecore'
+version = '0.1.0'
+archivesBaseName = 'icecore-client-1.8.9-forge'
+sourceCompatibility = 1.8
+targetCompatibility = 1.8
+
+sourceSets.main.java.srcDir '../shared-ui/src/main/java'
+sourceSets.main.java.srcDir '../legacy-ui/src/main/java'
+sourceSets.main.resources.srcDir '../shared-ui/src/main/resources'
+
+minecraft {
+    version = '1.8.9-11.15.1.2318-1.8.9'
+    runDir = 'run'
+    mappings = 'stable_20'
+}
+
+sourceSets.main.compileClasspath += configurations.nanoVG
+sourceSets.main.runtimeClasspath += configurations.nanoVG
+
+dependencies {
+    nanoVG 'io.waterwave.Legacy-LWJGL3:lwjgl:3.3.2-5'
+    nanoVG 'io.waterwave.Legacy-LWJGL3:lwjgl-opengl:3.3.2-5'
+    nanoVG 'io.waterwave.Legacy-LWJGL3:lwjgl-stb:3.3.2-5'
+    nanoVG 'io.waterwave.Legacy-LWJGL3:lwjgl-nanovg:3.3.2-5'
+    nanoVG 'org.lwjgl:lwjgl:3.3.2:natives-windows'
+    nanoVG 'org.lwjgl:lwjgl-opengl:3.3.2:natives-windows'
+    nanoVG 'org.lwjgl:lwjgl-stb:3.3.2:natives-windows'
+    nanoVG 'org.lwjgl:lwjgl-nanovg:3.3.2:natives-windows'
+}
+
+jar {
+    manifest {
+        attributes(
+            'FMLCorePlugin': 'dev.icecore.client.IcecoreLoadingPlugin',
+            'FMLCorePluginContainsFMLMod': 'true'
+        )
+    }
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'mcversion', '1.8.9'
+
+    from(sourceSets.main.resources.srcDirs) {
+        include 'mcmod.info'
+        expand 'version': project.version, 'mcversion': '1.8.9'
+    }
+
+    from(sourceSets.main.resources.srcDirs) {
+        exclude 'mcmod.info'
+    }
+}

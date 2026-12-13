@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[66,)"
+license="All Rights Reserved"
+clientSideOnly=true
+
+[[mods]]
+modId="icecore_client"
+version="${version}"
+displayName="ICECORE Client"
+authors="ICECORE"
+displayTest="IGNORE_SERVER_VERSION"
+description='''The built-in ICECORE client menu.'''
+
+[[dependencies.icecore_client]]
+    modId="forge"
+    mandatory=true
+    versionRange="[66,)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.icecore_client]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[${minecraft_version}]"
+    ordering="NONE"
+    side="CLIENT"

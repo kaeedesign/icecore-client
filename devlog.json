@@ -1,0 +1,282 @@
+[
+  {
+    "version": "1.1.25",
+    "date": "2026-12-12",
+    "notes": [
+      {
+        "kind": "fixed",
+        "text": "The trash can next to your own chat messages fell apart when you pointed at it. Now its lid opens the way it should."
+      },
+      {
+        "kind": "added",
+        "text": "The menu inside the game now looks like the launcher, with glass tiles everywhere. It takes the colours of the theme you chose in Settings, Look."
+      },
+      {
+        "kind": "added",
+        "text": "Themes in the in-game menu. Pick any of the launcher's themes or your own colours without leaving the game, and set how strong the glow and the glass are."
+      },
+      {
+        "kind": "added",
+        "text": "Choose a cape in the in-game menu. Open Skins, click \"Choose cape\" under a skin, try your capes on, watch your character turn around in them (or drag it yourself), and wear the cape with one click."
+      },
+      {
+        "kind": "improved",
+        "text": "Lists in the in-game menu scroll more smoothly."
+      },
+      {
+        "kind": "added",
+        "text": "The in-game menu has the launcher's soft sounds, in the sound theme you chose in Settings. Set how loud they are, or turn them off, in the menu under Themes."
+      }
+    ]
+  },
+  {
+    "version": "1.1.24",
+    "date": "2026-12-12",
+    "notes": [
+      {
+        "kind": "fixed",
+        "text": "The switches on the Host a server page showed up twice next to each other and got out of sync. Now there is just one switch per option."
+      },
+      {
+        "kind": "fixed",
+        "text": "Big modpacks on 1.20.5 and newer (like IceSMP) stuttered every now and then, worst when turning the camera fast. Java was stopping the game for up to half a second to clean its memory. The launcher now uses a cleaner (Generational ZGC) that works alongside the game, so those pauses are gone."
+      },
+      {
+        "kind": "added",
+        "text": "Type in any amount of memory (RAM) next to the slider, not just up to 16 GB. The most you can pick depends on how much your PC has."
+      },
+      {
+        "kind": "changed",
+        "text": "Uninstalling IceCore Client now asks whether to delete all its data too (settings, accounts, instances, worlds, game files). Say Yes and nothing is left behind, so a fresh install starts clean. Updates never delete anything. Works for uninstalls from this version on."
+      },
+      {
+        "kind": "changed",
+        "text": "The launcher is now called IceCore Client everywhere: the window title, Discord, the Start menu and its data folder in AppData (it used to be \"minecraft-launcher\"). Your data moves over by itself on the first start."
+      },
+      {
+        "kind": "fixed",
+        "text": "The island's friendship, how it grew up, its look and your other page choices could reset after an update. They are now also kept in a file and come back from it if the launcher's browser storage gets lost."
+      }
+    ]
+  },
+  {
+    "version": "1.1.23",
+    "date": "2026-12-09",
+    "notes": [
+      {
+        "kind": "fixed",
+        "text": "The launcher could lose its list of instances and your settings if it got closed at the wrong moment (an update, a crash, two launchers open). It now saves safely and keeps a backup, plus a copy every day for two weeks in ICECORE/backups. Every instance also keeps its name, play time, picture and banner in its own folder, so if anything ever goes wrong it all comes back by itself. Your mods and worlds were never touched."
+      },
+      {
+        "kind": "changed",
+        "text": "Only one launcher can run at a time, so two of them can't write over each other's saves."
+      }
+    ]
+  },
+  {
+    "version": "1.1.22",
+    "date": "2026-12-09",
+    "notes": [
+      {
+        "kind": "fixed",
+        "text": "Making an install code crashed the whole launcher on bigger instances. It ran out of memory while checking mods against CurseForge. Now it goes through fine."
+      }
+    ]
+  },
+  {
+    "version": "1.1.21",
+    "date": "2026-12-09",
+    "notes": [
+      {
+        "kind": "improved",
+        "text": "Sliders in the clip studio show where the middle is (or the normal value, like 100% volume). Get close and it clicks into place and lights up."
+      },
+      {
+        "kind": "improved",
+        "text": "Drag a text onto the middle of the clip and it snaps there, with a line showing it's centered."
+      }
+    ]
+  },
+  {
+    "version": "1.1.20",
+    "date": "2026-12-09",
+    "notes": [
+      {
+        "kind": "fixed",
+        "text": "Holiday effects sometimes slipped over panels for a moment, like when scrolling, switching pages or when the island opened, and they went right over the big Settings panel. Now they stay behind everything all the time."
+      }
+    ]
+  },
+  {
+    "version": "1.1.19",
+    "date": "2026-12-09",
+    "notes": [
+      {
+        "kind": "changed",
+        "text": "No more \"Mix (everything)\" track in the clip studio. Every source has its own slider now, so muting Discord actually mutes Discord. Empty tracks are hidden."
+      },
+      {
+        "kind": "improved",
+        "text": "The clip mic is picked the same way as the island's, from a list of your real mics with a level bar. If you never picked one, clips just use the island's mic."
+      },
+      {
+        "kind": "improved",
+        "text": "With \"Pulse to music\" on, the cat gets into the song. Half-closed eyes, a bit of swaying, nodding on the beat."
+      },
+      {
+        "kind": "added",
+        "text": "When the island has no idea, it gets an anime sweat drop."
+      },
+      {
+        "kind": "changed",
+        "text": "The avatar in the top right doesn't move anymore by default. You can turn it back on in Settings."
+      },
+      {
+        "kind": "changed",
+        "text": "The island's eyes don't follow your mouse anymore."
+      },
+      {
+        "kind": "added",
+        "text": "Emoji picker in every chat, right next to the GIFs. Search, recent ones and categories."
+      },
+      {
+        "kind": "improved",
+        "text": "Settings is split into more tabs (General, Island, Sounds, Clips), so it's not one giant wall anymore."
+      },
+      {
+        "kind": "removed",
+        "text": "The Pack button in chats. Install codes do that job better."
+      },
+      {
+        "kind": "fixed",
+        "text": "Install codes skipped mods that are only on CurseForge. Now they get downloaded too."
+      },
+      {
+        "kind": "added",
+        "text": "You can report a player in Community. Pick a reason, add what happened if you want. Only the team sees it."
+      },
+      {
+        "kind": "added",
+        "text": "Proper moderation tools for the team. Warn, mute (10 min to forever) or ban (1 hour to forever, mods up to 30 days), always with a reason, and optionally wipe their messages from the last day. Every player has a file with reports and past actions."
+      },
+      {
+        "kind": "added",
+        "text": "Muted players can still read but can't write until it runs out. Temp bans end on their own. If you get warned, muted or banned, the launcher tells you once and says why."
+      },
+      {
+        "kind": "improved",
+        "text": "Ask the island \"can you fix my mods?\" or just tell it \"my game doesn't work\". It looks at the last crash, double and missing mods, mods you added since it last worked and Java, fixes what it can, and tells you what it did."
+      },
+      {
+        "kind": "added",
+        "text": "An Updates tab next to News with a dev log of every update. It fills itself in with each release."
+      },
+      {
+        "kind": "added",
+        "text": "News posts can have pictures, GIFs and emoji, like chats."
+      },
+      {
+        "kind": "improved",
+        "text": "Dressing up an instance is way nicer. Pick its picture or banner from your own game screenshots, Minecraft's art, a gradient with a letter or emoji, or a file, then drag and zoom it into place."
+      },
+      {
+        "kind": "added",
+        "text": "The moderation window shows the player's skin in 3D, walking slowly. Drag it to turn it around."
+      },
+      {
+        "kind": "fixed",
+        "text": "Multi-line text with the Box style in the clip studio had boxes covering each other. Now they join into one background."
+      },
+      {
+        "kind": "improved",
+        "text": "Your trash can in friend chats slides out from behind the message and wobbles a bit."
+      },
+      {
+        "kind": "fixed",
+        "text": "The account menu was hidden behind the Settings tabs."
+      },
+      {
+        "kind": "changed",
+        "text": "Holiday effects moved off the island and into the background of the whole launcher. Snow in December, fireworks on New Year's Eve and on November 11, lanterns and red and gold fireworks at Chinese New Year, pumpkins and bats at Halloween, hearts on Valentine's, clovers on St. Patrick's and Easter eggs at Easter. They stay in the empty spots behind everything and never go over panels, the island or text. Pick one or turn them off in Settings → Look → Holiday effects."
+      },
+      {
+        "kind": "added",
+        "text": "A dark fade at the bottom of the launcher, so the bottom edge doesn't look cut off."
+      },
+      {
+        "kind": "fixed",
+        "text": "The Holiday effects setting was sitting in the Island tab. It's in Look now, with the rest of how the launcher looks."
+      }
+    ]
+  },
+  {
+    "version": "1.1.18",
+    "date": "2026-12-08",
+    "notes": [
+      {
+        "kind": "improved",
+        "text": "Clips got rebuilt from scratch. Recording now runs on your graphics card, so it barely touches the CPU (around 2% of one core on my PC) and saving a clip doesn't freeze the game anymore."
+      },
+      {
+        "kind": "added",
+        "text": "Clip studio. Trim, cut with S, delete parts, change speed, crop to 9:16 for TikTok, add text in 10 fonts, tweak colors and set the volume of every sound track."
+      },
+      {
+        "kind": "added",
+        "text": "Studio tools like in Premiere: Select (V), Razor (C), undo and redo, plus I/O, J/K/L and the comma and period keys to step frame by frame."
+      },
+      {
+        "kind": "added",
+        "text": "Click a text in the studio and you get a little toolbar on it: edit, color, size, style, duplicate, delete."
+      },
+      {
+        "kind": "added",
+        "text": "Separate sound tracks in clips: game, mic, Discord, music and browser. Mute your friends, keep the game."
+      },
+      {
+        "kind": "added",
+        "text": "You can pick what clips record (game, window, screen), how long they are (15s to 2 min), 30 or 60 FPS and quality."
+      },
+      {
+        "kind": "added",
+        "text": "Save edits as a new clip, squeeze a clip under 10 MB for Discord, copy it as a file, or grab a link that plays right inside Discord."
+      },
+      {
+        "kind": "added",
+        "text": "Borderless fullscreen. Alt-Tab is instant now and clips can actually see the game."
+      },
+      {
+        "kind": "improved",
+        "text": "Clips are about half the size on the default quality. No video encoder on your GPU? Then they record in 720p so your FPS stays fine."
+      },
+      {
+        "kind": "fixed",
+        "text": "Cursor vanishing in Minecraft menus while clips were on."
+      },
+      {
+        "kind": "fixed",
+        "text": "The Clips tab in Gallery showed screenshots and buried the clips at the bottom."
+      },
+      {
+        "kind": "fixed",
+        "text": "Long sessions with clips on slowly started to stutter on some NVIDIA setups. Took a while to find, but it's gone."
+      },
+      {
+        "kind": "added",
+        "text": "The island beeps when it starts and stops listening, so you know when to talk. After \"hey\" + its name, just the name works for the next minute."
+      },
+      {
+        "kind": "improved",
+        "text": "The island's loading bar is easier to read and its snow stops when you can't see the launcher."
+      },
+      {
+        "kind": "added",
+        "text": "New color picker everywhere, with an eyedropper, hex codes and your recent colors."
+      },
+      {
+        "kind": "improved",
+        "text": "Friend chats look like Messenger now, and you can delete your own messages (click the trash twice)."
+      }
+    ]
+  }
+]

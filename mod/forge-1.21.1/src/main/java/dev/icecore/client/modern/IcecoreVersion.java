@@ -1,0 +1,9 @@
+package dev.icecore.client.modern;
+
+/** Shown under the player's name in the menu. */
+public final class IcecoreVersion {
+    public static final String LABEL = "Forge 1.21.1";
+
+    private IcecoreVersion() {
+    }
+}

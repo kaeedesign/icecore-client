@@ -1,0 +1,94 @@
+plugins {
+    id 'fabric-loom' version "${loom_version}"
+    id 'legacy-looming' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://jitpack.io' }
+}
+
+configurations {
+    nanoVG
+}
+
+base {
+    archivesName = project.archives_base_name
+}
+
+sourceSets.main.java.srcDir '../shared-ui/src/main/java'
+sourceSets.main.java.srcDir '../legacy-ui/src/main/java'
+sourceSets.main.resources.srcDir '../shared-ui/src/main/resources'
+
+loom {
+    customMinecraftManifest.set("https://meta.legacyfabric.net/v2/manifest/${minecraft_version}")
+    mixin {
+        useLegacyMixinAp = true
+        defaultRefmapName = 'icecore-client-refmap.json'
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings legacy.yarn(project.minecraft_version, project.yarn_build)
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    annotationProcessor 'net.fabricmc:sponge-mixin:0.15.5+mixin.0.8.7'
+    nanoVG 'io.waterwave.Legacy-LWJGL3:lwjgl:3.3.2-5'
+    nanoVG 'io.waterwave.Legacy-LWJGL3:lwjgl-opengl:3.3.2-5'
+    nanoVG 'io.waterwave.Legacy-LWJGL3:lwjgl-stb:3.3.2-5'
+    nanoVG 'io.waterwave.Legacy-LWJGL3:lwjgl-nanovg:3.3.2-5'
+    nanoVG 'org.lwjgl:lwjgl:3.3.2:natives-windows'
+    nanoVG 'org.lwjgl:lwjgl-opengl:3.3.2:natives-windows'
+    nanoVG 'org.lwjgl:lwjgl-stb:3.3.2:natives-windows'
+    nanoVG 'org.lwjgl:lwjgl-nanovg:3.3.2:natives-windows'
+}
+
+sourceSets.main.compileClasspath += configurations.nanoVG
+sourceSets.main.runtimeClasspath += configurations.nanoVG
+
+// Bundled LWJGL 3 classes that share a name with Minecraft's LWJGL 2 (GL11, BufferUtils, ...) would replace them
+// at runtime and crash the game while it creates its window, so only the LWJGL 3-only classes are bundled.
+def lwjgl2Classes = providers.provider {
+    def lwjgl2 = sourceSets.main.compileClasspath.files.findAll { it.name ==~ /lwjgl-2\..*\.jar/ }
+    if (lwjgl2.isEmpty()) throw new GradleException('Minecraft LWJGL 2 jar not found on the compile classpath.')
+    def names = [] as Set
+    lwjgl2.each { file -> zipTree(file).visit { if (!it.directory) names << it.relativePath.pathString } }
+    names
+}
+
+jar {
+    from({ configurations.nanoVG.collect { zipTree(it) } }) {
+        exclude { element ->
+            if (element.directory) return false
+            def path = element.relativePath.pathString
+            if (lwjgl2Classes.get().contains(path)) return true
+            // Newer Legacy Fabric LWJGL 2 builds add more extension classes than the compile-time one, so keep only
+            // the LWJGL 3 OpenGL classes NanoVG's context setup uses.
+            path.startsWith('org/lwjgl/opengl/') && path.endsWith('.class') &&
+                !(path.substring('org/lwjgl/opengl/'.length()) ==~ /(GL|GL\d+C|GLCapabilities|GLX\w*|WGL\w*)(\$.*)?\.class/)
+        }
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+    withSourcesJar()
+}
+
+// The build runs on JDK 21, but Minecraft 1.7.10 runs on Java 8; --release 8 links against the Java 8 API
+// (e.g. ByteBuffer.flip() returning Buffer) instead of newer covariant overrides that crash at runtime.
+tasks.withType(JavaCompile).configureEach {
+    options.release = 8
+}

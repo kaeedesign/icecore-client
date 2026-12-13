@@ -1,0 +1,55 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '[7.0.17,8)'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+// Minecraft 26.x ships unobfuscated and on Java 25: no mappings, no remapping, no refmap.
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+// Forge itself needs Java 25; allow it as a dependency although this mod is compiled for Java 21.
+java.disableAutoTargetJvm()
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+
+// Only Forge, Mixin (shipped with Forge) and vanilla classes.
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}")
+}
+
+// The menu, lyrics and fonts are shared by every version; modern-ui draws them without Minecraft's renderer.
+sourceSets.main.java.srcDir '../shared-ui/src/main/java'
+sourceSets.main.java.srcDir '../modern-ui/src/main/java'
+sourceSets.main.resources.srcDir '../shared-ui/src/main/resources'
+
+processResources {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    def properties = [version: project.version, forge_version: project.forge_version, minecraft_version: project.minecraft_version]
+    inputs.properties properties
+    filesMatching('META-INF/mods.toml') {
+        expand properties
+    }
+}
+
+tasks.named('jar', Jar) {
+    manifest {
+        // Forge's Mixin service only picks up configs listed in the jar manifest.
+        attributes['MixinConfigs'] = 'icecore-client.mixins.json'
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    // Forge's Mixin 0.8.7 does not know Java 25, so the mod is compiled for Java 21 (it still runs on 25).
+    it.options.release = 21
+    it.options.encoding = 'UTF-8'
+}

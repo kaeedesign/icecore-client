@@ -1,0 +1,40 @@
+# Builds the installer from the public source. SignPath only signs what comes out of this build.
+name: Build
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: |
+            25
+            21
+            8
+      - run: npm ci
+      - name: Build the game clients
+        shell: pwsh
+        run: |
+          $env:ICECORE_JAVA21_HOME = $env:JAVA_HOME_21_X64
+          $env:ICECORE_JAVA25_HOME = $env:JAVA_HOME_25_X64
+          $env:JAVA_HOME = $env:JAVA_HOME_8_X64
+          npm run build:client
+      - run: npm run dist
+      - uses: actions/upload-artifact@v4
+        id: unsigned
+        with:
+          name: unsigned
+          path: release/ICECORE-Setup-*.exe
+          if-no-files-found: error

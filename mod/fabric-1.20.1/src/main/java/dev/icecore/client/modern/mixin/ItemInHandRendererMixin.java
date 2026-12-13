@@ -1,0 +1,49 @@
+package dev.icecore.client.modern.mixin;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.icecore.client.ui.IcecoreHands;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.ItemInHandRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemStack;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** Moves each first-person hand. Vanilla's own popPose undoes it. */
+@Mixin(ItemInHandRenderer.class)
+public abstract class ItemInHandRendererMixin {
+    @Inject(method = "renderArmWithItem", at = @At("HEAD"), cancellable = true)
+    private void icecore$hideHand(AbstractClientPlayer player, float partialTicks, float xRot, InteractionHand side, float attack, ItemStack item, float armHeight, PoseStack pose, MultiBufferSource output, int light, CallbackInfo callback) {
+        if (dev.icecore.client.mods.IcecoreHud.handHidden()) callback.cancel();
+    }
+
+    @Inject(method = "renderArmWithItem", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", shift = At.Shift.AFTER, ordinal = 0))
+    private void icecore$moveHand(AbstractClientPlayer player, float partialTicks, float xRot, InteractionHand side, float attack, ItemStack item, float armHeight,
+                                  PoseStack pose, MultiBufferSource output, int light, CallbackInfo callback) {
+        boolean right = (player.getMainArm() == HumanoidArm.RIGHT) == (side == InteractionHand.MAIN_HAND);
+        int hand = right ? IcecoreHands.RIGHT : IcecoreHands.LEFT;
+        int kind = icecore$kind(item);
+        if (!IcecoreHands.changed(hand, kind)) return;
+        float x = IcecoreHands.pivotX(hand);
+        float size = IcecoreHands.size(hand, kind);
+        pose.translate(x + IcecoreHands.x(hand), IcecoreHands.PIVOT_Y + IcecoreHands.y(hand), IcecoreHands.PIVOT_Z + IcecoreHands.z(hand));
+        pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(IcecoreHands.tilt(hand)));
+        pose.scale(size, size, size);
+        pose.translate(-x, -IcecoreHands.PIVOT_Y, -IcecoreHands.PIVOT_Z);
+    }
+
+    private static int icecore$kind(ItemStack item) {
+        if (item.isEmpty()) return IcecoreHands.NOTHING;
+        if (item.getItem() instanceof net.minecraft.world.item.ShieldItem) return IcecoreHands.SHIELD;
+        if (item.is(net.minecraft.tags.ItemTags.SWORDS) || item.getItem() instanceof net.minecraft.world.item.ProjectileWeaponItem
+            || item.getItem() instanceof net.minecraft.world.item.TridentItem) return IcecoreHands.WEAPON;
+        if (item.getItem() instanceof net.minecraft.world.item.DiggerItem || item.is(net.minecraft.tags.ItemTags.HOES)) return IcecoreHands.TOOL;
+        if (item.getItem() instanceof net.minecraft.world.item.BlockItem) return IcecoreHands.BLOCK;
+        if (item.isEdible() || item.getItem() instanceof net.minecraft.world.item.PotionItem) return IcecoreHands.FOOD;
+        return IcecoreHands.OTHER;
+    }
+}

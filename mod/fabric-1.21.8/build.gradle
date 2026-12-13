@@ -1,0 +1,53 @@
+plugins {
+	id 'fabric-loom' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+repositories {
+	mavenCentral()
+}
+
+loom {
+	mixin {
+		useLegacyMixinAp = true
+		defaultRefmapName = 'icecore-client-refmap.json'
+	}
+}
+
+// Only Fabric Loader, Mixin and vanilla classes: instances are not guaranteed to have Fabric API installed.
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+}
+
+// The menu, lyrics and fonts are shared by every version; modern-ui draws them without Minecraft's renderer.
+sourceSets.main.java.srcDir '../shared-ui/src/main/java'
+sourceSets.main.java.srcDir '../modern-ui/src/main/java'
+sourceSets.main.resources.srcDir '../shared-ui/src/main/resources'
+
+processResources {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+	def version = project.version
+	inputs.property "version", version
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 21
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}
+

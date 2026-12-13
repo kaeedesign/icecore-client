@@ -1,0 +1,27 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="icecore_client"
+version="${version}"
+displayName="ICECORE Client"
+authors="ICECORE"
+description='''The built-in ICECORE client menu.'''
+
+[[mixins]]
+config="icecore-client.mixins.json"
+
+[[dependencies.icecore_client]]
+    modId="neoforge"
+    type="required"
+    versionRange="[${neo_version},)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.icecore_client]]
+    modId="minecraft"
+    type="required"
+    versionRange="[${minecraft_version}]"
+    ordering="NONE"
+    side="CLIENT"

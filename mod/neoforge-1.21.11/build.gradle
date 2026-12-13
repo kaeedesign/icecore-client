@@ -1,0 +1,43 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+// Only NeoForge, Mixin (shipped with FancyModLoader) and vanilla classes.
+neoForge {
+    version = project.neo_version
+
+    mods {
+        icecore_client {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+// The menu, lyrics and fonts are shared by every version; modern-ui draws them without Minecraft's renderer.
+sourceSets.main.java.srcDir '../shared-ui/src/main/java'
+sourceSets.main.java.srcDir '../modern-ui/src/main/java'
+sourceSets.main.resources.srcDir '../shared-ui/src/main/resources'
+
+processResources {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    def properties = [version: project.version, neo_version: project.neo_version, minecraft_version: project.minecraft_version]
+    inputs.properties properties
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand properties
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+    it.options.encoding = 'UTF-8'
+}

@@ -1,0 +1,17 @@
+package dev.icecore.client.modern.mixin;
+
+import dev.icecore.client.modern.IcecorePostEffects;
+import net.minecraft.client.renderer.GameRenderer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** Motion Blur and Vibrance, over the finished world and under the HUD. */
+@Mixin(GameRenderer.class)
+public abstract class PostEffectsMixin {
+    @Inject(method = "render()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/fog/FogRenderer;endFrame()V"))
+    private void icecore$post(CallbackInfo callback) {
+        IcecorePostEffects.render(((GameRenderer) (Object) this).mainRenderTarget());
+    }
+}

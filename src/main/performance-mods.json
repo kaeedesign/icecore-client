@@ -1,0 +1,1749 @@
+{
+  "1.21.1/fabric": [
+    {
+      "project": "sodium",
+      "file": "sodium-fabric-0.8.13+mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/SMxNOGZ6/sodium-fabric-0.8.13%2Bmc1.21.1.jar",
+      "sha512": "8614a374593698069a80ac74de8cd9c28f3928d16819a0e0d6320b538e823f7e54e8be06d5ea5a9c268beb0e02073209d1f831a02dede851588b972367680853",
+      "size": 1574609
+    },
+    {
+      "project": "lithium",
+      "file": "lithium-fabric-0.15.4+mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/N08Z8wog/lithium-fabric-0.15.4%2Bmc1.21.1.jar",
+      "sha512": "182064b00e6315e2255b857eaab8eb759e6b042ebd4cc8b855ff0d93f875a5a7188fac49f878d7b29d4ef7e6b6341190ad7f6f6f39f4a6d2c62003468b08e4c6",
+      "size": 797454
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-7.0.3-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/sOzRw3CG/ferritecore-7.0.3-fabric.jar",
+      "sha512": "3ad31620fac4ff44327dc7dedbe162b2d978f3f246dc16255a6e400ce9592a0d326fe36a626f3c1bf30a11f813093cbb4dcc107af039cff724d0cdf648541fdf",
+      "size": 123450
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-Fabric-1.6.15+1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/aLnBqxFW/ImmediatelyFast-Fabric-1.6.15%2B1.21.1.jar",
+      "sha512": "d4ac2d574d80000cd59b0b362706a6f86778bfc717748dca854f05ee8d09ce158738488e58c6b8ee05d5e54017f05b6c66c3bcaa3fa357d38cbfd75893dda9f4",
+      "size": 342235
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-fabric-1.12.2-mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/sbniofKw/entityculling-fabric-1.12.2-mc1.21.1.jar",
+      "sha512": "e88dea7a28acf99b4b7204a5858bf242449e2d614ccbc999a529cc3ba0b3e43c0d0774348ca92d3a1cbb528af8fa7b55f16410013966e02a9b56b82002a37179",
+      "size": 1533920,
+      "needs": [
+        "fabric-api"
+      ]
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-3.0.1-1.20.6-1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/vMfAKInY/BadOptimizations-3.0.1-1.20.6-1.21.8.jar",
+      "sha512": "f11583b69e1749893d234f48a3ef29791f87f106b484241f8ef512dc2d93e85234950f93d281b427bcfeb1de7edd5d3122eac3e6de8a64682b45283f510de904",
+      "size": 122050
+    },
+    {
+      "project": "modernfix",
+      "file": "modernfix-fabric-5.25.1+mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/NnNX8LBn/modernfix-fabric-5.25.1%2Bmc1.21.1.jar",
+      "sha512": "dc67d6e023e1fcdeaf7837917c477cba212c611dfc2463c6ea021319c644087c79b477e0ea8194e113ddd7332fd5c6d82baa47c291eaac7f4a86252507b4e19f",
+      "size": 471258
+    },
+    {
+      "project": "scalablelux",
+      "file": "ScalableLux-0.1.0.1+fabric.d0d58ab-all.jar",
+      "url": "https://cdn.modrinth.com/data/Ps1zyz6x/versions/Yx1tgJMI/ScalableLux-0.1.0.1%2Bfabric.d0d58ab-all.jar",
+      "sha512": "bbfe02184c3bf3b0da28175574a5a236ce7c9acc00069addd69770857f2ac572924893f3eb033bbbc965afa9779c7a7f8fc54168f9e90481a40de92f6ee3645f",
+      "size": 177266
+    }
+  ],
+  "1.21.1/neoforge": [
+    {
+      "project": "sodium",
+      "file": "sodium-neoforge-0.8.13+mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/uMOpc5uV/sodium-neoforge-0.8.13%2Bmc1.21.1.jar",
+      "sha512": "4f537696af95411e9daf15795fb5fcbc49913d488a96fa912fa8f1d7db408710995e8a1461190f3cd0f8217bf9e35e9539176592428ed587ca2d7aa84450a390",
+      "size": 1292934
+    },
+    {
+      "project": "lithium",
+      "file": "lithium-neoforge-0.15.4+mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/DDUrRVCA/lithium-neoforge-0.15.4%2Bmc1.21.1.jar",
+      "sha512": "2735da2088b88a8bdcd4ad02a2b6fffbfd3925557cefd4fa54b5477dfb9e582ea7f521300c060f57dff1325dd21bff276b7333363ad3371ed6893e3de9eca9cd",
+      "size": 774220
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-7.0.3-neoforge.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/x7kQWVju/ferritecore-7.0.3-neoforge.jar",
+      "sha512": "19af89a2075bb10a63884fa853ebf84b02c79dc3242430ecdad056fd764fdcde367a7303276b329df01b0736e2ef264c5d80c7dc92c6aebd244f556a230bb417",
+      "size": 121559
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-NeoForge-1.6.15+1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/EJzmEPZV/ImmediatelyFast-NeoForge-1.6.15%2B1.21.1.jar",
+      "sha512": "c115cad7b060373fc597aae08c685e2d56f173b88b792a4a2c229e222f8da293b99865e9553cf716483d3c3d6a18f31c51c5dd55be22d4625ed2c962d7b94fd0",
+      "size": 368896
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-neoforge-1.12.2-mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/8uamSG2K/entityculling-neoforge-1.12.2-mc1.21.1.jar",
+      "sha512": "03d7a4484f4d05ac8ec6dafdadac1de1b7be79580e3ccb5fadc7d04ca3285355826e5f5f9e5635543ad65197e4914d0c5f3702d4b8bdb6e0f43a752c9a8b43fa",
+      "size": 1524256
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-3.0.1-1.20.6-1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/vMfAKInY/BadOptimizations-3.0.1-1.20.6-1.21.8.jar",
+      "sha512": "f11583b69e1749893d234f48a3ef29791f87f106b484241f8ef512dc2d93e85234950f93d281b427bcfeb1de7edd5d3122eac3e6de8a64682b45283f510de904",
+      "size": 122050
+    },
+    {
+      "project": "modernfix",
+      "file": "modernfix-neoforge-5.28.0+mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/bxqTIGhS/modernfix-neoforge-5.28.0%2Bmc1.21.1.jar",
+      "sha512": "360e6f10ca3c88c65d3a579a17990bb9a385221376948e69b07856f71400b283815b746b7e8c844a1cb53830a2bf34fb7d4f2f060fda46a8355f45b3a2b88d90",
+      "size": 643128
+    },
+    {
+      "project": "scalablelux",
+      "file": "ScalableLux-0.1.0.1+neoforge.1cb1e91-all.jar",
+      "url": "https://cdn.modrinth.com/data/Ps1zyz6x/versions/j10HNoNf/ScalableLux-0.1.0.1%2Bneoforge.1cb1e91-all.jar",
+      "sha512": "9378b6a70eca81b018121c01a1467c16245ee3f0bb3cfeece6e9045508ae18834256aed4a72d045df9fc3feca94f006518788260e47094173fa64c39d8450223",
+      "size": 176443
+    }
+  ],
+  "1.21.11/fabric": [
+    {
+      "project": "sodium",
+      "file": "sodium-fabric-0.8.14+mc1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/rkdTcxoT/sodium-fabric-0.8.14%2Bmc1.21.11.jar",
+      "sha512": "04c43f9e8534b87a52c42ffd51b0e344d4ef92dc9cc52da33d13af6a18bf74b05380d2027f1e0db982698d0aff274c42741c1e21b313b0cd75ed3af005fc98d9",
+      "size": 1909150
+    },
+    {
+      "project": "lithium",
+      "file": "lithium-fabric-0.21.4+mc1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/Ow7wA0kG/lithium-fabric-0.21.4%2Bmc1.21.11.jar",
+      "sha512": "f14a5c3d2fad786347ca25083f902139694f618b7c103947f2fd067a7c5ee88a63e1ef8926f7d693ea79ed7d00f57317bae77ef9c2d630bf5ed01ac97a752b94",
+      "size": 900462
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-8.2.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/Ii0gP3D8/ferritecore-8.2.0-fabric.jar",
+      "sha512": "3210926a82eb32efd9bcebabe2f6c053daf5c4337eebc6d5bacba96d283510afbde646e7e195751de795ec70a2ea44fef77cb54bf22c8e57bb832d6217418869",
+      "size": 80138
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-Fabric-1.14.3+1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/4EwhsTu7/ImmediatelyFast-Fabric-1.14.3%2B1.21.11.jar",
+      "sha512": "2564cb28259352c3aa5759aceca62667de08a7860a40910dad40a043af851a074b2d75cef50b9fa6f1971febb3a5ecebe4067cbd4b60e63ef711b85f4bc21407",
+      "size": 302709
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-fabric-1.12.2-mc1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/bTu42fvx/entityculling-fabric-1.12.2-mc1.21.11.jar",
+      "sha512": "049c01bf688fe2ddf1baba2223943b3437dea8e706982417bc4ede2547c664222a62b2842706c6789bb9853cf015544395beedd588fcd9608bf5091d8f927e9c",
+      "size": 1543912,
+      "needs": [
+        "fabric-api"
+      ]
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-3.0.1-1.21.10-11.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/v0MMPMmh/BadOptimizations-3.0.1-1.21.10-11.jar",
+      "sha512": "e1161262f2e71f5c0a951fc9a95c72e960710f59ae89f5732351a7268fd83ac8315a5448241852fcbd2796e114a9b21473e72e72b6e94a98fe7d5262cd09d02b",
+      "size": 130191
+    },
+    {
+      "project": "scalablelux",
+      "file": "ScalableLux-0.1.6+fabric.c25518a-all.jar",
+      "url": "https://cdn.modrinth.com/data/Ps1zyz6x/versions/PV9KcrYQ/ScalableLux-0.1.6%2Bfabric.c25518a-all.jar",
+      "sha512": "729515c1e75cf8d9cd704f12b3487ddb9664cf9928e7b85b12289c8fbbc7ed82d0211e1851375cbd5b385820b4fedbc3f617038fff5e30b302047b0937042ae7",
+      "size": 182846
+    }
+  ],
+  "1.21.11/neoforge": [
+    {
+      "project": "sodium",
+      "file": "sodium-neoforge-0.8.14+mc1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/sC6wj32u/sodium-neoforge-0.8.14%2Bmc1.21.11.jar",
+      "sha512": "1699874a8df3da8475fb372306a948690bb76e95221a617c73f6e81d7b70b6fb43ed7b9e8fefc75c5a1607eba33acca56eed374f8a8b753a8397670b43598e35",
+      "size": 1138833
+    },
+    {
+      "project": "lithium",
+      "file": "lithium-neoforge-0.21.4+mc1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/M93zf1Gr/lithium-neoforge-0.21.4%2Bmc1.21.11.jar",
+      "sha512": "df72f98f0a678aaa1bc6967105b00ac0533f078ec3a85098385d5a4a36ee5f8e101109ca19ae2170ba6e6b55c15c4a7654976d7c457f09ec44cda3fff4a7f270",
+      "size": 878706
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-8.2.0-neoforge.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/mLI5k2Gi/ferritecore-8.2.0-neoforge.jar",
+      "sha512": "83f402ab8c5cd4aa28ad922af0c8ecd82daecc9e7faf7475ebfa999f3cf76005aab2170a64cb616ae4e6e36a82b1265cb0167454e0211c8724e02fd3bc23721b",
+      "size": 79272
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-NeoForge-1.14.3+1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/jaBvDEKq/ImmediatelyFast-NeoForge-1.14.3%2B1.21.11.jar",
+      "sha512": "cc48994afc4b0a660472c69f847eabdd3e1c6e45e5ebbe8d14291cf044de08a71acbf073bf2c11ecf9312e6931dcfa85f546fa4e069cc74bebeddc47a477b4ba",
+      "size": 305408
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-neoforge-1.12.2-mc1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/hBfQAlMs/entityculling-neoforge-1.12.2-mc1.21.11.jar",
+      "sha512": "6d14518559275cf2a5a2e003a6b2b75594a97df6ec6b61adf047b490811e52e0c656d7472511478a51383c76437f298d6f4d67ac967181069ace87bf11eab1e5",
+      "size": 1535395
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-3.0.1-1.21.10-11.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/v0MMPMmh/BadOptimizations-3.0.1-1.21.10-11.jar",
+      "sha512": "e1161262f2e71f5c0a951fc9a95c72e960710f59ae89f5732351a7268fd83ac8315a5448241852fcbd2796e114a9b21473e72e72b6e94a98fe7d5262cd09d02b",
+      "size": 130191
+    },
+    {
+      "project": "scalablelux",
+      "file": "ScalableLux-0.1.6+neoforge.d31dbcf-all.jar",
+      "url": "https://cdn.modrinth.com/data/Ps1zyz6x/versions/IFl82cRt/ScalableLux-0.1.6%2Bneoforge.d31dbcf-all.jar",
+      "sha512": "bbc649d68ee18a48e56cc9b2ba5113b58ef6d9dc3a7776a5cc92f25c3a601fece1697f1f0a625bc39667426847889ad328a539408b52d37656ec2530406aee76",
+      "size": 182316
+    }
+  ],
+  "26.2/fabric": [
+    {
+      "project": "sodium",
+      "file": "sodium-fabric-0.9.2+mc26.2.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/xJZxADzI/sodium-fabric-0.9.2%2Bmc26.2.jar",
+      "sha512": "9b7a7aade8824543ce2a804fddfd04e37f57d1f91c00574e7dc87e554eb1835d888313ee6f715a7599bd729840cf01fd74e02aeae87b4e5a3c10c34a016e407c",
+      "size": 1885572
+    },
+    {
+      "project": "lithium",
+      "file": "lithium-fabric-0.25.3+mc26.2.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/f7vZ0VWU/lithium-fabric-0.25.3%2Bmc26.2.jar",
+      "sha512": "148b638f3c6229fbaf487120a2344a0af5e411a5aa6533d5db9d75da0a8c0d8304f63eb4cca13f4d03b2c9b4c23d559dd74c1d832422ef8a3087bd005e62a8bd",
+      "size": 912850
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-9.0.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/d5ddUdiB/ferritecore-9.0.0-fabric.jar",
+      "sha512": "d81fa97e11784c19d42f89c2f433831d007603dd7193cee45fa177e4a6a9c52b384b198586e04a0f7f63cd996fed713322578bde9a8db57e1188854ae5cbe584",
+      "size": 72677
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-Fabric-1.16.5+26.2.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/pMWERcSu/ImmediatelyFast-Fabric-1.16.5%2B26.2.jar",
+      "sha512": "5836b089072c0fd796613d42c3bd01c7e401b6ad53de80328bb9d74d585de9be0ff0cfc4d6ffa1ed41008750573b0525eff8c064162a2f724ad16817a8fdaf22",
+      "size": 100500
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-fabric-1.12.2-mc26.2.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/M8qoBSI5/entityculling-fabric-1.12.2-mc26.2.jar",
+      "sha512": "0b405a6913345e609b299b4b7f11c2835842f8447a6b756632b53cd9634b0294313136067e1dff811b2ceac64d88d44668d84b951fd24ac7a2477bfa23844b38",
+      "size": 1522911,
+      "needs": [
+        "fabric-api"
+      ]
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-3.0.1-26.1-4.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/J0NMnnFn/BadOptimizations-3.0.1-26.1-4.jar",
+      "sha512": "e3a467a36337421a54a94c6eee8fcde6a833ee25610861501bcf82742c82d5d1750b08d06d4b95152076e18adf1064cbad187be7c7928b761c0b8805a8cd6a86",
+      "size": 76190
+    },
+    {
+      "project": "scalablelux",
+      "file": "ScalableLux-0.2.1+fabric.2b08348-all.jar",
+      "url": "https://cdn.modrinth.com/data/Ps1zyz6x/versions/FuGn0NlI/ScalableLux-0.2.1%2Bfabric.2b08348-all.jar",
+      "sha512": "46cc3df58ad2723fb7f925da0e380e22481e15ceb0e61fbd7947f48d2902e7a67ae4d2d22df4faab4e3140ccf79aa9f59d91ec9959bd6e2afbf0fb90970a02fc",
+      "size": 183405
+    }
+  ],
+  "26.2/neoforge": [
+    {
+      "project": "sodium",
+      "file": "sodium-neoforge-0.9.2+mc26.2.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/DmnNKsfS/sodium-neoforge-0.9.2%2Bmc26.2.jar",
+      "sha512": "15fb941bd58abe3e57b53eb91f070f00e9a5178c718d50cbae588986e4cd8349c5a2ef4f6c84cc4887320d85ec561aa2094214723f502fddd3aeb493c80b5c39",
+      "size": 1209565
+    },
+    {
+      "project": "lithium",
+      "file": "lithium-neoforge-0.25.3+mc26.2.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/J9CowDXK/lithium-neoforge-0.25.3%2Bmc26.2.jar",
+      "sha512": "56f5299bc84084f2112abf61ea58bad101a7495cc8a1db3df0963494bce096e474c0bde0975831c30ec15c5c977451a31f82de90a09b769c94df91dbcb9b9286",
+      "size": 904073
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-9.0.0-neoforge.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/LtVvw4uS/ferritecore-9.0.0-neoforge.jar",
+      "sha512": "e96a99ac5539f56a1f4cd109d62b668ebd5283f0068491ede956f52e67023beba7abe2e40021499352ffc41ead950bebcabce7792352249a1b45c5dccb3cf99c",
+      "size": 71947
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-NeoForge-1.16.5+26.2.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/4C8Vb9ab/ImmediatelyFast-NeoForge-1.16.5%2B26.2.jar",
+      "sha512": "435e40e555c87fced7f61b8bd6f5d44c7ba9c872b99bd57389dcead454b734ac12fc1912a22f534c8c3fbf533812cc208cd73e984cbc9488b98358ca15800c0e",
+      "size": 110491
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-neoforge-1.12.2-mc26.2.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/BT8q1fll/entityculling-neoforge-1.12.2-mc26.2.jar",
+      "sha512": "662495395bc59166993103dd0cf572b79838d7a1e132236ebc061cad6e28de9eaa69d1ab876ff2b440a7637a824d37b033f23145f36092e6e208683b573fb2a3",
+      "size": 1512764
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-3.0.1-26.1-4.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/J0NMnnFn/BadOptimizations-3.0.1-26.1-4.jar",
+      "sha512": "e3a467a36337421a54a94c6eee8fcde6a833ee25610861501bcf82742c82d5d1750b08d06d4b95152076e18adf1064cbad187be7c7928b761c0b8805a8cd6a86",
+      "size": 76190
+    },
+    {
+      "project": "scalablelux",
+      "file": "ScalableLux-0.2.1+neoforge.729d9d3-all.jar",
+      "url": "https://cdn.modrinth.com/data/Ps1zyz6x/versions/I6jcny72/ScalableLux-0.2.1%2Bneoforge.729d9d3-all.jar",
+      "sha512": "0a3f429b23e406e0151aa3121fac82e32147db3a8cd3daea6e52e6656396650c84387320dc00b418b1a064981bcb8f4ef15c5e64726426662fef52c9e5577c4f",
+      "size": 184719
+    }
+  ],
+  "26.3/fabric": [
+    {
+      "project": "sodium",
+      "file": "sodium-fabric-0.9.3+mc26.3.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/tFcTKXDx/sodium-fabric-0.9.3%2Bmc26.3.jar",
+      "sha512": "fa087631e4677b571336974452ba2d21360c4f844325c1fe1695ee3907c3679212aea9081405c6793d55930b88661d62b615342453719a27cf11184946603dc4",
+      "size": 1914989
+    },
+    {
+      "project": "lithium",
+      "file": "lithium-fabric-0.26.4+mc26.3.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/Lal8mJGR/lithium-fabric-0.26.4%2Bmc26.3.jar",
+      "sha512": "033f85813b0bcafe848a55dd741b9b1a30685dcdf774a922507bf63716b16bfd0fc12856ffc4ca3c76a36f6dc73310a7dfdc4b6dc9e35c21a4482627b1d30b85",
+      "size": 921530
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-9.0.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/d5ddUdiB/ferritecore-9.0.0-fabric.jar",
+      "sha512": "d81fa97e11784c19d42f89c2f433831d007603dd7193cee45fa177e4a6a9c52b384b198586e04a0f7f63cd996fed713322578bde9a8db57e1188854ae5cbe584",
+      "size": 72677
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-Fabric-1.17.1+26.3.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/3MP9UR23/ImmediatelyFast-Fabric-1.17.1%2B26.3.jar",
+      "sha512": "8e139589fd995bce3d485a34d92a07243964212f7ed2e4fc2f6de5b9a74d0f59b03252e7ce40c64e006cf3e21bed5de27b830d33ef048b286e041f6178ad8428",
+      "size": 99586
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-fabric-1.12.2-mc26.3.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/42iHT1ru/entityculling-fabric-1.12.2-mc26.3.jar",
+      "sha512": "501bd756285ebbd887a63d57c4680da5d7b21877b07928ed6cbd33c354ecb7a288f1d62d60d83e6b7ffb22406ee3b1b53ec874a05f0daba790392fbf0a5c7d0c",
+      "size": 1522839,
+      "needs": [
+        "fabric-api"
+      ]
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-3.0.1-26.1-4.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/J0NMnnFn/BadOptimizations-3.0.1-26.1-4.jar",
+      "sha512": "e3a467a36337421a54a94c6eee8fcde6a833ee25610861501bcf82742c82d5d1750b08d06d4b95152076e18adf1064cbad187be7c7928b761c0b8805a8cd6a86",
+      "size": 76190
+    }
+  ],
+  "26.3/neoforge": [
+    {
+      "project": "sodium",
+      "file": "sodium-neoforge-0.9.3+mc26.3.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/2R9btaY6/sodium-neoforge-0.9.3%2Bmc26.3.jar",
+      "sha512": "2b3914e632c921ff3c99285de7c7c54e50bda8d86d195205a5de2e7732849df598f7233378a5cc61c2ef9ba39d3c004bf1c547fe85a51bbf496a104fb16ce03f",
+      "size": 1212391
+    },
+    {
+      "project": "lithium",
+      "file": "lithium-neoforge-0.26.4+mc26.3.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/KDYrDhS5/lithium-neoforge-0.26.4%2Bmc26.3.jar",
+      "sha512": "e79dc1c2ab30b968aaad323a92c93151759c5dcb4c78da57c1abf967245980a5885e8d3b8500e8403ad066a560892571044525a0d701b4b71f8586b3df9a9d6f",
+      "size": 910143
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-9.0.0-neoforge.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/LtVvw4uS/ferritecore-9.0.0-neoforge.jar",
+      "sha512": "e96a99ac5539f56a1f4cd109d62b668ebd5283f0068491ede956f52e67023beba7abe2e40021499352ffc41ead950bebcabce7792352249a1b45c5dccb3cf99c",
+      "size": 71947
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-NeoForge-1.17.1+26.3.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/4SovUFpn/ImmediatelyFast-NeoForge-1.17.1%2B26.3.jar",
+      "sha512": "6fddcf7e9de2bf179bdd18cc317fa1cc50ea9c3a40b06a0e0673ecb1dba29fb2ac2743ada361e32f52c2c1f333043795a5149b8b89ee467665c2b734e7d5d951",
+      "size": 109497
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-neoforge-1.12.2-mc26.3.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/uyl3yvIu/entityculling-neoforge-1.12.2-mc26.3.jar",
+      "sha512": "74648d6513291a848fcdc87c57af60aac91e3a1665a3dbef922bc331e156d8e955b618ff886b4405857ab54605e87a5b71fb40b5dbba1a567539d4db276506fe",
+      "size": 1512642
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-3.0.1-26.1-4.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/J0NMnnFn/BadOptimizations-3.0.1-26.1-4.jar",
+      "sha512": "e3a467a36337421a54a94c6eee8fcde6a833ee25610861501bcf82742c82d5d1750b08d06d4b95152076e18adf1064cbad187be7c7928b761c0b8805a8cd6a86",
+      "size": 76190
+    }
+  ],
+  "1.21.1/forge": [
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-Forge-1.6.15+1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/WwLdDmNa/ImmediatelyFast-Forge-1.6.15%2B1.21.1.jar",
+      "sha512": "9b648ebc28cf9a986298c25a0c42592716fd26046292d448a3d13769e516217428d2e58ed63602c2ef71af03725413451854509f3377c4db8b89407905ba5621",
+      "size": 545652
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-forge-1.12.2-mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/OVcrvAda/entityculling-forge-1.12.2-mc1.21.1.jar",
+      "sha512": "a8aaf819926eacd6ed7fdc73ce97129bd6a6ca8ac694ba23d25e737ccdc9d4336bdf77b56a69c86bf3be061a94e2092bd4972b998beeee84c5ba281634466144",
+      "size": 1525447
+    }
+  ],
+  "1.8.9/forge": [
+    {
+      "project": "entityculling",
+      "file": "entityculling-forge-mc1.8.9-1.5.0.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/1.5.0-forge-1.8.9/entityculling-forge-mc1.8.9-1.5.0.jar",
+      "sha512": "af587b299cdf0ac1cc2892fd2e52c715d36c9ecffddd1f7ce71426fc988eccc54eda70b6f66b114813ff521fcdd1e3e871f559139d23c3a1b87c11d5f795a931",
+      "size": 3659166
+    }
+  ],
+  "26.1.2/fabric": [
+    {
+      "project": "sodium",
+      "file": "sodium-fabric-0.9.2+mc26.1.2.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/tZQ3jqnf/sodium-fabric-0.9.2%2Bmc26.1.2.jar",
+      "sha512": "9a3cbc8111979fb2cada74d4df24867f4a8a76053b28d76796f0d1c9156cfc96c4f7d88b07072aea8d9574d46b5bc3ebf3b4d23c09c501f0089ee37681743475",
+      "size": 1940135
+    },
+    {
+      "project": "lithium",
+      "file": "lithium-fabric-0.24.7+mc26.1.2.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/Oqq8TOAV/lithium-fabric-0.24.7%2Bmc26.1.2.jar",
+      "sha512": "37240bdbf93c19fdc6aa632d89223639f0ef9d923ee1793b33d624946b0482cc972834049ed07d71db3494e16c9de68e755937aac7c4ac5d7291bd38c1425899",
+      "size": 912821
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-9.0.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/d5ddUdiB/ferritecore-9.0.0-fabric.jar",
+      "sha512": "d81fa97e11784c19d42f89c2f433831d007603dd7193cee45fa177e4a6a9c52b384b198586e04a0f7f63cd996fed713322578bde9a8db57e1188854ae5cbe584",
+      "size": 72677
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-Fabric-1.15.3+26.1.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/xOA9hbpf/ImmediatelyFast-Fabric-1.15.3%2B26.1.jar",
+      "sha512": "b665037aee8e76e330f068f640b340b97ce8c0c0e940dfccda8a5b00f772dfa9b2d20594bb950e4f2595b359ad3c27190a4d998da28d4507a9747ab507980d11",
+      "size": 310057
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-fabric-1.12.2-mc26.1.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/uX7jTLfw/entityculling-fabric-1.12.2-mc26.1.jar",
+      "sha512": "f9810e9cf3d93461713e978c7395f661e36e2e52b31710a01bb1d942db6e5bc42de272d3323b7a549422bdd437accf0c127f7475fa0c29b4b6dbfd7aa2e10442",
+      "size": 1521064,
+      "needs": [
+        "fabric-api"
+      ]
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-3.0.1-26.1-4.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/J0NMnnFn/BadOptimizations-3.0.1-26.1-4.jar",
+      "sha512": "e3a467a36337421a54a94c6eee8fcde6a833ee25610861501bcf82742c82d5d1750b08d06d4b95152076e18adf1064cbad187be7c7928b761c0b8805a8cd6a86",
+      "size": 76190
+    },
+    {
+      "project": "scalablelux",
+      "file": "ScalableLux-0.2.0+fabric.2b63825-all.jar",
+      "url": "https://cdn.modrinth.com/data/Ps1zyz6x/versions/gYbHVCz8/ScalableLux-0.2.0%2Bfabric.2b63825-all.jar",
+      "sha512": "48565a4d8a1cbd623f0044086d971f2c0cf1c40e1d0b6636a61d41512f4c1c1ddff35879d9dba24b088a670ee254e2d5842d13a30b6d76df23706fa94ea4a58b",
+      "size": 183504
+    }
+  ],
+  "1.21.10/fabric": [
+    {
+      "project": "sodium",
+      "file": "sodium-fabric-0.7.3+mc1.21.10.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/sFfidWgd/sodium-fabric-0.7.3%2Bmc1.21.10.jar",
+      "sha512": "1cccdc75d972f5c176a488dcc84cce7320b608a2d105412f2847245affbf5aa22b1995eda392132453fa6e1a9154ac99a87acaf8d7989b9f1a23ac1059a93daf",
+      "size": 1676903
+    },
+    {
+      "project": "lithium",
+      "file": "lithium-fabric-0.20.1+mc1.21.10.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/NsswKiwi/lithium-fabric-0.20.1%2Bmc1.21.10.jar",
+      "sha512": "79b2892d123f3bb12649927dd8fccc25c955ff38a19f3aba7cd0180c4cf5506c2a76d49418b13050f90bba7bb59f3623af06e8a275e2ae8c63808084043902bb",
+      "size": 835455
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-8.1.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/bPLllEgi/ferritecore-8.1.0-fabric.jar",
+      "sha512": "0596c83d69867380260e20500e5ab184415a1178317464c2b7c8c68a87db435fbe7a80b22b4f50b56558d6506f7dbb35ad7bda16f46eab5b79d38f0d726f08f5",
+      "size": 82450
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-Fabric-1.13.6+1.21.10.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/9hztj0xA/ImmediatelyFast-Fabric-1.13.6%2B1.21.10.jar",
+      "sha512": "8a27787f33b524c53d30d95b2fb2eb074d8041d88aebcc7969f25c588a87008c4cd3e09048932a1ff628eb5abc20529173ebbe0ccee92a77bc9ffa5313244db8",
+      "size": 304330
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-fabric-1.12.2-mc1.21.10.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/iknkNsLi/entityculling-fabric-1.12.2-mc1.21.10.jar",
+      "sha512": "6277ae75e5a11c6064b7fcefa05bd46dd3aed3ebf80b8c21917e85c3841ce6486005a3d5d307078dd8545541447c1556a5f7568218cbea21c513f0748c21f530",
+      "size": 1543568,
+      "needs": [
+        "fabric-api"
+      ]
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-3.0.1-1.21.10-11.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/v0MMPMmh/BadOptimizations-3.0.1-1.21.10-11.jar",
+      "sha512": "e1161262f2e71f5c0a951fc9a95c72e960710f59ae89f5732351a7268fd83ac8315a5448241852fcbd2796e114a9b21473e72e72b6e94a98fe7d5262cd09d02b",
+      "size": 130191
+    },
+    {
+      "project": "scalablelux",
+      "file": "ScalableLux-0.1.6+fabric.c25518a-all.jar",
+      "url": "https://cdn.modrinth.com/data/Ps1zyz6x/versions/PV9KcrYQ/ScalableLux-0.1.6%2Bfabric.c25518a-all.jar",
+      "sha512": "729515c1e75cf8d9cd704f12b3487ddb9664cf9928e7b85b12289c8fbbc7ed82d0211e1851375cbd5b385820b4fedbc3f617038fff5e30b302047b0937042ae7",
+      "size": 182846
+    }
+  ],
+  "1.21.8/fabric": [
+    {
+      "project": "sodium",
+      "file": "sodium-fabric-0.7.3+mc1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/7pwil2dy/sodium-fabric-0.7.3%2Bmc1.21.8.jar",
+      "sha512": "2c7fe998cd7d20c6decdc944df733db870ab364a64cfdbd4c504c1f4f11d3e41dc1b29555e73fbafc051b4c4fbfbd7b5262d13b9d874f4b1b8860de8aefeac53",
+      "size": 1621285
+    },
+    {
+      "project": "lithium",
+      "file": "lithium-fabric-0.18.1+mc1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/qxIL7Kb8/lithium-fabric-0.18.1%2Bmc1.21.8.jar",
+      "sha512": "ef3e0820c7c831c352cbd5afa4a1f4ff73db0fa3c4e4428ba35ad2faeb8e7bce8ae4805a04934be82099012444a70c0a2cf2049f2af95fe688ca84d94d1c4672",
+      "size": 839866
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-8.0.4-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/LdlksamY/ferritecore-8.0.4-fabric.jar",
+      "sha512": "8be6c49aa5900f434c082f505a48cf6bafc70bb43e9b9d4e0e42524605d2d22f968bc3a0c0048190a5296fd3cc696d8c3a7329dc8a022792f920e83ece47e5b6",
+      "size": 82475
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-Fabric-1.12.6+1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/zihthChu/ImmediatelyFast-Fabric-1.12.6%2B1.21.8.jar",
+      "sha512": "ad7c0190b952d4714a77437d91fc58eb7f25955f1c442873b29db060791210c80d0abc6d5de0313cced4d5274bebf72b9460af9f17037488362adb17baf151f1",
+      "size": 300649
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-fabric-1.12.2-mc1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/hNgdh8L6/entityculling-fabric-1.12.2-mc1.21.8.jar",
+      "sha512": "6e170448ca15c5aef0d78712c0b4be0f5a41bcdb3529acac029302203d0213b94fd198d549abc961c1cbf4c7b15e475109b30cbaf6b45b055c2a2e8dd38b94a1",
+      "size": 1536422,
+      "needs": [
+        "fabric-api"
+      ]
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-3.0.1-1.20.6-1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/vMfAKInY/BadOptimizations-3.0.1-1.20.6-1.21.8.jar",
+      "sha512": "f11583b69e1749893d234f48a3ef29791f87f106b484241f8ef512dc2d93e85234950f93d281b427bcfeb1de7edd5d3122eac3e6de8a64682b45283f510de904",
+      "size": 122050
+    },
+    {
+      "project": "scalablelux",
+      "file": "ScalableLux-0.1.5.1+fabric.abdeefa-all.jar",
+      "url": "https://cdn.modrinth.com/data/Ps1zyz6x/versions/Bi5i8Ema/ScalableLux-0.1.5.1%2Bfabric.abdeefa-all.jar",
+      "sha512": "421e1691e8d9506def48910bb15c99413eaf69b1c4fe5b729f513f4c2e1cd25ddb8155397e9c9ebab353ce72850a7ca62619c85fdd06d39bc87cfa7520af0281",
+      "size": 182660
+    }
+  ],
+  "1.21.5/fabric": [
+    {
+      "project": "sodium",
+      "file": "sodium-fabric-0.6.13+mc1.21.5.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/DA250htH/sodium-fabric-0.6.13%2Bmc1.21.5.jar",
+      "sha512": "4cddd0b8f5392278002e6cd4c91f20a9e4b17e7ba38c1a2dcc419ca4b0b856366e247101beedaff9f021664523ab32c51acf7fb4dd2b411367c06f9edeb2108d",
+      "size": 1336477
+    },
+    {
+      "project": "lithium",
+      "file": "lithium-fabric-0.16.3+mc1.21.5.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/xcELvp6R/lithium-fabric-0.16.3%2Bmc1.21.5.jar",
+      "sha512": "42d1538caa913bb35e76208efc14bce3e89fb01e8dbd7cf2a3b8576377d83d2d2f63a207cb7b6f081e20b00e5edff8d01e94a52d89e8c9ce9e3dfecc3fac4d78",
+      "size": 791052
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-8.0.4-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/LdlksamY/ferritecore-8.0.4-fabric.jar",
+      "sha512": "8be6c49aa5900f434c082f505a48cf6bafc70bb43e9b9d4e0e42524605d2d22f968bc3a0c0048190a5296fd3cc696d8c3a7329dc8a022792f920e83ece47e5b6",
+      "size": 82475
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-Fabric-1.9.7+1.21.5.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/AJh4ziDx/ImmediatelyFast-Fabric-1.9.7%2B1.21.5.jar",
+      "sha512": "9d44c50c1223f3014891c569d9fa2e64fecbb598df2727672cb89d20a69c8941c3c30de31100f3dc027f277ecf125ae3f238742fc4a1697001108547fed2e54d",
+      "size": 228032
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-fabric-1.12.2-mc1.21.5.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/k0ecvfk2/entityculling-fabric-1.12.2-mc1.21.5.jar",
+      "sha512": "6bb499752716d8c79289a9f89f5676756081ef2629ee89965a14754f944c6caed639874c974fb1293d269364b11ab01f75f278c76bea5be9a278f77b912efa28",
+      "size": 1535038,
+      "needs": [
+        "fabric-api"
+      ]
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-3.0.1-1.20.6-1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/vMfAKInY/BadOptimizations-3.0.1-1.20.6-1.21.8.jar",
+      "sha512": "f11583b69e1749893d234f48a3ef29791f87f106b484241f8ef512dc2d93e85234950f93d281b427bcfeb1de7edd5d3122eac3e6de8a64682b45283f510de904",
+      "size": 122050
+    },
+    {
+      "project": "scalablelux",
+      "file": "ScalableLux-0.1.3.1+fabric.ce1e005-all.jar",
+      "url": "https://cdn.modrinth.com/data/Ps1zyz6x/versions/HOeUVEEY/ScalableLux-0.1.3.1%2Bfabric.ce1e005-all.jar",
+      "sha512": "243abfc8c2bc2a2ea27574888b5321604bd4c07335e85b869f077ab3b6fe55a80a7384f34fa0493b015b0c9b962ee077625ea151663dfc3b64b26b0c38492275",
+      "size": 182569
+    }
+  ],
+  "1.21.4/fabric": [
+    {
+      "project": "sodium",
+      "file": "sodium-fabric-0.6.13+mc1.21.4.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/c3YkZvne/sodium-fabric-0.6.13%2Bmc1.21.4.jar",
+      "sha512": "2c72ca2ddfd27e29ff6c24fccdf6f3d80857bd1014c707017f96cb4a424f94918e53ba21d85f22e3c9171803f8d2c12c99ae857d38d8e85546cc65960b95a2f1",
+      "size": 1306799
+    },
+    {
+      "project": "lithium",
+      "file": "lithium-fabric-0.15.3+mc1.21.4.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/u8pHPXJl/lithium-fabric-0.15.3%2Bmc1.21.4.jar",
+      "sha512": "b8b541c0e968571c8972872b342e34b92573bc9210d455dc1349589f30a67a90d930dbfd99b176ab9b110350ceb53e11118378dc13a35e83a9090826627bdac0",
+      "size": 797555
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-7.1.3-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/7KqeXPRS/ferritecore-7.1.3-fabric.jar",
+      "sha512": "74487d6efa6e973914665d0fdf366156c47e26a0e52a492ec5d5b68d7ea331535fa2cb46eb95a8846e3b2f0318bbcfdff3885df0bfce1bc83696b211d95e9863",
+      "size": 109879
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-Fabric-1.8.7+1.21.4.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/gF6yVXr9/ImmediatelyFast-Fabric-1.8.7%2B1.21.4.jar",
+      "sha512": "d87936711818545a92b932897a0dd9f3e692470ce9acf3e576b4989bf5c8f8579833b762aa2394f8f05e16b8a613fde666897cd88adccdd29e529d31eb3f8a66",
+      "size": 332486
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-fabric-1.12.2-mc1.21.4.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/TgLy2wiM/entityculling-fabric-1.12.2-mc1.21.4.jar",
+      "sha512": "dff6dc2d6cc93d8389066d2e6e59e5aa462178af8a8556b8a7fe2dc4c2d9b6400e25d1ab744f0243ef56e31b425ca4bec913cb7e37f0dfab799fd0f74f5542e9",
+      "size": 1536260,
+      "needs": [
+        "fabric-api"
+      ]
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-3.0.1-1.20.6-1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/vMfAKInY/BadOptimizations-3.0.1-1.20.6-1.21.8.jar",
+      "sha512": "f11583b69e1749893d234f48a3ef29791f87f106b484241f8ef512dc2d93e85234950f93d281b427bcfeb1de7edd5d3122eac3e6de8a64682b45283f510de904",
+      "size": 122050
+    },
+    {
+      "project": "modernfix",
+      "file": "modernfix-fabric-5.20.3+mc1.21.4.jar",
+      "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/ZGxQddYr/modernfix-fabric-5.20.3%2Bmc1.21.4.jar",
+      "sha512": "ae49114c92a048c9ce79e197fc4df028e186cf13546e710f72247382fa8076f0b70d6aa3224951f4a36c886ca236f099a011f20b021a2b0d1a75c631da4d7d52",
+      "size": 436498
+    },
+    {
+      "project": "scalablelux",
+      "file": "ScalableLux-0.1.2+fabric.87468e8-all.jar",
+      "url": "https://cdn.modrinth.com/data/Ps1zyz6x/versions/brerLvPf/ScalableLux-0.1.2%2Bfabric.87468e8-all.jar",
+      "sha512": "ba4223be1e5f983f9ab0a186f2e63f07034e0d39ab009d6b4e59cb1f37e18d6139c669f0ea043b892c4211f79a68f61ebf6d500c0c8742babfa7a49b551cd68a",
+      "size": 182479
+    }
+  ],
+  "1.20.6/fabric": [
+    {
+      "project": "sodium",
+      "file": "sodium-fabric-0.5.11+mc1.20.6.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/OwLQelEI/sodium-fabric-0.5.11%2Bmc1.20.6.jar",
+      "sha512": "c1f1f0ebb779126acde462dfd010ac142ecd1467bbc0efdb97cdf8d2d4f1ebc3d9c9eb22053757f2a98130012bb9467ed0af0737d984717825c5bf3d1cabbe54",
+      "size": 990829
+    },
+    {
+      "project": "lithium",
+      "file": "lithium-fabric-mc1.20.6-0.12.5.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/5a3sPIH2/lithium-fabric-mc1.20.6-0.12.5.jar",
+      "sha512": "bbb3869773db7a0f13db6d5ee68f94578b1f573816a92db45d34a4bca0967e228a5c0f683d36277bc801c6965eb3280606d9aaca7ed92e8567f9f894338e8936",
+      "size": 684742
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-6.1.1-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/i9RcCdZv/ferritecore-6.1.1-fabric.jar",
+      "sha512": "d07ebedcab096389ceaf17dd7463c165c9455c24300d494e1f394c3e4ed2d43686e35a4fd87280eda2bf4c96695da3e0183a3474016c8d7d13b56c6e04c2acef",
+      "size": 118182
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-Fabric-1.3.0+1.20.6.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/ISvVqTAo/ImmediatelyFast-Fabric-1.3.0%2B1.20.6.jar",
+      "sha512": "f3caddb282f28109bc37daf20edf13062766c0525afef0cb6719247aeb2bae3ad8c6c1ce1b5af874eabfce568cd376f3e3d6c09e593d8c731f5be14a30f5e4c2",
+      "size": 247953
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-fabric-1.12.2-mc1.20.6.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/IZq7AVaD/entityculling-fabric-1.12.2-mc1.20.6.jar",
+      "sha512": "49318f48bfe84ad24d89daaf257bf9597eb2ae73d6ba1cc498515f501fcc0f931224211989aa35eecefc9bf281c4edc80391f36d8bbb4e58730351ab6b7d4e3a",
+      "size": 1534110,
+      "needs": [
+        "fabric-api"
+      ]
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-3.0.1-1.20.6-1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/vMfAKInY/BadOptimizations-3.0.1-1.20.6-1.21.8.jar",
+      "sha512": "f11583b69e1749893d234f48a3ef29791f87f106b484241f8ef512dc2d93e85234950f93d281b427bcfeb1de7edd5d3122eac3e6de8a64682b45283f510de904",
+      "size": 122050
+    },
+    {
+      "project": "modernfix",
+      "file": "modernfix-fabric-5.18.0+mc1.20.6.jar",
+      "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/dUdr6D7I/modernfix-fabric-5.18.0%2Bmc1.20.6.jar",
+      "sha512": "9ecafd3e46404d85abd63ada4730757f01b3fd7296927c47d28115ba4f32dbf5f9c57a528709cf42717531cfc7ab842ffa4f8688aa7979609122410bd0fdb415",
+      "size": 456037
+    }
+  ],
+  "1.20.4/fabric": [
+    {
+      "project": "sodium",
+      "file": "sodium-fabric-0.5.8+mc1.20.4.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/4GyXKCLd/sodium-fabric-0.5.8%2Bmc1.20.4.jar",
+      "sha512": "bd00b956bde1205171e744a6a3780e835fb6928eb667fb2b56467818c979fb1e8c82561380a71a7dbfa1516cd4b6cf9087ca99f1ae066da6d65af2c828b8d554",
+      "size": 949085
+    },
+    {
+      "project": "lithium",
+      "file": "lithium-fabric-mc1.20.4-0.12.1.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/nMhjKWVE/lithium-fabric-mc1.20.4-0.12.1.jar",
+      "sha512": "70bea154eaafb2e4b5cb755cdb12c55d50f9296ab4c2855399da548f72d6d24c0a9f77e3da2b2ea5f47fa91d1258df4d08c6c6f24a25da887ed71cea93502508",
+      "size": 716022
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-6.0.3-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/pguEMpy9/ferritecore-6.0.3-fabric.jar",
+      "sha512": "709ab6362dd1dcc432edd1e6c33aafba6f2d12be701bc14911107340f8ac2466779c4e57d8a303f0350c46478f23008e6eeca78e4eadedd0bdee63d4ae72ed9a",
+      "size": 125100
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-Fabric-1.5.5+1.20.4.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/iwYUrQJO/ImmediatelyFast-Fabric-1.5.5%2B1.20.4.jar",
+      "sha512": "8733e4f1fcd64581979f93f2580ae9f530e64ba21e90b2a46d4c1bdcb802e5a53a49a160e4dae06ec9e4d7829ea34715c9c9e1c2bfd7238b4de7fccfbc482ffd",
+      "size": 348818
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-fabric-1.12.2-mc1.20.4.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/fIN7Gtfe/entityculling-fabric-1.12.2-mc1.20.4.jar",
+      "sha512": "d97741568bc289a10fce294c26bdae5a85eeacbf33c5e58816c41ff0c67312bf733a4efd78bf32bf295c901149b6e1531016c4892831172c6ab7d60313b39a80",
+      "size": 1530696,
+      "needs": [
+        "fabric-api"
+      ]
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-3.0.1-1.20.2-4.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/hGWq4IoY/BadOptimizations-3.0.1-1.20.2-4.jar",
+      "sha512": "f972e28aa0909c2626f33abc6b45df2960d55b630ff5fcdf0179425db422b8cba648812ff011c12b01d302b25c7dd437ae498a2260ff64afdac7c421e1f8d543",
+      "size": 289396
+    },
+    {
+      "project": "modernfix",
+      "file": "modernfix-fabric-5.17.0+mc1.20.4.jar",
+      "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/CV2Vtn5m/modernfix-fabric-5.17.0%2Bmc1.20.4.jar",
+      "sha512": "8404bc285100746ac76467094b2b4feb132e046272780c4c8a6d4bd4336fad70073734438e9f37bf7e46ffa65dbf2f06ab10232b09c3911c08215dfcf71fca0e",
+      "size": 458056
+    }
+  ],
+  "1.20.1/fabric": [
+    {
+      "project": "sodium",
+      "file": "sodium-fabric-0.5.13+mc1.20.1.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/OihdIimA/sodium-fabric-0.5.13%2Bmc1.20.1.jar",
+      "sha512": "81c64f9c2d3402dfa43ee54d8f5a054f5243bfb08984e3addcab9fe885073c79c43c1c8c41e8f30b625d26a656f82a8e5f370bbbbf222ff1c08f4b324edb7ea4",
+      "size": 971552
+    },
+    {
+      "project": "lithium",
+      "file": "lithium-fabric-mc1.20.1-0.11.4.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/iEcXOkz4/lithium-fabric-mc1.20.1-0.11.4.jar",
+      "sha512": "31938b7e849609892ffa1710e41f2e163d11876f824452540658c4b53cd13c666dbdad8d200989461932bd9952814c5943e64252530c72bdd5d8641775151500",
+      "size": 691483
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-6.0.1-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/unerR5MN/ferritecore-6.0.1-fabric.jar",
+      "sha512": "9b7dc686bfa7937815d88c7bbc6908857cd6646b05e7a96ddbdcada328a385bd4ba056532cd1d7df9d2d7f4265fd48bd49ff683f217f6d4e817177b87f6bc457",
+      "size": 125197
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-Fabric-1.5.5+1.20.4.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/iwYUrQJO/ImmediatelyFast-Fabric-1.5.5%2B1.20.4.jar",
+      "sha512": "8733e4f1fcd64581979f93f2580ae9f530e64ba21e90b2a46d4c1bdcb802e5a53a49a160e4dae06ec9e4d7829ea34715c9c9e1c2bfd7238b4de7fccfbc482ffd",
+      "size": 348818
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-fabric-1.12.2-mc1.20.1.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/rYDYcz8z/entityculling-fabric-1.12.2-mc1.20.1.jar",
+      "sha512": "dcf44e1df366530b65a3b5a3f5bb2a2355ccf45e8e57675ce55d06cf805d5c69a96a16e691e57752a488a65a6c4f1b7c27e191da9feed6734730ffd3ed8ed812",
+      "size": 1531140,
+      "needs": [
+        "fabric-api"
+      ]
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-3.0.1-1.20.1.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/o0bSalN4/BadOptimizations-3.0.1-1.20.1.jar",
+      "sha512": "cd95bc7ec81455790d2e288d7f29c03e21d92d1646467cd4375653a175e3e8ae5144a9884f39784c8ce6bcb7ba07704edf2f8ca4dec7a1ea2e71f945b7f4fe3a",
+      "size": 444649
+    },
+    {
+      "project": "modernfix",
+      "file": "modernfix-fabric-5.25.2+mc1.20.1.jar",
+      "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/rPmgLeZC/modernfix-fabric-5.25.2%2Bmc1.20.1.jar",
+      "sha512": "878e39d182767ffd08ad6a3539fae780739129db133abe02b9b73dc3df6e1ac9ddbe509620356b0aae5e7bfbed535d0e18741703334317a16fefef820269da2d",
+      "size": 545175
+    }
+  ],
+  "1.19.4/fabric": [
+    {
+      "project": "sodium",
+      "file": "sodium-fabric-mc1.19.4-0.4.10+build.24.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/b4hTi3mo/sodium-fabric-mc1.19.4-0.4.10%2Bbuild.24.jar",
+      "sha512": "61562626870aa4067657d2687d1fce80fb7d62af32fd68a22708e24ee5b84b39d16b26ccf4db8f53f2da42ba1916d6a5e11efc476cb5c2a8644207659fd5dfef",
+      "size": 711302
+    },
+    {
+      "project": "lithium",
+      "file": "lithium-fabric-mc1.19.4-0.11.1.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/14hWYkog/lithium-fabric-mc1.19.4-0.11.1.jar",
+      "sha512": "f2bd271e30e5ed9f097d592db5e859208a1c6abe727dc51f83879b837c843b4f6453e99f1ca8d5225f896233ab8f7dbbb3300f10396d2a1cd2957937acfd1aa7",
+      "size": 639391
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-5.2.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/RbR7EG8T/ferritecore-5.2.0-fabric.jar",
+      "sha512": "56a4ac2ed002260ee451fa9d33169ddcd01473bf46eee97061666b13fa386cd23e15238a72729e55f32d81cce8ae049c80caabf1947ba998258282226289be0c",
+      "size": 124924
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-Fabric-1.2.11+1.19.4.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/ezKTj0NE/ImmediatelyFast-Fabric-1.2.11%2B1.19.4.jar",
+      "sha512": "c7b3443406357bad283d2214f4f99ff8760a60c60c228b2e40acc33e37409be87c3e7eebd4d33f460dd2697a25188361f8869a96e5cb2d34422a6107248d2e85",
+      "size": 370128
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-fabric-1.12.2-mc1.19.4.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/hPZFUPEq/entityculling-fabric-1.12.2-mc1.19.4.jar",
+      "sha512": "717bcca7a064f3bbe60aaf2e06bade27654ead16a328c9e1dac1d57df670e873bff237b7e5a3ab875c182775adc70d8b766e3d752ab413b37f6d622b20852b2e",
+      "size": 1531535,
+      "needs": [
+        "fabric-api"
+      ]
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-2.1.4-1.19.4.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/xhGlhCut/BadOptimizations-2.1.4-1.19.4.jar",
+      "sha512": "2455f656b056a1e3365a90079a03ef16c0a0bb10571f2ad10f0870f16c55cb32c838d0ecfadc35726b28ee768522dadb80cd3a43aeb878fadcd348405741ee75",
+      "size": 422943
+    },
+    {
+      "project": "modernfix",
+      "file": "modernfix-fabric-5.7.2+mc1.19.4.jar",
+      "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/LXlsO4Vo/modernfix-fabric-5.7.2%2Bmc1.19.4.jar",
+      "sha512": "94877c4253224855753650e198df5cec908e4d07ae8f678982fa0a51a421d8f5659c2d505320a6af079da890bddca4f17d519484411bba877ca67fe545ec58b8",
+      "size": 513020
+    }
+  ],
+  "1.19.2/fabric": [
+    {
+      "project": "sodium",
+      "file": "sodium-fabric-mc1.19.2-0.4.4+build.18.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/rAfhHfow/sodium-fabric-mc1.19.2-0.4.4%2Bbuild.18.jar",
+      "sha512": "8fbe5ada5c45efd56596bcf0c5d93d7a7264f60263289626e9d2b0ba3b3ccc914af2d9f856596a724df675804e9766a3d890d1731957fe960c58a45f0533b34e",
+      "size": 1372575
+    },
+    {
+      "project": "lithium",
+      "file": "lithium-fabric-mc1.19.2-0.11.1.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/m6sVgAi6/lithium-fabric-mc1.19.2-0.11.1.jar",
+      "sha512": "64646e098839d6c5caa47bbc4ece187986567273b1adcb87d2a85bcaa084859b6cc5484ecced545a583fe1e693f69f0184857f0f0074e64c2da436668d34e3b7",
+      "size": 639001
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-5.0.3-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/kwjHqfz7/ferritecore-5.0.3-fabric.jar",
+      "sha512": "efbea36712322c71aee547ebc71b3644947e40bfa01d721fce5d5ba2db4aa6867e6a76f43d46e33ae8a2672f300bfc5b96510e164b1dd09cfae9cba0a195252d",
+      "size": 119275
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-Fabric-1.4.0+1.19.2.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/gPV1o5PO/ImmediatelyFast-Fabric-1.4.0%2B1.19.2.jar",
+      "sha512": "ab5e8ad4bbf1d42886184e38c6397bfe58ec7d15ad98e52f215bde8f6f9213980df9bd892b07482f04abba9c8fdd66a47372353430812b19a1ff1011e6bbfed8",
+      "size": 390584
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-fabric-1.6.1-mc1.19.2.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/twdGLDHv/entityculling-fabric-1.6.1-mc1.19.2.jar",
+      "sha512": "e8e276798e468c73a607be7ac872e3b20686d0c822e0b2a61d33c01c124de14ba211a7ea94e66897b1773f435ad503eb4b9949212ea7e4f71c6f04fd778be420",
+      "size": 57471,
+      "needs": [
+        "fabric-api"
+      ]
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-2.1.4-1.19.1-19.2.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/iULB5JCQ/BadOptimizations-2.1.4-1.19.1-19.2.jar",
+      "sha512": "d1a5387277a6b99391533fc4800eec6d844ae9f9554f11f9fa0f53f2b4175e7fba5ae4dfdf191dba103c151147bbf8647ec498d18d02399fb89c291f53186d84",
+      "size": 421318
+    },
+    {
+      "project": "modernfix",
+      "file": "modernfix-fabric-5.18.1+mc1.19.2.jar",
+      "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/e9jrKKyY/modernfix-fabric-5.18.1%2Bmc1.19.2.jar",
+      "sha512": "76eb06ce95b90b4c0fa05d50c1956d0b0ab55a02d8cca6baa5c056c0ee906cbe82f2253b73bbd5b99dc331b9fb1e5f2d870c9cfd070992244bc5b23a2944afd9",
+      "size": 649543
+    }
+  ],
+  "1.18.2/fabric": [
+    {
+      "project": "sodium",
+      "file": "sodium-fabric-mc1.18.2-0.4.1+build.15.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/mc1.18.2-0.4.1/sodium-fabric-mc1.18.2-0.4.1%2Bbuild.15.jar",
+      "sha512": "86eb4db8fdb9f0bb06274c4f150b55273b5b770ffc89e0ba68011152a231b79ebe0b1adda0dd194f92cdcb386f7a60863d9fee5d15c1c3547ffa22a19083a1ee",
+      "size": 1318645
+    },
+    {
+      "project": "lithium",
+      "file": "lithium-fabric-mc1.18.2-0.10.3.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/ALnv7Npy/lithium-fabric-mc1.18.2-0.10.3.jar",
+      "sha512": "46d4cdaf627a20c61fbbbc055d6fbfc422b851d94288b6dd2296fc958c6b32d4d6955bc678e7b9ea9ae69f4a4a54e7b822c164fee849c9b5c7cde0c1c1595413",
+      "size": 555165
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-4.2.1-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/4.2.1/ferritecore-4.2.1-fabric.jar",
+      "sha512": "066a5644191ee45abde5ad4bf7f1662f8aaef842ed24398e311a35d39861b6159fb55ccd18c6ad8940cabed3341c5163462e7c2895631a6d26945f67db326798",
+      "size": 119110
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-1.1.12+1.18.2.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/D73h6MNI/ImmediatelyFast-1.1.12%2B1.18.2.jar",
+      "sha512": "479a0472a2669ad8159a57d0bc279001efb5c693d6b9b2e72b689a7108af27782f4e977d47db7208ac0f54cc5a00623f7b3949a65b3596b52aea83f88fce7f59",
+      "size": 180953
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-fabric-1.6.1-mc1.18.2.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/d3CbGntl/entityculling-fabric-1.6.1-mc1.18.2.jar",
+      "sha512": "0a7076cea4619d8fadf114c68a9eb3880c6199a80dfe8f38f332960e03b887bd4f30a8bb2aef850b8f781887d6b9be37358b492546b45a270582190511d1b1e6",
+      "size": 57098,
+      "needs": [
+        "fabric-api"
+      ]
+    },
+    {
+      "project": "modernfix",
+      "file": "modernfix-fabric-5.18.0+mc1.18.2.jar",
+      "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/LJ5N4YSl/modernfix-fabric-5.18.0%2Bmc1.18.2.jar",
+      "sha512": "7d119d7d116fc7fe6a90f9fb7968385bc2e5bac08a7a8607e3cc61d56598a2b827b7551f4e6094452ce2c77dcb47d00154497bd1c26285693485b64661d34be3",
+      "size": 698498
+    }
+  ],
+  "1.17.1/fabric": [
+    {
+      "project": "sodium",
+      "file": "sodium-fabric-mc1.17.1-0.3.4+build.13.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/mc1.17.1-0.3.4/sodium-fabric-mc1.17.1-0.3.4%2Bbuild.13.jar",
+      "sha512": "febd84274e8e55222c45e73685d5bc93a08ac7194a61f9065fc626420acd1c5279d51f98c1af1888b6718cbce098ce1d67c778739f3ebe1597d2ee99e6bd8382",
+      "size": 1286054
+    },
+    {
+      "project": "lithium",
+      "file": "lithium-fabric-mc1.17.1-0.7.5.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/mc1.17.1-0.7.5/lithium-fabric-mc1.17.1-0.7.5.jar",
+      "sha512": "8e8bf5ea7856773d48018b8a1fd3c34306794c79b914beda3466ac43daee53172f610fd39a62801834b4751d83a9b988ad1f3fc9c9bc2ad1787fba19626a684e",
+      "size": 444781
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-3.0.3-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/3.0.3/ferritecore-3.0.3-fabric.jar",
+      "sha512": "24f293baa8a493c7cd34d810694aef2fe398d1d1ecd6c5ab38ba1888563b8dd3628fe07026739f6840ebe17b894bb54e39344ab2c0f6bc4fcd9ed56ebae6f9e1",
+      "size": 103202
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-fabric-mc1.17.1-1.5.0.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/1.5.0-fabric-1.17/entityculling-fabric-mc1.17.1-1.5.0.jar",
+      "sha512": "45e34189337ca7b27cc052a32a1de2be5d94be397f77054b928fac8818f6804ccc2292b6cea4900c664228641a1f39fee6d7156bbfc51c6a1b4ee07ddfaae6d4",
+      "size": 44215,
+      "needs": [
+        "fabric-api"
+      ]
+    }
+  ],
+  "1.16.5/fabric": [
+    {
+      "project": "sodium",
+      "file": "sodium-fabric-mc1.16.5-0.2.0+build.4.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/mc1.16.5-0.2.0/sodium-fabric-mc1.16.5-0.2.0%2Bbuild.4.jar",
+      "sha512": "de0ec6cc85a9b90a4a2dc43ca81db962691cb95362bde8db54115c8fadf257d97fc05267832b14f2e576af4743dfde9d79e3deeea0b46b2685085fa1e21d50ee",
+      "size": 507710
+    },
+    {
+      "project": "lithium",
+      "file": "lithium-fabric-mc1.16.5-0.6.6.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/mc1.16.5-0.6.6/lithium-fabric-mc1.16.5-0.6.6.jar",
+      "sha512": "bb2dd085a6c5fcf86ba9a63d680fb5144a5788efe9c00a9417d978722dbb84163e47bb545c310869647924dad89bcfe2bbe04cd64476b304eada914083e5c094",
+      "size": 349400
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-2.1.1-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/3UkWIj4a/ferritecore-2.1.1-fabric.jar",
+      "sha512": "77881a04bc28fc409da30dd469fb59d2aae56baad667fe7a811d9b14ce0c255f6a1e5d67d26fb9c0527ba0e28522f073f12a0102f4ea9490bf80492311046422",
+      "size": 109960
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-fabric-mc1.16.5-1.5.2.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/1.5.2-fabric-1.16/entityculling-fabric-mc1.16.5-1.5.2.jar",
+      "sha512": "843a8630cf9038eb2c2ebd9f6249e0bf6dbadb92ce3dfbbd55e2e768b820942e70ab1cde2019c43b72d69a859b8fd1cb1c54c90097499e12f098b724256a3bf2",
+      "size": 44133,
+      "needs": [
+        "fabric-api"
+      ]
+    },
+    {
+      "project": "modernfix",
+      "file": "modernfix-fabric-5.18.0+mc1.16.5.jar",
+      "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/mDqpjmKe/modernfix-fabric-5.18.0%2Bmc1.16.5.jar",
+      "sha512": "49ef4748b0e5771ddeea36bccbc9250081a5fcc910af2ef92734054ea6e01ac57f38c46590ff03db74f8bc3089e00c0ce72c88f5b672f277bfe7a47707499194",
+      "size": 614422
+    }
+  ],
+  "26.1.2/neoforge": [
+    {
+      "project": "sodium",
+      "file": "sodium-neoforge-0.9.2+mc26.1.2.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/zg4YQ9EL/sodium-neoforge-0.9.2%2Bmc26.1.2.jar",
+      "sha512": "899c2d888831c4044877955ab06b5333c6e17bd89b543d4f5bd0e188caca8791727bd18e5e9c5fe52cc14aa6e4173b8ba4905416914126c48d70135318ef1012",
+      "size": 1260562
+    },
+    {
+      "project": "lithium",
+      "file": "lithium-neoforge-0.24.7+mc26.1.2.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/eZ0KJiEA/lithium-neoforge-0.24.7%2Bmc26.1.2.jar",
+      "sha512": "26020f4d9555eaf8733526dc24ba97c7d1f55c0a4a8b16b9d12fe6b1bf168d5e171e9dba10deb73cbefc71a6adb94a772c785e1b19f90666e52f0f72da6a2ff6",
+      "size": 904051
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-9.0.0-neoforge.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/LtVvw4uS/ferritecore-9.0.0-neoforge.jar",
+      "sha512": "e96a99ac5539f56a1f4cd109d62b668ebd5283f0068491ede956f52e67023beba7abe2e40021499352ffc41ead950bebcabce7792352249a1b45c5dccb3cf99c",
+      "size": 71947
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-NeoForge-1.15.3+26.1.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/adbrNJLm/ImmediatelyFast-NeoForge-1.15.3%2B26.1.jar",
+      "sha512": "da8f54b463ef62e6b2181064d734c534ec44b2703496e531842b12af4defe9abc42f4589e0ec2ffc6aa08e794158d1d875f0a8e2f8b01f000c47850d101ad9b6",
+      "size": 312276
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-neoforge-1.12.2-mc26.1.2.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/n1wzlXRV/entityculling-neoforge-1.12.2-mc26.1.2.jar",
+      "sha512": "a5bb7c0871cd988eccadfdf6f3b20d58676fb0c6c1fc8d9560d6aec03274f0e78d3a61107f4bdfa1ff0577d299b2208f1ec20b48f57d0286d597d8a7bb56989f",
+      "size": 1511066
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-3.0.1-26.1-4.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/J0NMnnFn/BadOptimizations-3.0.1-26.1-4.jar",
+      "sha512": "e3a467a36337421a54a94c6eee8fcde6a833ee25610861501bcf82742c82d5d1750b08d06d4b95152076e18adf1064cbad187be7c7928b761c0b8805a8cd6a86",
+      "size": 76190
+    },
+    {
+      "project": "modernfix",
+      "file": "modernfix-neoforge-5.27.27+mc26.1.2.jar",
+      "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/J49h1v4I/modernfix-neoforge-5.27.27%2Bmc26.1.2.jar",
+      "sha512": "72d7323d0c2ea81e00a32512ffa1e694bd03be675870e5bd2279049a59892cc2ccde79dbec4160acbf8fd43c47c75ef760368959e457b883b53941856d680c31",
+      "size": 529390
+    },
+    {
+      "project": "scalablelux",
+      "file": "ScalableLux-0.2.0+neoforge.cd0897f-all.jar",
+      "url": "https://cdn.modrinth.com/data/Ps1zyz6x/versions/yUKGUtvc/ScalableLux-0.2.0%2Bneoforge.cd0897f-all.jar",
+      "sha512": "70b51e28306be4fb44f433d048512289b90151e1494b99f05093be051668cb8273963eaa7437155d387e0ed6b8a85f7f5ff272c75980d3afd5061776a56a9650",
+      "size": 184270
+    }
+  ],
+  "1.21.10/neoforge": [
+    {
+      "project": "sodium",
+      "file": "sodium-neoforge-0.7.3+mc1.21.10.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/PdQpfqPZ/sodium-neoforge-0.7.3%2Bmc1.21.10.jar",
+      "sha512": "26e9ab3d61b06987fad5d2334625bb74e780f4e87588057ab836e9b784b813ad0c1f015ffdf83e50a3a72211a0a06005970ccc0ad9d01d92839bf93567615797",
+      "size": 1141369
+    },
+    {
+      "project": "lithium",
+      "file": "lithium-neoforge-0.20.1+mc1.21.10.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/HADn4LHe/lithium-neoforge-0.20.1%2Bmc1.21.10.jar",
+      "sha512": "4d956569801b1a78814f89e859a11f0179553879c74c7de53cb0a9b6f5c44904fba576849f15e8bcedfa2b48b63fd095918dc88904f4bdb0dd152b9ccc9ed7e8",
+      "size": 813476
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-8.1.0-neoforge.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/G34Jddxu/ferritecore-8.1.0-neoforge.jar",
+      "sha512": "10ed489075238d6d0b8410a8305b7d12fe28c1941f6d95a4e9306ddbf495e1f0edd3ff2f8f23c77d5c5ecc858d898b09d5a081a740f7aa2e8fe76eece2b3be0e",
+      "size": 81571
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-NeoForge-1.13.6+1.21.10.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/NWeE5tOf/ImmediatelyFast-NeoForge-1.13.6%2B1.21.10.jar",
+      "sha512": "2d9e6f7b3277e83d90b9ee24dae9841ff186f8ce4e7c0c09abe92e24c7e64bca070abeec2c6b7077d726d30ab6a79fed6d4a8a94357d7cfcd0d737b05109f778",
+      "size": 308791
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-neoforge-1.12.2-mc1.21.10.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/NWoy2AK6/entityculling-neoforge-1.12.2-mc1.21.10.jar",
+      "sha512": "30537ac753e5aad12722da404b84d6b590ac3a573d30436eecc493d76d9f6b6734f92af8638fded4541302a32f1ec7003f3e064422bbe18f29b6f06474b21ae4",
+      "size": 1535020
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-3.0.1-1.21.10-11.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/v0MMPMmh/BadOptimizations-3.0.1-1.21.10-11.jar",
+      "sha512": "e1161262f2e71f5c0a951fc9a95c72e960710f59ae89f5732351a7268fd83ac8315a5448241852fcbd2796e114a9b21473e72e72b6e94a98fe7d5262cd09d02b",
+      "size": 130191
+    },
+    {
+      "project": "scalablelux",
+      "file": "ScalableLux-0.1.6+neoforge.d31dbcf-all.jar",
+      "url": "https://cdn.modrinth.com/data/Ps1zyz6x/versions/IFl82cRt/ScalableLux-0.1.6%2Bneoforge.d31dbcf-all.jar",
+      "sha512": "bbc649d68ee18a48e56cc9b2ba5113b58ef6d9dc3a7776a5cc92f25c3a601fece1697f1f0a625bc39667426847889ad328a539408b52d37656ec2530406aee76",
+      "size": 182316
+    }
+  ],
+  "1.21.8/neoforge": [
+    {
+      "project": "sodium",
+      "file": "sodium-neoforge-0.7.3+mc1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/q6wdZywr/sodium-neoforge-0.7.3%2Bmc1.21.8.jar",
+      "sha512": "048f596ef247a71335905a77f71e696ae0013f7905ec5cecdce06bf5ad609f9b69a6ef318e05ac9a91d47733aac77bffca7c66a324638e588897f5017fa93ef2",
+      "size": 1254511
+    },
+    {
+      "project": "lithium",
+      "file": "lithium-neoforge-0.18.1+mc1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/TSzQRFtn/lithium-neoforge-0.18.1%2Bmc1.21.8.jar",
+      "sha512": "14705ca1b21fdb94cffae318836f4b48c5f975e6c9acc7fcfae9349cd9587906761d7d76b1f9a10503b2011dc9997f1b9d79de095bca0e125a8a9e2504a07ac9",
+      "size": 816322
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-8.0.4-neoforge.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/vqv9Um4Q/ferritecore-8.0.4-neoforge.jar",
+      "sha512": "bde070030f34d8fb2515a18314d64b3ecc5d492712cd80219f741160cbf8eca7d127ff3c11b25943cccb7ed26cea1cf81845dc7ae2ba7bf5dbd336c258ea5e7f",
+      "size": 81572
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-NeoForge-1.12.6+1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/kefcE2Oq/ImmediatelyFast-NeoForge-1.12.6%2B1.21.8.jar",
+      "sha512": "5bbebed8d51b18ddafc3d12adb84380e6790f330140e037bb62258e829d825e91320833a34e2a392295bb7343d5e26df492ebc87b2a94c55f4f34651f46db66c",
+      "size": 304913
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-neoforge-1.12.2-mc1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/mNkk4IGU/entityculling-neoforge-1.12.2-mc1.21.8.jar",
+      "sha512": "c3dd26824f1de521887a67ba18ddc25ffba21273a2f64caf6fd61339f2abee9f070c22b3f4de72e3c6058fdbc223d1170e1a59e94a520add403b4b5164de0808",
+      "size": 1527093
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-3.0.1-1.20.6-1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/vMfAKInY/BadOptimizations-3.0.1-1.20.6-1.21.8.jar",
+      "sha512": "f11583b69e1749893d234f48a3ef29791f87f106b484241f8ef512dc2d93e85234950f93d281b427bcfeb1de7edd5d3122eac3e6de8a64682b45283f510de904",
+      "size": 122050
+    },
+    {
+      "project": "scalablelux",
+      "file": "ScalableLux-0.1.5.1+neoforge.f7c210f-all.jar",
+      "url": "https://cdn.modrinth.com/data/Ps1zyz6x/versions/3omiNULV/ScalableLux-0.1.5.1%2Bneoforge.f7c210f-all.jar",
+      "sha512": "125c646f3540c658813a0e61505b1bb67a5246d5ab1e62dc755a1dcdc71d511f1eab7c18b49adfcd4dd35cb330927036d18e2b9fde9dabbfda679241b1db6700",
+      "size": 180773
+    }
+  ],
+  "1.21.5/neoforge": [
+    {
+      "project": "lithium",
+      "file": "lithium-neoforge-0.16.3+mc1.21.5.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/WlbbqV1o/lithium-neoforge-0.16.3%2Bmc1.21.5.jar",
+      "sha512": "8cecaf9cf700b09746da805aaaf5a1e64a596eeaaf381cf3e6e726830b3597148ca56678d84704c8012b8274cb000dec9f17bb04b779e39ce59e148671bdf73c",
+      "size": 768276
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-8.0.4-neoforge.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/vqv9Um4Q/ferritecore-8.0.4-neoforge.jar",
+      "sha512": "bde070030f34d8fb2515a18314d64b3ecc5d492712cd80219f741160cbf8eca7d127ff3c11b25943cccb7ed26cea1cf81845dc7ae2ba7bf5dbd336c258ea5e7f",
+      "size": 81572
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-NeoForge-1.9.7+1.21.5.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/95M404oY/ImmediatelyFast-NeoForge-1.9.7%2B1.21.5.jar",
+      "sha512": "87e003140159fefd5e3e6abc7dd209e655299b6c42c5aaaf5cf6be6201edf9bf36c08e63ad6a6257d44b10260ee8ea90da50c885e41e25bd6ce915ab97f913c9",
+      "size": 252902
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-neoforge-1.12.2-mc1.21.5.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/Jcxo2md6/entityculling-neoforge-1.12.2-mc1.21.5.jar",
+      "sha512": "c40642cb502a050325887b6048dfbe5cc76daad871807436b31286716a48083af9e4447a4fc823457fefdc0d24d355d16828abe158338542b27c87cb73372edb",
+      "size": 1525760
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-3.0.1-1.20.6-1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/vMfAKInY/BadOptimizations-3.0.1-1.20.6-1.21.8.jar",
+      "sha512": "f11583b69e1749893d234f48a3ef29791f87f106b484241f8ef512dc2d93e85234950f93d281b427bcfeb1de7edd5d3122eac3e6de8a64682b45283f510de904",
+      "size": 122050
+    }
+  ],
+  "1.21.4/neoforge": [
+    {
+      "project": "sodium",
+      "file": "sodium-neoforge-0.6.13+mc1.21.4.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/XgEfENfn/sodium-neoforge-0.6.13%2Bmc1.21.4.jar",
+      "sha512": "759bf19e9aa6d5d604c7a6a00f4840ed180bb4b8541b80d3a09c0efef7cc3a057d678953ab98fd7bb94e71174fabd22e8c13cd9411ecc16ab96c32750b021314",
+      "size": 1161460
+    },
+    {
+      "project": "lithium",
+      "file": "lithium-neoforge-0.15.3+mc1.21.4.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/lP2Expzz/lithium-neoforge-0.15.3%2Bmc1.21.4.jar",
+      "sha512": "88ca39e1ac0d1a06b119b6862eb28c550dce032a531eafffa5ec45f9d2520490db41411f9a5f3962a934795eb3dc03f7e0050f41356824b2deab2dbc8e3077dc",
+      "size": 774741
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-7.1.3-neoforge.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/joOID027/ferritecore-7.1.3-neoforge.jar",
+      "sha512": "c66509657387327f0a7652f3f2ba57a0deb96a96a9ea744bae0ca38f84ca550f43d189bcfbf3919c1f5109665b092790026c140f93156cb5ad7f9f1f34476774",
+      "size": 107961
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-NeoForge-1.8.7+1.21.4.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/akEJ6o1m/ImmediatelyFast-NeoForge-1.8.7%2B1.21.4.jar",
+      "sha512": "0ab963864b3ef157826e6881488731b01fa0c753864cc488ced962e93c82f16bc61a2eb491431290a5a45fe7db128d3157ba2a8958e76d89b3272129f85b2cba",
+      "size": 338194
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-neoforge-1.12.2-mc1.21.4.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/3Q6ELCUW/entityculling-neoforge-1.12.2-mc1.21.4.jar",
+      "sha512": "47f803e25da03cc4d42f080be70c4ca07209f4feba2633851e19008fa79e1a6d59656f25d9c809567dcc7f5636147e7528da7bf8a9c2190cfacb002d9ff7cbb7",
+      "size": 1526818
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-3.0.1-1.20.6-1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/vMfAKInY/BadOptimizations-3.0.1-1.20.6-1.21.8.jar",
+      "sha512": "f11583b69e1749893d234f48a3ef29791f87f106b484241f8ef512dc2d93e85234950f93d281b427bcfeb1de7edd5d3122eac3e6de8a64682b45283f510de904",
+      "size": 122050
+    },
+    {
+      "project": "modernfix",
+      "file": "modernfix-neoforge-5.20.3+mc1.21.4.jar",
+      "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/xbg7UvQT/modernfix-neoforge-5.20.3%2Bmc1.21.4.jar",
+      "sha512": "3d1bbd2b9d63fa78da2df10c32d4e04b17781b6570faaedaf849761c764ea7f41c34b6df1f58300efa66111712f3cda79966c98673b58a65a8d4b03912dbf045",
+      "size": 470519
+    }
+  ],
+  "1.20.6/neoforge": [
+    {
+      "project": "embeddium",
+      "file": "embeddium-0.3.20+mc1.20.6.jar",
+      "url": "https://cdn.modrinth.com/data/sk9rgfiA/versions/ktzp4Wfg/embeddium-0.3.20%2Bmc1.20.6.jar",
+      "sha512": "c57e36b92237d70edf84aef24b46c2f989cb910d94ea558cd8ccab63eaa84a1e35c63939d50185ea35fe17684cacd218da1d79d99bc30610f9208d461b4edb09",
+      "size": 1070967
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-NeoForge-1.3.0+1.20.6.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/J1qWHyyO/ImmediatelyFast-NeoForge-1.3.0%2B1.20.6.jar",
+      "sha512": "16b223d97daef4cc3ce33658e6b8ae6ecba8356b0d65ddfdcccefa41131f91807f0f8fe2802d860e657e1fe85e4dcd6a65b96adc9edfb87fd17ba1e26c26c7ac",
+      "size": 268987
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-neoforge-1.12.2-mc1.20.6.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/F66jOfei/entityculling-neoforge-1.12.2-mc1.20.6.jar",
+      "sha512": "775cdc1d57558b0e138e2e8bb0d47d66277f12119b68fecb045479f0852cdc6fe672d5fab5d3469f28f53536c7dd76658d0f99cca4a6e2d339579783312a3b8e",
+      "size": 1524536
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-3.0.1-1.20.6-1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/vMfAKInY/BadOptimizations-3.0.1-1.20.6-1.21.8.jar",
+      "sha512": "f11583b69e1749893d234f48a3ef29791f87f106b484241f8ef512dc2d93e85234950f93d281b427bcfeb1de7edd5d3122eac3e6de8a64682b45283f510de904",
+      "size": 122050
+    },
+    {
+      "project": "modernfix",
+      "file": "modernfix-neoforge-5.18.0+mc1.20.6.jar",
+      "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/g8YTb1tk/modernfix-neoforge-5.18.0%2Bmc1.20.6.jar",
+      "sha512": "0ccb157e31382f34d682bdc081722d715d0c62ccd48c2ea18f54bc9847a327c808262d1d6618d874de37cd78949cf09920d6da5fd46f27cddaf56048753d9b54",
+      "size": 530776
+    }
+  ],
+  "1.20.4/neoforge": [
+    {
+      "project": "embeddium",
+      "file": "embeddium-0.3.25+mc1.20.4.jar",
+      "url": "https://cdn.modrinth.com/data/sk9rgfiA/versions/YcDuSsmz/embeddium-0.3.25%2Bmc1.20.4.jar",
+      "sha512": "6565e4e037a22711589ad1a51a47f1d9e1afcd74b727d3baffc242b7d549ef0c01772102eac5e6c015f73ac1ea21b1b0bfd3fb33ebf078314e0ac71d84b1c705",
+      "size": 1103387
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-6.0.3-forge.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/85kC2OMr/ferritecore-6.0.3-forge.jar",
+      "sha512": "54836d48903bb81d951208989d780f6da44193e809188cb24d91d908a900279078fec7ec8295486775e4d299cdb4998cbb41b01acb80655cf66455aa5a0f8da9",
+      "size": 121760
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-NeoForge-1.5.5+1.20.4.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/hGriwiGl/ImmediatelyFast-NeoForge-1.5.5%2B1.20.4.jar",
+      "sha512": "09ec457389fbe7422d8c6413f9c01c24b22774b63fef3ef8abaf216f4c5807cd56df26179c783f905e245104cb5fdd08d7eecec89516a592977d5b360a43288c",
+      "size": 371517
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-neoforge-1.12.2-mc1.20.4.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/8GHWY8sj/entityculling-neoforge-1.12.2-mc1.20.4.jar",
+      "sha512": "f6b63a55ca822df51256270e45cfa17dcaec25ccade6d0df1b26400aa9b9174e0fa85cc85f3edf4d862c33f95845102434ccc8257526150603053c5412d58d37",
+      "size": 1525902
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-3.0.1-1.20.2-4.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/hGWq4IoY/BadOptimizations-3.0.1-1.20.2-4.jar",
+      "sha512": "f972e28aa0909c2626f33abc6b45df2960d55b630ff5fcdf0179425db422b8cba648812ff011c12b01d302b25c7dd437ae498a2260ff64afdac7c421e1f8d543",
+      "size": 289396
+    },
+    {
+      "project": "modernfix",
+      "file": "modernfix-neoforge-5.17.0+mc1.20.4.jar",
+      "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/Kf6nINYI/modernfix-neoforge-5.17.0%2Bmc1.20.4.jar",
+      "sha512": "e593815a77fd457eb693489a17a8fd0eab377d78c53454ae7250583092b62d887516a11c7c0ed51120019e0e141aaa4d1ab70e2ae8a136bf4f9cf9a82d258167",
+      "size": 537565
+    }
+  ],
+  "1.20.1/neoforge": [
+    {
+      "project": "embeddium",
+      "file": "embeddium-0.3.31+mc1.20.1.jar",
+      "url": "https://cdn.modrinth.com/data/sk9rgfiA/versions/UTbfe5d1/embeddium-0.3.31%2Bmc1.20.1.jar",
+      "sha512": "ffbf2da4685260a4d5c14c621708bd20722563f084f042d3dfb0a7b87f048e39299648c854a93939129da0d23a15a91ec628560d601e76074b08e275f6e132e9",
+      "size": 1320675
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-6.0.1-forge.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/DG5Fn9Sz/ferritecore-6.0.1-forge.jar",
+      "sha512": "a1960a7c03dc32d4ccaccaf28afdd9b078758bbd62d15a91d4039a83fa9397a098e89b69591f6bd5190254d9ee97e502504154b9aec764adb8c65f000b75ba2c",
+      "size": 123034
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-3.0.1-1.20.1.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/o0bSalN4/BadOptimizations-3.0.1-1.20.1.jar",
+      "sha512": "cd95bc7ec81455790d2e288d7f29c03e21d92d1646467cd4375653a175e3e8ae5144a9884f39784c8ce6bcb7ba07704edf2f8ca4dec7a1ea2e71f945b7f4fe3a",
+      "size": 444649
+    },
+    {
+      "project": "modernfix",
+      "file": "modernfix-forge-5.18.6+mc1.20.1.jar",
+      "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/QroNBg6X/modernfix-forge-5.18.6%2Bmc1.20.1.jar",
+      "sha512": "44da78ddb960472de86023d43691ad22771eb9d197e72e1b5d5ba58e01a6b83dbb4d0e1b27e566fb7fc24ee484ecba035f4832dab42cd03194912107b1f35d00",
+      "size": 774844
+    }
+  ],
+  "1.21.10/forge": [
+    {
+      "project": "entityculling",
+      "file": "entityculling-forge-1.12.2-mc1.21.10.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/cxN6kwC4/entityculling-forge-1.12.2-mc1.21.10.jar",
+      "sha512": "3020c3f9cc02e4030167bb13ba6dd505ec5d410e9a955d7d7c396023fd65f8c1516b4b650a15ba5bb73d106edc62a8404c9a3caa2d2a489d6f0ddd4e30415c53",
+      "size": 1535724
+    }
+  ],
+  "1.21.8/forge": [
+    {
+      "project": "entityculling",
+      "file": "entityculling-forge-1.12.2-mc1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/4cz44AWy/entityculling-forge-1.12.2-mc1.21.8.jar",
+      "sha512": "92dae3d0fa05179b5cbc6abc142a2e076a02ccd799e00bd738015cc5ada71b2d9ee1733dc1e7890f46e556e10a8ec07a162705588156e06f2f881e6ef8b8dd4c",
+      "size": 1527875
+    }
+  ],
+  "1.21.5/forge": [
+    {
+      "project": "entityculling",
+      "file": "entityculling-forge-1.12.2-mc1.21.5.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/zOAP6wsW/entityculling-forge-1.12.2-mc1.21.5.jar",
+      "sha512": "7fb0f35d5afdb1055e52143fac60d55d8c15acdc51d441bbbc225080006ca07f91fdafcadc306a483d95d66d28d1c1ca5584937a4776ca2b284498a8ccf56b89",
+      "size": 1526806
+    }
+  ],
+  "1.21.4/forge": [
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-Forge-1.8.7+1.21.4.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/6uDAsbov/ImmediatelyFast-Forge-1.8.7%2B1.21.4.jar",
+      "sha512": "55b64659e793c07f27cb6159147409ed841c0a3db175c1a41f9a1b83f87a607013b204af2eadf328c80dd5772ba08a5b407086d091861fe53e8d729090ebdd19",
+      "size": 535867
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-forge-1.12.2-mc1.21.4.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/yaju9MD3/entityculling-forge-1.12.2-mc1.21.4.jar",
+      "sha512": "0ba58801fc819f38aa28acc9716f39419c37510acfe6699f84a736d02064af0f3ad2df23b9760b6e3185b09002c6f7c44982b26b04e7b8e1ba58efe1c5980ae2",
+      "size": 1527944
+    }
+  ],
+  "1.20.6/forge": [
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-Forge-1.3.0+1.20.6.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/w5Vr5Pxu/ImmediatelyFast-Forge-1.3.0%2B1.20.6.jar",
+      "sha512": "63852df89dfb80eb38af2bc3e946859167f2ea418e2a76c96c4afbc827db1804402a8e03e9a6ae18404fe759f4f08a6ad0cf616559ce734cb839f20828e169ac",
+      "size": 452118
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-forge-1.12.2-mc1.20.6.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/udE2qSGC/entityculling-forge-1.12.2-mc1.20.6.jar",
+      "sha512": "4569c401609a15219ae4a90e18ca3e62e2975ea7d0814f94c13757a15f5784ec09fc0edeb1c437f5b2cadee0a787201f8e1dec241c75f4ee94d116d7a6fb5746",
+      "size": 1525684
+    }
+  ],
+  "1.20.4/forge": [
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-Forge-1.5.5+1.20.4.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/rvsLEEZU/ImmediatelyFast-Forge-1.5.5%2B1.20.4.jar",
+      "sha512": "8fab0605880f6b3875dc6d9d7bc8d69612a3e61a0bfc5adeac3240248715042f04885a09bc4d29383ab809cfc536dff84c6150af56ebd8f08128a1c42909c323",
+      "size": 532063
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-forge-1.12.2-mc1.20.4.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/9eNT5J7R/entityculling-forge-1.12.2-mc1.20.4.jar",
+      "sha512": "65737b3c4912f53fc5a0c7518623e3c88f610e03db23ad4c7d935bc6bb87f83320f9fe2710ab3b121f2e0d5213181c899a3da1190d3f38f17c058b9ce2a897bc",
+      "size": 1529264
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-2.1.0.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/918aozAU/BadOptimizations-2.1.0.jar",
+      "sha512": "bb0dafb7aadf344454433d16c9d0dcde4076ca21168312d64c522a77243f42a3003b2120161faa1f6d2bb553eac39253de2a0d137d6e902666a3b6ee3853acf2",
+      "size": 424479
+    }
+  ],
+  "1.20.1/forge": [
+    {
+      "project": "embeddium",
+      "file": "embeddium-0.3.31+mc1.20.1.jar",
+      "url": "https://cdn.modrinth.com/data/sk9rgfiA/versions/UTbfe5d1/embeddium-0.3.31%2Bmc1.20.1.jar",
+      "sha512": "ffbf2da4685260a4d5c14c621708bd20722563f084f042d3dfb0a7b87f048e39299648c854a93939129da0d23a15a91ec628560d601e76074b08e275f6e132e9",
+      "size": 1320675
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-6.0.1-forge.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/DG5Fn9Sz/ferritecore-6.0.1-forge.jar",
+      "sha512": "a1960a7c03dc32d4ccaccaf28afdd9b078758bbd62d15a91d4039a83fa9397a098e89b69591f6bd5190254d9ee97e502504154b9aec764adb8c65f000b75ba2c",
+      "size": 123034
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-Forge-1.5.5+1.20.4.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/rvsLEEZU/ImmediatelyFast-Forge-1.5.5%2B1.20.4.jar",
+      "sha512": "8fab0605880f6b3875dc6d9d7bc8d69612a3e61a0bfc5adeac3240248715042f04885a09bc4d29383ab809cfc536dff84c6150af56ebd8f08128a1c42909c323",
+      "size": 532063
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-forge-1.12.2-mc1.20.1.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/emm9vBGn/entityculling-forge-1.12.2-mc1.20.1.jar",
+      "sha512": "f1d419e2c252de3be766fa11cd8a4a489cd89f8923ee976c4bd736ff46ec149c0fe3a34e47998087f34df896e30773ddfa84ffa32aaa0da3b2217a7bd1cc8736",
+      "size": 1529393
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-3.0.1-1.20.1.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/o0bSalN4/BadOptimizations-3.0.1-1.20.1.jar",
+      "sha512": "cd95bc7ec81455790d2e288d7f29c03e21d92d1646467cd4375653a175e3e8ae5144a9884f39784c8ce6bcb7ba07704edf2f8ca4dec7a1ea2e71f945b7f4fe3a",
+      "size": 444649
+    },
+    {
+      "project": "modernfix",
+      "file": "modernfix-forge-5.28.9+mc1.20.1.jar",
+      "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/bN1zN6sT/modernfix-forge-5.28.9%2Bmc1.20.1.jar",
+      "sha512": "3030c924c9b059fe7154c06d4c6c061eb152c5c543207cdf1e884775aac34842b8c2d279abf13e97a077a2835b845efddc717f11d6f134c99d5335d120754026",
+      "size": 1045690
+    }
+  ],
+  "1.19.4/forge": [
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-5.2.0-forge.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/zI3uKvrU/ferritecore-5.2.0-forge.jar",
+      "sha512": "29ed1c3cd8a3e95b4891d958a5d2399fe05a505d90c9f4d44d845852da26d03b4161c2d3322a172b0815117fbbc024d9df13f20ff171aaa80bf1a9d0672ce5be",
+      "size": 122799
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-Forge-1.2.11+1.19.4.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/s2nB1I8Z/ImmediatelyFast-Forge-1.2.11%2B1.19.4.jar",
+      "sha512": "e082a1795f95620df68688785726026afc67d9a1a3fce27e414c0f62156e30121cc5eddca77ac43b627de2dc145970447cd76b6996c7cacd6c88d4ceb559487a",
+      "size": 393170
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-forge-1.12.2-mc1.19.4.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/BTtL6vXT/entityculling-forge-1.12.2-mc1.19.4.jar",
+      "sha512": "5e2bba986d2b5a9df62c362b22cb81dcc170c60936e9ea7931fa1b30d30e9d8f76ffc4ec78f5a59a51fac30735b1bdec7cc67fe18577446d1c5b423bad6e91fa",
+      "size": 1529755
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-2.1.4-1.19.4.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/xhGlhCut/BadOptimizations-2.1.4-1.19.4.jar",
+      "sha512": "2455f656b056a1e3365a90079a03ef16c0a0bb10571f2ad10f0870f16c55cb32c838d0ecfadc35726b28ee768522dadb80cd3a43aeb878fadcd348405741ee75",
+      "size": 422943
+    },
+    {
+      "project": "modernfix",
+      "file": "modernfix-forge-5.7.2+mc1.19.4.jar",
+      "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/NufUMuUS/modernfix-forge-5.7.2%2Bmc1.19.4.jar",
+      "sha512": "c920b6f24276f79d2e14392f1684dd6aeef53dbf8231060acd4a9f8f26adcd2f588cd587abb0defdba81514159d4d4a846ee09bc4431a065181501e4e0bb2040",
+      "size": 630767
+    }
+  ],
+  "1.19.2/forge": [
+    {
+      "project": "embeddium",
+      "file": "embeddium-0.3.18.1+mc1.19.2.jar",
+      "url": "https://cdn.modrinth.com/data/sk9rgfiA/versions/AYqEbec0/embeddium-0.3.18.1%2Bmc1.19.2.jar",
+      "sha512": "33d88ab9f2bb73801d53461d0b7f7149ddae531373b4746c05259a4608e3115d7966a8643bac4c76e66a1cbc39d6f3a4929bdd95237bb79a6274ac16c6f53b46",
+      "size": 1578835
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-5.0.3-forge.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/CtXsUUz6/ferritecore-5.0.3-forge.jar",
+      "sha512": "dd553aad3900f01a9924e906516ec6a74e671319e091bd9b37974e2cf11b00d5cfb1faa6a883c5c413d966696ed5e1d987de3d9cbe862ae9f13f48463d0f16b7",
+      "size": 116824
+    },
+    {
+      "project": "immediatelyfast",
+      "file": "ImmediatelyFast-Forge-1.4.0+1.19.2.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/OWO57F2j/ImmediatelyFast-Forge-1.4.0%2B1.19.2.jar",
+      "sha512": "15783b2f08f82bc33bb13dd30264654b4c38f2c73be76f3c9521b49e475134271ccec976c9b2f47a5d5024517686fb8de14679af10044664400efdb7df684ef7",
+      "size": 416424
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-forge-1.6.1-mc1.19.2.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/WR6z6MYC/entityculling-forge-1.6.1-mc1.19.2.jar",
+      "sha512": "ecd71617e1b72cfcfade5c61b121e67b3c5f26a43a9521122209f0242e580020916202665517f4b95a4a5b84794d80d61009c6333c1e1a49e180de9da21dc881",
+      "size": 60289
+    },
+    {
+      "project": "badoptimizations",
+      "file": "BadOptimizations-2.1.4-1.19.1-19.2.jar",
+      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/iULB5JCQ/BadOptimizations-2.1.4-1.19.1-19.2.jar",
+      "sha512": "d1a5387277a6b99391533fc4800eec6d844ae9f9554f11f9fa0f53f2b4175e7fba5ae4dfdf191dba103c151147bbf8647ec498d18d02399fb89c291f53186d84",
+      "size": 421318
+    },
+    {
+      "project": "modernfix",
+      "file": "modernfix-forge-5.18.1+mc1.19.2.jar",
+      "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/FqoRZlrr/modernfix-forge-5.18.1%2Bmc1.19.2.jar",
+      "sha512": "d20147a11c73048da7120accbd72be50b94a2c10b5d5157b65748d5d567ec6c7ce3948379f34ebb94062124f580f9f77917c37f2d935445ae85fb1ce702ba745",
+      "size": 777028
+    }
+  ],
+  "1.18.2/forge": [
+    {
+      "project": "embeddium",
+      "file": "embeddium-0.3.18+mc1.18.2.jar",
+      "url": "https://cdn.modrinth.com/data/sk9rgfiA/versions/xuVAgh89/embeddium-0.3.18%2Bmc1.18.2.jar",
+      "sha512": "48374cd7b4ada27860e0d1bfb147f4dd90e9ad19ae62db1d6a0b00b2150ffc28b21a29336b4b3b3cfe45ae7daaece282f7ec42db9a9801f31f41c30811260c4c",
+      "size": 1558603
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-4.2.2-forge.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/fs07zE6w/ferritecore-4.2.2-forge.jar",
+      "sha512": "3452a34a3dcbe630e881feb553ff55077a8dc8a25872777671242ad7da2c6d3588b9627cdb7396f049d674a1fca54026f885da171a999a0c33111ce09bd97b58",
+      "size": 116626
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-forge-1.6.1-mc1.18.2.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/jFORrKV6/entityculling-forge-1.6.1-mc1.18.2.jar",
+      "sha512": "1dec64ce8bd2864e7f2a6bcf374b907de4eecc7f41e8a4990c5e61fb2ea861120530ba83a7dfe8fe76034a6ebc895319ddee176fec6cb6c628e718cef3a05dce",
+      "size": 59875
+    },
+    {
+      "project": "modernfix",
+      "file": "modernfix-forge-5.18.0+mc1.18.2.jar",
+      "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/Vlkqd178/modernfix-forge-5.18.0%2Bmc1.18.2.jar",
+      "sha512": "6b7c6efe9b60299bf66b1b24a6c5392cc961f112b2e65452adccc7da9edc3849a7e2f6c06c8033b8514ba58455208ba5662f40e46052e481d88b6bf48508350a",
+      "size": 758116
+    }
+  ],
+  "1.17.1/forge": [
+    {
+      "project": "entityculling",
+      "file": "entityculling-forge-mc1.17.1-1.5.0.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/1.5.0-forge-1.17/entityculling-forge-mc1.17.1-1.5.0.jar",
+      "sha512": "a13b91ccffef505d309f409cb7ff9760d75f99b8443aac337caeed14827c8daf355222c09d6e94e82ef15d1c4ce7ff0f80eb166b77831170a78ac20c363df7c1",
+      "size": 44916
+    }
+  ],
+  "1.16.5/forge": [
+    {
+      "project": "embeddium",
+      "file": "embeddium-0.3.18+mc1.16.5.jar",
+      "url": "https://cdn.modrinth.com/data/sk9rgfiA/versions/9PbX7IEh/embeddium-0.3.18%2Bmc1.16.5.jar",
+      "sha512": "2d27446f102d9db00819703da042f1aa4f4b02c08fbe122c3ec06b94914dc50d4b153757d9b5231cb6c180a9155ebb93d82db6be71b34c6642bf758d3ab3b015",
+      "size": 806163
+    },
+    {
+      "project": "ferrite-core",
+      "file": "ferritecore-2.1.1-forge.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/6gwDuh90/ferritecore-2.1.1-forge.jar",
+      "sha512": "129eaec4743214258ed2f426192eba65f8268697fd37a0fc67f868d22b2eaea4d60d8e29100b034a00347672f830f3c4a4a3a94d2307d02f60c00ff4bd27f6a7",
+      "size": 108557
+    },
+    {
+      "project": "entityculling",
+      "file": "entityculling-forge-mc1.16.5-1.5.2.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/1.5.2-forge-1.16/entityculling-forge-mc1.16.5-1.5.2.jar",
+      "sha512": "90d9f430d17701ab41276d5f970f078192e7ef87e57f6d1ca7dcb0710ab5a19c07c5bd9762e1ab5cb4cd46aa391d3ecdadbae405936bb563264ee9155f2fa0bc",
+      "size": 46532
+    },
+    {
+      "project": "modernfix",
+      "file": "modernfix-forge-5.18.0+mc1.16.5.jar",
+      "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/Cc0b1kXl/modernfix-forge-5.18.0%2Bmc1.16.5.jar",
+      "sha512": "5db2515339eb1727ec5cb232ca560f0ef689348319a5bb1f2c7e4df1ec4fb2077363c5a00929b98abc2dd4e94c76b4b729b4940602cf9fb778c5e002a9a46ad9",
+      "size": 867079
+    }
+  ]
+}

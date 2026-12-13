@@ -1,0 +1,43 @@
+package dev.icecore.client.modern;
+
+import dev.icecore.client.mods.IcecoreWorldMap;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+/** The map over the whole screen. */
+public final class IcecoreMapScreen extends Screen {
+    private GuiGraphics graphics;
+
+    public IcecoreMapScreen() {
+        super(Component.literal("ICECORE map"));
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    @Override
+    public void removed() {
+        IcecoreWorldMap.closed();
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        this.graphics = graphics;
+        IcecoreWorldMap.draw(IcecoreCanvas.of(graphics), width, height, mouseX, mouseY);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (graphics != null) IcecoreWorldMap.click(IcecoreCanvas.of(graphics), (int) mouseX, (int) mouseY, button);
+        return true;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
+        IcecoreWorldMap.scroll(mouseX, mouseY, scrollY);
+        return true;
+    }
+}

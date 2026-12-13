@@ -1,0 +1,11 @@
+[
+  {
+    "modid": "icecore_client",
+    "name": "ICECORE Client",
+    "description": "The built-in ICECORE client menu.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "clientSideOnly": true,
+    "authorList": ["ICECORE"]
+  }
+]

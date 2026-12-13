@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "icecore_client",
+  "version": "${version}",
+  "name": "ICECORE Client",
+  "description": "The built-in ICECORE client menu.",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.icecore.client.modern.IcecoreModernClient"]
+  },
+  "mixins": [
+    { "config": "icecore-client.mixins.json", "environment": "client" }
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.10",
+    "java": ">=21"
+  }
+}

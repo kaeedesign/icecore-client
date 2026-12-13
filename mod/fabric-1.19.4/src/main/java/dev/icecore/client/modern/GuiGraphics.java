@@ -1,0 +1,75 @@
+package dev.icecore.client.modern;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+
+/** What later versions of the game offer for drawing on the screen. */
+public final class GuiGraphics extends GuiComponent {
+    private final PoseStack pose;
+
+    public GuiGraphics(PoseStack pose) {
+        this.pose = pose;
+    }
+
+    public PoseStack pose() {
+        return pose;
+    }
+
+    public int guiWidth() {
+        return Minecraft.getInstance().getWindow().getGuiScaledWidth();
+    }
+
+    public int guiHeight() {
+        return Minecraft.getInstance().getWindow().getGuiScaledHeight();
+    }
+
+    public MultiBufferSource.BufferSource bufferSource() {
+        return Minecraft.getInstance().renderBuffers().bufferSource();
+    }
+
+    public void flush() {
+        bufferSource().endBatch();
+    }
+
+    public void setColor(float red, float green, float blue, float alpha) {
+        RenderSystem.setShaderColor(red, green, blue, alpha);
+    }
+
+    public void blit(ResourceLocation texture, int x, int y, int width, int height, float u, float v, int partWidth, int partHeight, int textureWidth, int textureHeight) {
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderTexture(0, texture);
+        blit(pose, x, y, width, height, u, v, partWidth, partHeight, textureWidth, textureHeight);
+    }
+
+    public void fill(int left, int top, int right, int bottom, int color) {
+        fill(pose, left, top, right, bottom, color);
+    }
+
+    public void fillGradient(int left, int top, int right, int bottom, int from, int to) {
+        fillGradient(pose, left, top, right, bottom, from, to);
+    }
+
+    public int drawString(Font font, String text, int x, int y, int color, boolean shadow) {
+        return shadow ? font.drawShadow(pose, text, x, y, color) : font.draw(pose, text, x, y, color);
+    }
+
+    public int drawString(Font font, Component text, int x, int y, int color) {
+        return font.drawShadow(pose, text, x, y, color);
+    }
+
+    public void renderItem(ItemStack stack, int x, int y) {
+        Minecraft.getInstance().getItemRenderer().renderAndDecorateItem(pose, stack, x, y);
+    }
+
+    public void renderItemDecorations(Font font, ItemStack stack, int x, int y, String text) {
+        Minecraft.getInstance().getItemRenderer().renderGuiItemDecorations(pose, font, stack, x, y, text);
+    }
+}

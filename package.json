@@ -1,0 +1,212 @@
+{
+  "name": "icecore-launcher",
+  "version": "1.1.25",
+  "description": "ICECORE is a Fabric-first Minecraft Java client for Windows",
+  "main": "out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "typecheck": "tsc --noEmit",
+    "build:client": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-icecore-client.ps1",
+    "build": "npm run build:client && npm run typecheck && electron-vite build",
+    "preview": "electron-vite preview",
+    "dist": "npm run typecheck && electron-vite build && electron-builder --win nsis --publish never",
+    "dist:all": "npm run build:client && npm run dist",
+    "installer:art": "electron build/installer/render.cjs",
+    "installer:preview": "powershell -NoProfile -ExecutionPolicy Bypass -File build/installer/preview.ps1",
+    "release": "node scripts/release.mjs"
+  },
+  "keywords": [],
+  "author": "ICECORE contributors",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "overrides": {
+    "undici": "^7.30.1",
+    "@xmcl/file-transfer": "2.1.4",
+    "@xmcl/unzip": "2.1.2",
+    "yauzl": "3.4.0"
+  },
+  "build": {
+    "appId": "dev.icecore.launcher",
+    "productName": "IceCore Client",
+    "copyright": "Copyright © 2026 ICECORE contributors",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "out/**/*",
+      "package.json",
+      "LICENSE"
+    ],
+    "extraResources": [
+      {
+        "from": "scripts/media-session.ps1",
+        "to": "client/media-session.ps1"
+      },
+      {
+        "from": "node_modules/ffmpeg-static/ffmpeg.exe",
+        "to": "ffmpeg/ffmpeg.exe"
+      },
+      {
+        "from": "node_modules/ffmpeg-static/ffmpeg.exe.LICENSE",
+        "to": "ffmpeg/LICENSE.txt"
+      },
+      {
+        "from": "mod/legacy-forge-1.8.9/build/libs/icecore-client-1.8.9-forge-0.1.0.jar",
+        "to": "client/icecore-client-1.8.9-forge-0.1.0.jar"
+      },
+      {
+        "from": "mod/legacy-fabric-1.8.9/build/libs/icecore-client-1.8.9-legacy-fabric-0.1.0.jar",
+        "to": "client/icecore-client-1.8.9-legacy-fabric-0.1.0.jar"
+      },
+      {
+        "from": "mod/legacy-fabric-1.12.2/build/libs/icecore-client-1.12.2-legacy-fabric-0.1.0.jar",
+        "to": "client/icecore-client-1.12.2-legacy-fabric-0.1.0.jar"
+      },
+      {
+        "from": "mod/legacy-fabric-1.7.10/build/libs/icecore-client-1.7.10-legacy-fabric-0.1.0.jar",
+        "to": "client/icecore-client-1.7.10-legacy-fabric-0.1.0.jar"
+      },
+      {
+        "from": "mod/fabric-1.21.11/build/libs/icecore-client-1.21.11-fabric-0.1.0.jar",
+        "to": "client/icecore-client-1.21.11-fabric-0.1.0.jar"
+      },
+      {
+        "from": "mod/forge-1.21.11/build/libs/icecore-client-1.21.11-forge-0.1.0.jar",
+        "to": "client/icecore-client-1.21.11-forge-0.1.0.jar"
+      },
+      {
+        "from": "mod/neoforge-1.21.11/build/libs/icecore-client-1.21.11-neoforge-0.1.0.jar",
+        "to": "client/icecore-client-1.21.11-neoforge-0.1.0.jar"
+      },
+      {
+        "from": "mod/fabric-1.21.1/build/libs/icecore-client-1.21.1-fabric-0.1.0.jar",
+        "to": "client/icecore-client-1.21.1-fabric-0.1.0.jar"
+      },
+      {
+        "from": "mod/fabric-26.1.2/build/libs/icecore-client-26.1.2-fabric-0.1.0.jar",
+        "to": "client/icecore-client-26.1.2-fabric-0.1.0.jar"
+      },
+      {
+        "from": "mod/fabric-1.21.10/build/libs/icecore-client-1.21.10-fabric-0.1.0.jar",
+        "to": "client/icecore-client-1.21.10-fabric-0.1.0.jar"
+      },
+      {
+        "from": "mod/fabric-1.21.8/build/libs/icecore-client-1.21.8-fabric-0.1.0.jar",
+        "to": "client/icecore-client-1.21.8-fabric-0.1.0.jar"
+      },
+      {
+        "from": "mod/fabric-1.21.5/build/libs/icecore-client-1.21.5-fabric-0.1.0.jar",
+        "to": "client/icecore-client-1.21.5-fabric-0.1.0.jar"
+      },
+      {
+        "from": "mod/fabric-1.21.4/build/libs/icecore-client-1.21.4-fabric-0.1.0.jar",
+        "to": "client/icecore-client-1.21.4-fabric-0.1.0.jar"
+      },
+      {
+        "from": "mod/fabric-1.20.6/build/libs/icecore-client-1.20.6-fabric-0.1.0.jar",
+        "to": "client/icecore-client-1.20.6-fabric-0.1.0.jar"
+      },
+      {
+        "from": "mod/fabric-1.20.4/build/libs/icecore-client-1.20.4-fabric-0.1.0.jar",
+        "to": "client/icecore-client-1.20.4-fabric-0.1.0.jar"
+      },
+      {
+        "from": "mod/fabric-1.20.1/build/libs/icecore-client-1.20.1-fabric-0.1.0.jar",
+        "to": "client/icecore-client-1.20.1-fabric-0.1.0.jar"
+      },
+      {
+        "from": "mod/fabric-1.19.4/build/libs/icecore-client-1.19.4-fabric-0.1.0.jar",
+        "to": "client/icecore-client-1.19.4-fabric-0.1.0.jar"
+      },
+      {
+        "from": "mod/fabric-1.19.2/build/libs/icecore-client-1.19.2-fabric-0.1.0.jar",
+        "to": "client/icecore-client-1.19.2-fabric-0.1.0.jar"
+      },
+      {
+        "from": "mod/fabric-1.18.2/build/libs/icecore-client-1.18.2-fabric-0.1.0.jar",
+        "to": "client/icecore-client-1.18.2-fabric-0.1.0.jar"
+      },
+      {
+        "from": "mod/fabric-1.17.1/build/libs/icecore-client-1.17.1-fabric-0.1.0.jar",
+        "to": "client/icecore-client-1.17.1-fabric-0.1.0.jar"
+      },
+      {
+        "from": "mod/fabric-1.16.5/build/libs/icecore-client-1.16.5-fabric-0.1.0.jar",
+        "to": "client/icecore-client-1.16.5-fabric-0.1.0.jar"
+      },
+      {
+        "from": "mod/fabric-26.2/build/libs/icecore-client-26.2-fabric-0.1.0.jar",
+        "to": "client/icecore-client-26.2-fabric-0.1.0.jar"
+      },
+      {
+        "from": "mod/fabric-26.3/build/libs/icecore-client-26.3-fabric-0.1.0.jar",
+        "to": "client/icecore-client-26.3-fabric-0.1.0.jar"
+      },
+      {
+        "from": "mod/forge-1.21.1/build/libs/icecore-client-1.21.1-forge-0.1.0.jar",
+        "to": "client/icecore-client-1.21.1-forge-0.1.0.jar"
+      },
+      {
+        "from": "mod/neoforge-1.21.1/build/libs/icecore-client-1.21.1-neoforge-0.1.0.jar",
+        "to": "client/icecore-client-1.21.1-neoforge-0.1.0.jar"
+      },
+      {
+        "from": "mod/forge-26.2/build/libs/icecore-client-26.2-forge-0.1.0.jar",
+        "to": "client/icecore-client-26.2-forge-0.1.0.jar"
+      },
+      {
+        "from": "mod/neoforge-26.2/build/libs/icecore-client-26.2-neoforge-0.1.0.jar",
+        "to": "client/icecore-client-26.2-neoforge-0.1.0.jar"
+      },
+      {
+        "from": "mod/forge-26.3/build/libs/icecore-client-26.3-forge-0.1.0.jar",
+        "to": "client/icecore-client-26.3-forge-0.1.0.jar"
+      },
+      {
+        "from": "mod/neoforge-26.3/build/libs/icecore-client-26.3-neoforge-0.1.0.jar",
+        "to": "client/icecore-client-26.3-neoforge-0.1.0.jar"
+      }
+    ],
+    "win": {
+      "icon": "build/icemedia-logo-256.ico",
+      "target": "nsis"
+    },
+    "publish": {
+      "provider": "generic",
+      "url": "https://icecore-community.icecore-launcher.workers.dev/updates"
+    },
+    "nsis": {
+      "artifactName": "ICECORE-Setup-${version}.${ext}",
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": false,
+      "include": "build/installer.nsh",
+      "deleteAppDataOnUninstall": false
+    },
+    "releaseInfo": {
+      "releaseNotesFile": "release-notes.md"
+    }
+  },
+  "devDependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "@types/node": "^24.10.0",
+    "electron": "^45.3.3",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "ffmpeg-static": "^5.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  },
+  "dependencies": {
+    "@xhayper/discord-rpc": "^1.5.1",
+    "@xmcl/unzip": "2.1.2",
+    "electron-updater": "^6.8.11",
+    "eml-lib": "^2.7.4",
+    "lucide": "^1.74.0",
+    "skinview3d": "^3.4.2"
+  },
+  "allowScripts": {
+    "ffmpeg-static@5.3.0": true
+  }
+}

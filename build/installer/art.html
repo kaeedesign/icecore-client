@@ -1,0 +1,83 @@
+<!doctype html>
+<!-- The look of the installer. render.cjs turns every page into pictures; ui.nsh shows them. -->
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: DM; font-weight: 400; src: url(fonts/DMSans-Regular.ttf); }
+  @font-face { font-family: DM; font-weight: 500; src: url(fonts/DMSans-Medium.ttf); }
+  @font-face { font-family: DM; font-weight: 700; src: url(fonts/DMSans-Bold.ttf); }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 760px; height: 460px; overflow: hidden; color: #edf6ff; background: #040507; font: 400 13px/1.5 DM; -webkit-font-smoothing: antialiased; }
+  .page { position: absolute; inset: 0; display: none; overflow: hidden; }
+  body[data-page="home"] .home, body[data-page="work"] .work, body[data-page="done"] .done { display: block; }
+  .glow { position: absolute; border-radius: 50%; }
+  .glow.l { left: -260px; bottom: -330px; width: 760px; height: 620px; background: radial-gradient(closest-side, #2a7dff80, #2a7dff26 55%, transparent); }
+  .glow.r { right: -240px; top: -300px; width: 760px; height: 640px; background: radial-gradient(closest-side, #a02fe88c, #a02fe826 55%, transparent); }
+  .edge { position: absolute; inset: 0; box-shadow: inset 0 1px #ffffff1f, inset 0 0 0 1px #ffffff0d; }
+  /* the three bars of the logo, as big pieces of ice */
+  .ice { position: absolute; right: 26px; top: -34px; width: 340px; height: 400px; }
+  .bar { position: absolute; width: 76px; border-radius: 40px; transform: rotate(17deg); border: 1px solid #e8f8ff8c;
+         background: linear-gradient(200deg, #f0fcfff2 0%, #a6e2ffd9 30%, #4fa9ffb3 66%, #7d5cffa6 100%);
+         box-shadow: 0 30px 70px #1b7dff59, inset 10px 0 22px #ffffff4d, inset -12px -10px 30px #2f6bff66; }
+  .bar::after { content: ""; position: absolute; left: 15px; top: 24px; bottom: 38%; width: 7px; border-radius: 8px; background: linear-gradient(#ffffffd9, #ffffff00); }
+  .bar.ia { left: 34px; top: 118px; height: 188px; } .bar.ib { left: 132px; top: 52px; height: 300px; } .bar.ic { left: 234px; top: 92px; height: 220px; }
+  .spark { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #dff4ff; box-shadow: 0 0 8px 1px #7fd0ff; }
+  .brand { position: absolute; left: 34px; top: 26px; display: flex; align-items: center; gap: 9px; font: 700 14px/1 DM; }
+  .brand img { width: 26px; height: 26px; }
+  h1 { position: absolute; left: 36px; top: 112px; width: 400px; font: 700 38px/1.12 DM; letter-spacing: -1px; }
+  h1 + p { position: absolute; left: 37px; top: 214px; width: 320px; color: #a9bdcf; font-size: 14px; }
+  .glass { position: absolute; left: 24px; right: 24px; bottom: 24px; height: 138px; border: 1px solid #ffffff1c; border-radius: 18px; background: #0b111b; box-shadow: inset 0 1px #ffffff14, 0 20px 50px #0008; }
+  .label { position: absolute; left: 20px; top: 15px; color: #7f95a8; font: 500 11px/1 DM; }
+  .b { position: absolute; display: grid; place-items: center; border-radius: 11px; font: 700 13px/1 DM; }
+  .main { color: #04121e; background: linear-gradient(112deg, color-mix(in srgb, #b9efff, #fff calc(var(--h) * 55%)), color-mix(in srgb, #55b4ff, #9bd4ff calc(var(--h) * 100%)));
+          box-shadow: inset 0 1px #ffffffb3, 0 4px 18px rgb(74 168 255 / calc(.22 + var(--h) * .28)); }
+  .soft { color: color-mix(in srgb, #bcd4e6, #fff calc(var(--h) * 100%)); border: 1px solid rgb(255 255 255 / calc(.1 + var(--h) * .16)); background: rgb(255 255 255 / calc(.05 + var(--h) * .07)); }
+  .win { top: 18px; width: 32px; height: 32px; border-radius: 10px; color: color-mix(in srgb, #b7c7d6, #fff calc(var(--h) * 100%)); background: rgb(255 255 255 / calc(var(--h) * .13)); }
+  .win.x { right: 18px; background: rgb(255 86 110 / calc(var(--h) * .85)); } .win.m { right: 52px; }
+  .win svg { width: 12px; height: 12px; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; fill: none; }
+  .check { left: 20px; bottom: 19px; width: 190px; height: 30px; display: flex; align-items: center; justify-content: flex-start; gap: 11px; font: 500 13px/1 DM; color: color-mix(in srgb, #bcd4e6, #fff calc(var(--h) * 100%)); }
+  .switch { position: relative; width: 36px; height: 21px; border-radius: 12px; background: color-mix(in srgb, #253243, #33465c calc(var(--h) * 100%)); }
+  .switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 15px; height: 15px; border-radius: 50%; background: #9db1c3; }
+  .on .switch { background: linear-gradient(112deg, #8fdcff, #4aa8ff); } .on .switch::after { left: 18px; background: #fff; }
+  .path { position: absolute; left: 20px; top: 33px; width: 560px; height: 22px; }
+  .rule { position: absolute; left: 20px; right: 20px; top: 67px; height: 1px; background: #ffffff12; }
+  .track { position: absolute; left: 22px; right: 22px; top: 62px; height: 8px; border-radius: 5px; background: #1b2636; }
+  .work .title, .done .title { position: absolute; left: 22px; top: 22px; font: 700 16px/1 DM; }
+  .work .hint { position: absolute; left: 22px; top: 88px; color: #8ca2b5; font-size: 12.5px; }
+  .tick { position: absolute; left: 22px; top: 50%; translate: 0 -50%; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #b9efff, #4aa8ff); box-shadow: 0 0 30px #4aa8ff80; }
+  .tick svg { width: 22px; stroke: #04121e; stroke-width: 3.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+<body data-page="home">
+<template id="scene">
+  <div class="glow l"></div><div class="glow r"></div>
+  <div class="ice"><div class="bar ia"></div><div class="bar ib"></div><div class="bar ic"></div></div>
+  <i class="spark" style="left:428px;top:84px"></i><i class="spark" style="left:700px;top:236px"></i><i class="spark" style="left:470px;top:262px;scale:.7"></i><i class="spark" style="left:590px;top:40px;scale:.7"></i>
+  <div class="brand"><img src="../icemedia-logo-256.png">IceCore</div>
+  <div class="edge"></div>
+</template>
+<div class="page home">
+  <h1>Install<br>IceCore Client</h1><p>Pick a folder and click Install.</p>
+  <div class="glass"><div class="label">Installs to</div><div class="path" data-spot="path"></div>
+    <div class="b soft" data-b="change" style="right:20px;top:17px;width:92px;height:34px">Change</div><div class="rule"></div>
+    <div class="b check on" data-b="shortcut" data-toggle>
+      <span class="switch"></span>Desktop shortcut</div>
+    <div class="b main" data-b="install" style="right:20px;bottom:13px;width:168px;height:42px;font-size:14px">Install</div></div>
+  <div class="b win m" data-b="min"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></div>
+  <div class="b win x" data-b="close"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></div>
+</div>
+<div class="page work">
+  <h1>Installing<br>IceCore Client</h1><p>This can take a few minutes.</p>
+  <div class="glass"><div class="title">Copying files</div><div class="track" data-spot="track"></div><div class="hint">Please don’t turn off your PC.</div></div>
+</div>
+<div class="page done">
+  <h1>Installation<br>complete</h1><p>IceCore Client is now on your PC.</p>
+  <div class="glass"><div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></div>
+    <div style="position:absolute;left:86px;top:48px;font:700 16px/1 DM">IceCore Client</div><div style="position:absolute;left:86px;top:73px;color:#8ca2b5;font-size:12.5px">You can also open it from the Start menu.</div>
+    <div class="b soft" data-b="finish" style="right:216px;top:47px;width:92px;height:42px">Close</div>
+    <div class="b main" data-b="start" style="right:20px;top:47px;width:168px;height:42px;font-size:14px">Start IceCore</div></div>
+  <div class="b win m"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></div>
+  <div class="b win x"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></div>
+</div>
+<script>
+  for (const page of document.querySelectorAll(".page")) page.prepend(document.getElementById("scene").content.cloneNode(true));
+  document.body.style.setProperty("--h", 0);
+</script>
