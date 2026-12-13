@@ -12,7 +12,7 @@ A Minecraft: Java Edition launcher and in-game client for Windows.
 [![License](https://img.shields.io/badge/License-GPL--3.0-2a7dff?style=for-the-badge)](LICENSE)
 [![Build](https://img.shields.io/github/actions/workflow/status/kaeedesign/icecore-client/build.yml?style=for-the-badge&label=Build)](https://github.com/kaeedesign/icecore-client/actions/workflows/build.yml)
 
-<img src=".github/assets/instances.jpg" alt="The Instances page of the launcher">
+<img src=".github/assets/shot-instances.jpg" alt="The Instances page of the launcher">
 
 </div>
 
@@ -29,8 +29,8 @@ A Minecraft: Java Edition launcher and in-game client for Windows.
 
 <table>
   <tr>
-    <td><img src=".github/assets/versions.jpg" alt="Choosing a Minecraft version"></td>
-    <td><img src=".github/assets/look.jpg" alt="Themes and the dock in the settings"></td>
+    <td><img src=".github/assets/shot-versions.jpg" alt="Choosing a Minecraft version"></td>
+    <td><img src=".github/assets/shot-look.jpg" alt="Themes and the dock in the settings"></td>
   </tr>
 </table>
 
