@@ -171,7 +171,6 @@ main, .foot { position: relative; z-index: 1; }
 .track.reverse { animation-direction: reverse; animation-duration: 80s; }
 .track img { width: clamp(260px, 27vw, 420px); aspect-ratio: 16 / 9.6; object-fit: cover; object-position: top left; border-radius: 16px; box-shadow: 0 0 0 1px #ffffff17, 0 24px 50px #000a, 0 0 60px -30px color-mix(in srgb, var(--accent) 60%, transparent); transition: transform .5s var(--spring), filter .4s; }
 .track.reverse img { filter: brightness(.92); }
-.marquee:hover .track { animation-play-state: paused; }
 .track img:hover { transform: scale(1.06) translateY(-6px); filter: brightness(1.12); }
 @keyframes run { to { transform: translateX(-50%); } }
 
