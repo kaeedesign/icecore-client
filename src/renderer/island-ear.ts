@@ -5,6 +5,7 @@ import { endIslandStatus, islandOwnName, showIsland } from './island';
 import { brainHear, brainReady, brainRoom, warmBrain } from './island-brain';
 import { micConstraints, micFeeding, micRecent, micTap } from './mic';
 import { talkToIsland } from './island-soul';
+import { fixHeard } from './island-actions';
 import { islandLine } from './island-language';
 import { playListenEnd, playListenStart } from './island-sound';
 
@@ -27,7 +28,7 @@ let localGuess: string | undefined;
 /** Called with what Windows heard after the wake word; kept in case the server cannot hear. */
 export function heardLocally(text: string) {
   if (listening) { localGuess = text; return; }
-  void talkToIsland(text);
+  void talkToIsland(fixHeard(text));
 }
 
 /** "hey <name>" was said. */
@@ -55,10 +56,12 @@ export async function listenForQuestion() {
     showIsland({ kind: 'ai', title: islandLine('thinking'), text: islandLine('thinkingText'), status: true, mood: 'thinking', duration: 20_000 });
     let heard = '';
     let language: string | undefined;
-    if (local) { try { const result = await brainHear(sound.samples); heard = cleanHeard(result.text); language = heard ? result.language : undefined; } catch { heard = ''; } }
-    if (!heard && !saved) { try { heard = (await window.launcher.islandHear(sound.wav)).trim(); } catch { heard = ''; } }
+    // The server's large Whisper, told which words the island knows, hears far better than the small one on this
+    // computer; that one is for when the server cannot be reached.
+    try { heard = cleanHeard((await window.launcher.islandHear(sound.wav)).trim()); } catch { heard = ''; }
+    if (!heard && local) { try { const result = await brainHear(sound.samples); heard = cleanHeard(result.text); language = heard ? result.language : undefined; } catch { heard = ''; } }
     // Nothing heard: what Windows heard, if anything.
-    heard = withoutWake(heard);
+    heard = fixHeard(withoutWake(heard));
     if (!heard) heard = localGuess ?? '';
     if (!heard) { showIsland({ kind: 'ai', title: islandLine('sorry'), text: islandLine('sorryText'), asked: true }); return; }
     await talkToIsland(heard, language);

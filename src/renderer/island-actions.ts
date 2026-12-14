@@ -39,6 +39,35 @@ const CLIP = /\bclip (that|it|this)\b|\b(make|take|save|grab) (a |that |this )?c
 /** The same requests with the spaces taken out. */
 const CLIP_SQUASHED = /zaklipuj|klipuj|sklipuj|klipnij|zaklipowa[cć]|cliptha[td]|clipit|clipthis|makeaclip|takeaclip|nagrajto|zr[óo]bklip/;
 
+/** Commands said on their own, as they should be written; a short sentence heard close to one of them is that command. */
+const COMMANDS = ['klipuj to', 'sklipuj to', 'zaklipuj to', 'klipnij to', 'klipnij', 'zaklipuj', 'sklipuj', 'klipuj', 'nagraj to', 'zrób klipa', 'zrób klip', 'clip that', 'clip it', 'clip this'];
+const plain = (text: string) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/[^a-z]/g, '');
+function distance(left: string, right: string) {
+  let row = Array.from({ length: right.length + 1 }, (_, index) => index);
+  for (let i = 1; i <= left.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= right.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (left[i - 1] === right[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[right.length];
+}
+/** What Whisper wrote, with a misheard command put right: "klip ujta" is "klipuj to", "sklepuj to" is "sklipuj to". */
+export function fixHeard(text: string) {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  if (!words.length || words.length > 5) return text;
+  const heard = plain(text);
+  if (heard.length < 5) return text;
+  let best: { phrase: string; score: number } | undefined;
+  for (const phrase of COMMANDS) {
+    const target = plain(phrase);
+    const score = distance(heard, target) / target.length;
+    if (!best || score < best.score) best = { phrase, score };
+  }
+  if (!best || best.score > 0.3) return text;
+  const fixed = best.phrase.charAt(0).toUpperCase() + best.phrase.slice(1);
+  return /[.!?]$/.test(text.trim()) ? fixed + text.trim().slice(-1) : fixed;
+}
+
 /** Takes a clip and says how it went, in the player's language. */
 export async function islandClip(polish: boolean): Promise<string> {
   const result = await window.launcher.takeClip('island').catch(() => 'off' as const);
@@ -58,7 +87,7 @@ const QUESTION = /^(how|why|what|where|when|can i|is it|jak|dlaczego|czemu|co |g
 /** Does what was said, when it is something the launcher can do; the reply, or nothing when it was not. */
 export async function islandAction(said: string, polish: boolean, working?: (text: string) => void): Promise<string | undefined> {
   if (!actions) return undefined;
-  const text = said.toLowerCase().replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ').trim();
+  const text = fixHeard(said).toLowerCase().replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ').trim();
   const words = text.split(' ').length;
   // Before the question check: "can you clip that?" / "czy możesz to zaklipować?" is a request too.
   // Heard with the words split wrong ("klip ujto", "zak lipuj") it is still a clip.
