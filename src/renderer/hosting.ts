@@ -314,7 +314,9 @@ export async function renderHostPage(root: HTMLElement, next: HostTools) {
   pluginAdd.title = 'Add plugin .jar files from your computer';
   const pluginFolder = make('button', 'host-icon-button');
   pluginFolder.type = 'button'; pluginFolder.title = 'Open the plugins folder'; pluginFolder.append(icon(FolderOpen));
-  pluginsHead.append(icon(Puzzle, 15), pluginsTitle, pluginAdd, pluginFolder);
+  const pluginRefresh = make('button', 'host-icon-button');
+  pluginRefresh.type = 'button'; pluginRefresh.title = 'Refresh the list'; pluginRefresh.append(icon(RotateCw));
+  pluginsHead.append(icon(Puzzle, 15), pluginsTitle, pluginAdd, pluginRefresh, pluginFolder);
   const pluginNote = make('p', 'host-note', '');
   const installedList = make('div', 'host-plugin-list');
   const searchForm = make('form', 'host-plugin-search');
@@ -461,6 +463,14 @@ export async function renderHostPage(root: HTMLElement, next: HostTools) {
   };
   searchForm.addEventListener('submit', (event) => { event.preventDefault(); void runSearch(); });
   pluginAdd.addEventListener('click', async () => { const where = place(); if (!where) return; installed = await window.launcher.addHostPlugins(where).catch((error) => { tools.toast(tools.errorText(error)); return installed; }); drawPlugins(); });
+  pluginRefresh.addEventListener('click', async () => {
+    pluginRefresh.disabled = true;
+    pluginRefresh.classList.add('spinning');
+    await loadPlugins();
+    setTimeout(() => { pluginRefresh.disabled = false; pluginRefresh.classList.remove('spinning'); }, 400);
+  });
+  // Files copied into the folder by hand show up when you come back to the launcher.
+  window.addEventListener('focus', () => { if (root.isConnected && !plugins.hidden) void loadPlugins(); });
   pluginFolder.addEventListener('click', () => { const where = place(); if (where) void window.launcher.openHostPluginsFolder(where); });
   engineSelect.addEventListener('change', () => {
     const instance = chosenInstance();
