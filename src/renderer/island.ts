@@ -264,6 +264,9 @@ function mirrorEnd() {
 let playing: IslandEvent | undefined;
 async function play(event: IslandEvent) {
   playing = event;
+  // Asked now rather than taken from the last news: a launcher opened during the game must not show it as well.
+  const inGame = await window.launcher.islandAwayNow().catch(() => away);
+  if (inGame !== away) setAway(inGame);
   mirrorStart(event);
   const row = build(event);
   // Measured off-screen first, so the pill grows straight to the size of the whole text.
@@ -717,7 +720,8 @@ export function startIsland(name?: () => string | undefined) {
   const markSeen = () => { try { localStorage.setItem(SEEN_KEY, String(Date.now())); } catch { /* Not saved. */ } };
   markSeen();
   setInterval(markSeen, 60_000);
-  setTimeout(() => {
+  setTimeout(async () => {
+    if (await window.launcher.islandAwayNow().catch(() => false)) setAway(true);
     // The island already lives in the game (the launcher was opened again during the game): it does not say hello twice.
     if (isDoNotDisturb() || islandAway()) return;
     // First the usual hello, always the same…

@@ -95,6 +95,8 @@ export interface LauncherBridge {
   /** Sound from the chosen microphone for the listener (16 kHz, 16-bit mono). */
   voiceSound(bytes: Uint8Array): void;
   /** What the island shows now, for the island in the game (the ICECORE mod draws the same). */
+  /** Whether the game shows the island right now (asked, not waited for). */
+  islandAwayNow(): Promise<boolean>;
   islandMirror(message: IslandMirror): void;
   /** The island's colours and name, for the island in the game. */
   islandLook(look: { light: string; deep: string; name: string }): void;

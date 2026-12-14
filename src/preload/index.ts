@@ -67,6 +67,7 @@ const launcher: LauncherBridge = {
     return () => { ipcRenderer.removeListener('tray:play', play); ipcRenderer.removeListener('tray:clips', clips); };
   },
   voiceSound: (bytes) => ipcRenderer.send('voice:sound', bytes),
+  islandAwayNow: () => ipcRenderer.invoke('island:away-now'),
   islandMirror: (message) => ipcRenderer.send('island:mirror', message),
   islandLook: (look) => ipcRenderer.send('island:look', look),
   onIslandAway: (listener) => {

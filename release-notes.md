@@ -7,3 +7,4 @@ Improved: The island moves into the game as soon as the game starts, and does no
 Fixed: The island hears you again after Discord, OBS or a headset takes over or switches the microphone, for example during a call or a stream
 Fixed: The island never switches your microphone on its own, even when it hears nothing; it uses the one you picked in Settings
 Improved: The island understands speech much better: it listens with the large speech model first, and puts misheard commands right ("klip ujta" is "klipuj to")
+Fixed: Opening the launcher again while the game runs no longer shows two islands saying the same thing: the game finds the new launcher and keeps the island

@@ -14,8 +14,6 @@ import java.net.URL;
  * same animation at the same moment (the sounds come from the launcher itself). Between messages nothing is shown.
  */
 public final class IcecoreIsland {
-    private static final String BASE_URL = System.getProperty("icecore.bridge", "");
-    private static final String TOKEN = System.getProperty("icecore.bridgeToken", "");
     private static final long POLL_MS = 120L;
     /** A message the launcher never ended (it was closed) goes away by itself. */
     private static final long LONGEST = 60_000L;
@@ -111,7 +109,7 @@ public final class IcecoreIsland {
 
     /** Asks the launcher what the island shows; called every frame while the island is on. */
     public static void tick() {
-        if (BASE_URL.isEmpty() || TOKEN.isEmpty() || !DRAWN || !dev.icecore.client.mods.IcecoreMods.ISLAND.active()) return;
+        if (!IcecoreGameLink.known() || !DRAWN || !dev.icecore.client.mods.IcecoreMods.ISLAND.active()) return;
         long now = System.currentTimeMillis();
         if (polling || now - lastPoll < POLL_MS) return;
         polling = true;
@@ -123,12 +121,15 @@ public final class IcecoreIsland {
 
     private static void poll() {
         try {
-            HttpURLConnection connection = (HttpURLConnection) new URL(BASE_URL + "/api/island").openConnection();
+            String[] link = IcecoreGameLink.endpoint();
+            if (link[0].isEmpty()) return;
+            HttpURLConnection connection = (HttpURLConnection) new URL(link[0] + "/api/island").openConnection();
             connection.setConnectTimeout(1000);
             connection.setReadTimeout(2000);
-            connection.setRequestProperty("Authorization", "Bearer " + TOKEN);
+            connection.setRequestProperty("Authorization", "Bearer " + link[1]);
             if (connection.getResponseCode() != 200) {
                 connection.disconnect();
+                IcecoreGameLink.failed();
                 return;
             }
             String body;
@@ -154,7 +155,8 @@ public final class IcecoreIsland {
             }
             take(state);
         } catch (Throwable ignored) {
-            // The launcher is closed or busy: the island just stays as it is.
+            // The launcher is closed or busy: the island just stays as it is, and looks for a launcher opened again.
+            IcecoreGameLink.failed();
         } finally {
             polling = false;
         }

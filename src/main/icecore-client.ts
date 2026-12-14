@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { existsSync } from 'node:fs';
+import { existsSync, rmSync } from 'node:fs';
 import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { join } from 'node:path';
@@ -246,6 +246,31 @@ function handleIslandBridge(request: IncomingMessage, response: ServerResponse, 
   return true;
 }
 
+// ---- The game link: one small server for as long as the launcher runs, its address kept in a file. A game started
+// before the launcher was closed and opened again finds the new launcher there, so the island never shows twice.
+type LinkRoute = (request: IncomingMessage, response: ServerResponse, token: string) => boolean;
+const linkRoutes: LinkRoute[] = [];
+let linkStarted = false;
+export const gameLinkFile = () => join(app.getPath('userData'), 'game-link.json');
+/** One more thing the game can ask the launcher through the link. */
+export function addGameLinkRoute(route: LinkRoute) { linkRoutes.push(route); }
+export async function startGameLink() {
+  if (linkStarted) return;
+  linkStarted = true;
+  const token = randomBytes(32).toString('hex');
+  const server = createServer((request, response) => {
+    if (handleIslandBridge(request, response, token)) return;
+    for (const route of linkRoutes) if (route(request, response, token)) return;
+    sendJson(response, 404, { error: 'Not found.' });
+  });
+  await new Promise<void>((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
+  const address = server.address();
+  if (!address || typeof address === 'string') return;
+  await writeFile(gameLinkFile(), JSON.stringify({ url: `http://127.0.0.1:${address.port}`, token }), { mode: 0o600 });
+  // A closed launcher leaves no address behind.
+  app.once('will-quit', () => { try { rmSync(gameLinkFile(), { force: true }); } catch { /* Left for the next launcher to replace. */ } });
+}
+
 let communityTagHandler: ((uuids: string[]) => Promise<Array<[string, string]>>) | undefined;
 
 export function setCommunityTagHandler(handler: (uuids: string[]) => Promise<Array<[string, string]>>) {
@@ -447,7 +472,7 @@ export async function prepareIcecoreForgeClient(loaderVersion: string, onSkinUpl
 
   return {
     url: baseUrl,
-    jvmArgs: [`-Dicecore.bridge=${baseUrl}`, `-Dicecore.bridgeToken=${bridgeToken}`],
+    jvmArgs: [`-Dicecore.bridge=${baseUrl}`, `-Dicecore.bridgeToken=${bridgeToken}`, `-Dicecore.link=${gameLinkFile()}`],
     close: () => { if (server.listening) server.close(); },
   };
 }
@@ -514,7 +539,7 @@ export async function prepareIcecoreFabricClient(version: string, loaderVersion:
 
   return {
     url: baseUrl,
-    jvmArgs: [`-Dicecore.bridge=${baseUrl}`, `-Dicecore.bridgeToken=${bridgeToken}`, `-Dfabric.addMods=${componentPath}`],
+    jvmArgs: [`-Dicecore.bridge=${baseUrl}`, `-Dicecore.bridgeToken=${bridgeToken}`, `-Dicecore.link=${gameLinkFile()}`, `-Dfabric.addMods=${componentPath}`],
     close: () => { if (server.listening) server.close(); },
   };
 }
@@ -607,7 +632,7 @@ export async function prepareIcecoreModernClient(
     throw new Error(`Could not start the ICECORE ${modernLoaderNames[loader]} bridge server.`);
   }
   const baseUrl = `http://127.0.0.1:${address.port}`;
-  const jvmArgs = [`-Dicecore.bridge=${baseUrl}`, `-Dicecore.bridgeToken=${bridgeToken}`];
+  const jvmArgs = [`-Dicecore.bridge=${baseUrl}`, `-Dicecore.bridgeToken=${bridgeToken}`, `-Dicecore.link=${gameLinkFile()}`];
   if (loader === 'fabric') jvmArgs.push(`-Dfabric.addMods=${componentPath}`);
   if (loader === 'neoforge' && !inModsFolder) jvmArgs.push(`-Dfml.modFolders=icecore_client%%${componentPath}`);
   jvmArgs.push(`-Dicecore.config=${configPath}`);

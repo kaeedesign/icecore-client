@@ -115,7 +115,7 @@ import { similarMods } from './similar-mods';
 import { addSavedServer, cleanAddress, listSavedServers, pingServer, removeSavedServer } from './servers';
 import { getVersionArt } from './version-art';
 import { getUpdateState, installUpdate, requireNewestVersion, startUpdates } from './updates';
-import { forgetIslandGame, islandInGame, setCommunityTagHandler, setIslandLook, setIslandMirror, setMenuHandlers, setScreenshotHandlers } from './icecore-client';
+import { forgetIslandGame, islandInGame, startGameLink, setCommunityTagHandler, setIslandLook, setIslandMirror, setMenuHandlers, setScreenshotHandlers } from './icecore-client';
 import { keptInTray, startTray, startedHidden, watchMainWindow } from './tray';
 import { javaFix, javaReport } from './java-doctor';
 import { watchSeen } from './clip-helpers';
@@ -293,6 +293,7 @@ function registerHandlers() {
   ipcMain.handle('island:hear', (_event, bytes: unknown) => islandHear(getMainWindow(), bytes));
   ipcMain.on('island:mirror', (_event, message: unknown) => setIslandMirror(message));
   ipcMain.on('island:look', (_event, look: unknown) => setIslandLook(look));
+  ipcMain.handle('island:away-now', () => islandInGame());
   // The island moves into the game while the game shows it, and comes back when it stops.
   // Said again every second too, so a reloaded window learns where the island is.
   let islandAway = false;
@@ -674,6 +675,7 @@ app.whenReady().then(async () => {
   if (imageUploadToken) await saveDiscordImageUploadToken(imageUploadToken);
   if (getSettings().shareStatus) startDiscordPresence();
   registerHandlers();
+  await startGameLink().catch((error: unknown) => console.warn('Game link:', error));
   await startClips(sendToRenderer).catch((error: unknown) => console.warn('Clips:', error));
   Menu.setApplicationMenu(null);
   createWindow();
