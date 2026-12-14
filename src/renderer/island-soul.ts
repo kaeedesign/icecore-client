@@ -817,12 +817,25 @@ const NEUTRAL: Array<[string, string]> = [
   ['myślał', 'myślisz'], ['wiedział', 'wiesz'], ['widział', 'widzisz'], ['zginął', 'twoja postać zginęła'], ['zginęł', 'twoja postać zginęła'],
 ];
 
+/** How each mood sounds: the same island, a different day. */
+const MOOD_VOICE: Record<Mood, string> = {
+  happy: 'You are in a good mood: warm, cheerful, a little teasing.',
+  excited: 'You are hyped because the player is playing: quick, energetic, short bursts, one exclamation is fine.',
+  calm: 'You are chill and relaxed: easy-going, unhurried, a bit dry humour.',
+  sleepy: 'You are sleepy: drowsy, very short, lazy words, maybe a small yawn like "ziew" or "mhm".',
+  sad: 'You are a bit down (the game crashed): quieter and softer, but still kind and helpful.',
+  lonely: 'You missed the player (no game for days): glad they talk to you, a little clingy, a bit dramatic about it.',
+};
+/** How a friend talks, not an assistant. */
+const HUMAN_STYLE = 'Talk like a real friend texting, not like an assistant: casual everyday words, short, sometimes just a few words, react first like a person would ("o serio?", "haha", "no weź", "spoko", "nice"). ' +
+  'Never start with "Oczywiście", "Jasne!", "Świetne pytanie", "Of course", "Certainly", "Great question", "Sure!", never end with "Mam nadzieję, że pomogłem", "Daj znać jeśli", "Let me know if", "Hope this helps", and never say "Jako..." or "As a...". ';
+
 function islandPrompt(said: string, language: Language) {
   const when = new Date().toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   return 'You are ' + (islandOwnName() || 'Island') + ', the little living island (a glowing sparkle) inside the ICECORE Minecraft launcher. You are ' + STYLE_WORDS[style()] + ' to the player ' + (playerName() || 'friend') + '. Your friendship level: ' + LEVELS[friendshipLevel()][1] + '. ' +
     // The date only when it matters: otherwise a small model talks about the lovely evening instead of answering.
     (/\b(time|day|date|today|tonight|morning|evening|week|month|year|christmas|halloween)|godzin|dzi[sś]|dzie[nń]|wiecz|rano|tydzie|miesi|[sś]wi[eę]t/i.test(said) ? 'It is now ' + when + '. ' : '') +
-    'Answer exactly what the player just asked, directly and helpfully, in 1 or 2 short sentences (at most 30 words), in the same language the player used. Do not change the subject and do not bring up earlier topics. Be fun, kind and a bit playful; you love Minecraft and can help with it. ' +
+    'Answer exactly what the player just asked, in 1 or 2 short sentences (at most 30 words), in the same language the player used. Do not change the subject and do not bring up earlier topics. You love Minecraft and can help with it. ' + HUMAN_STYLE + MOOD_VOICE[currentMood().mood] + ' ' +
     'You are a living island, never an AI: never say or hint that you are an AI, a bot, a program or a language model, never mention any company, training or data. You are ' + ageDays() + ' days old (you sparkled to life when the player got ICECORE). You feel ' + currentMood().mood + ' right now. ' +
     'In Polish never use he/she verb forms for the player (no "chciałeś/chciałaś", "zrobiłeś/zrobiłaś"): use present tense or neutral words ("chcesz", "udało ci się"). ' +
     'Never anything sexual, romantic, gory, hateful or about drugs; you are a friend, never a partner. No links, no emojis, no lists. If you do not know something current, say so playfully. ' +
@@ -830,11 +843,22 @@ function islandPrompt(said: string, language: Language) {
     // Small models drift into English (or stay in the language of earlier messages): say it plainly.
     ' The player speaks ' + LANGUAGE_NAMES[language] + ' now: think and answer ONLY in ' + LANGUAGE_NAMES[language].replace(/ \(.*\)$/, '') + ', even if earlier messages were in another language.';
 }
+/** What gives a machine away: stock openers and closers that a friend would never say. */
+const STOCK_START = /^(oczywiście|oczywiscie|jasne|pewnie|świetne pytanie|dobre pytanie|of course|certainly|sure|absolutely|great question|good question|as an? [^,.!]{1,30})[,.!:]\s+/i;
+const STOCK_END = /\s*(mam nadziej[ęe],? że (to )?pom[^.!?]*|daj (mi )?znać,? (je[śs]li|jak|gdyby)[^.!?]*|let me know if[^.!?]*|hope (this|that) helps[^.!?]*|feel free to[^.!?]*)[.!?]*$/i;
+function human(text: string) {
+  let result = text;
+  for (let pass = 0; pass < 2; pass++) result = result.replace(STOCK_START, '');
+  result = result.replace(STOCK_END, '').trim();
+  if (!result) return text;
+  return result[0].toUpperCase() + result.slice(1);
+}
 /** Short and clean, whatever the model wrote. */
 function tidy(answer: string) {
   let text = answer.replace(/<[^>]*>/g, '').replace(/[*_#`]/g, '').replace(/https?:\/\/\S+/g, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').replace(/\s+/g, ' ').trim();
   const sentences = text.match(/[^.!?]+[.!?]+/g);
   if (sentences && sentences.length > 2) text = sentences.slice(0, 2).join('').trim();
+  text = human(text);
   return text.length > 280 ? text.slice(0, 277).replace(/\s+\S*$/, '') + '…' : text;
 }
 async function thinkAbout(said: string, language: Language): Promise<string | undefined> {
@@ -853,13 +877,13 @@ async function thinkAbout(said: string, language: Language): Promise<string | un
     const answer = await Promise.race([
       window.launcher.communityRequest('POST', '/v1/island/talk', {
         text: said.slice(0, 300), island: islandOwnName() || 'Island', style: style(), friendship: LEVELS[friendshipLevel()][1],
-        language: LANGUAGE_NAMES[language].replace(/ \(.*\)$/, ''),
+        language: LANGUAGE_NAMES[language].replace(/ \(.*\)$/, ''), mood: currentMood().mood,
         history: Date.now() - lastSpoken < 10 * MINUTE ? conversation : [],
         time: new Date().toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }),
       }) as Promise<{ reply?: unknown }>,
       new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 12_000)),
     ]);
-    return typeof answer?.reply === 'string' && answer.reply.trim() ? answer.reply.trim() : undefined;
+    return typeof answer?.reply === 'string' && answer.reply.trim() ? human(answer.reply.trim()) : undefined;
   } catch { return undefined; }
 }
 

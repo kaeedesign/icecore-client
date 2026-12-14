@@ -9,3 +9,4 @@ Fixed: The island never switches your microphone on its own, even when it hears 
 Improved: The island understands speech much better: it listens with the large speech model first, and puts misheard commands right ("klip ujta" is "klipuj to")
 Fixed: Opening the launcher again while the game runs no longer shows two islands saying the same thing: the game finds the new launcher and keeps the island
 Added: Ask the island to play, pause or skip music ("włącz spotify", "zatrzymaj muzykę", "następna piosenka"); it opens Spotify first when it is closed
+Improved: The island talks more like a friend and less like an AI, and sounds different with its mood (hyped while you play, sleepy at night, down after a crash)
