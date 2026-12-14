@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.1.27",
+    "date": "2026-12-14",
+    "notes": [
+      {
+        "kind": "added",
+        "text": "Your Discord status has a Download button that opens icecore.app, so friends can get ICECORE Client in one click"
+      },
+      {
+        "kind": "added",
+        "text": "A small installer (ICECORE-Setup.exe) on icecore.app. It has the same window and choices, downloads the newest ICECORE Client, checks it and installs it. Windows warns about it less often over time"
+      }
+    ]
+  },
+  {
     "version": "1.1.26",
     "date": "2026-12-14",
     "notes": [
