@@ -104,6 +104,11 @@ export default {
     }
 
     if (pathname === '/download-file') return Response.redirect(`${UPDATES}/download`, 302);
+    // Short clip links (icecore.app/c/Ab3kP9xQ): the page and its oEmbed come from the Community server.
+    if (/^\/c\/[a-zA-Z2-9]{8}(\/oembed\.json)?$/.test(pathname) && method === 'GET') {
+      const answer = await fetch(UPDATES + pathname, { headers: { 'X-Forwarded-Host': new URL(request.url).host, 'User-Agent': request.headers.get('User-Agent') || '' } });
+      return new Response(answer.body, { status: answer.status, headers: answer.headers });
+    }
 
     // The site was in Polish for a day; old links still work.
     const OLD = { '/pobierz': '/download', '/funkcje': '/features', '/wyspa': '/island', '/tworcy': '/creators', '/wspolpraca': '/work-with-us' };

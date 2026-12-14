@@ -21,3 +21,4 @@ Added: The now-playing card can sit anywhere: drag it in Edit HUD
 Changed: The "just a music icon" card look is now four small bars in your accent colour that dance to the music and rest when it pauses
 Added: Edit HUD marks the middle of the screen. While you drag a mod, the map or the music card, guide lines appear, and it locks onto the middle when it comes close
 Changed: Copy link for Discord no longer saves another clip when you edited the clip. It shares the edited version and just copies the link, and copying the same clip again reuses its link
+Changed: Clip links for Discord are short now (icecore.app/c/...). The embed shows who made the clip and how long it is, and the clip page has a new look with Copy link and Download

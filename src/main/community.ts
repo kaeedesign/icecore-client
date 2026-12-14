@@ -245,8 +245,8 @@ export async function uploadCommunityClip(window: BrowserWindow, frames: Buffer[
 
 /** Turns an uploaded clip into a link whose page plays it inline in Discord, like Medal's. */
 export async function shareCommunityClip(window: BrowserWindow, file: string, title: string, size: { width: number; height: number; seconds: number }) {
-  const answer = await authorized(window, 'POST', '/v1/clips/share', { file, title, width: size.width, height: size.height, seconds: size.seconds }) as { url?: string };
-  if (typeof answer.url !== 'string' || !/^https:\/\/[^\s/]+\/clip\/[0-9a-f]{32}$/.test(answer.url)) throw new Error('The Community server sent an invalid answer.');
+  const answer = await authorized(window, 'POST', '/v1/clips/share', { file, title, width: size.width, height: size.height, seconds: size.seconds, short: true }) as { url?: string };
+  if (typeof answer.url !== 'string' || !/^https:\/\/[^\s/]+\/(clip\/[0-9a-f]{32}|c\/[a-zA-Z2-9]{8})$/.test(answer.url)) throw new Error('The Community server sent an invalid answer.');
   return answer.url;
 }
 
