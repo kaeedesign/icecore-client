@@ -488,7 +488,10 @@ export async function renderHostPage(root: HTMLElement, next: HostTools) {
 
   const loadName = async () => {
     try {
-      addressName = await request<{ name: string; domain: string | null }>('GET', '/v1/hosting/name');
+      const answer = await request<{ name: string; domain: string | null; dns?: boolean }>('GET', '/v1/hosting/name');
+      // Without working DNS the name would lead nowhere: friends use the address shown when the world is online.
+      if (!answer.domain || answer.dns === false) { nameField.hidden = true; return; }
+      addressName = answer;
       nameInput.value = addressName.name;
       nameDomain.textContent = `.${addressName.domain ?? 'icecore.gg'}`;
     } catch {
