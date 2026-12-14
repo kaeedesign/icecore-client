@@ -545,9 +545,16 @@ async function exportOne(id: unknown, value: unknown) {
   return { id: name, size };
 }
 
+/** Links already made this session, so copying the same clip again does not upload it again. */
+const sharedLinks = new Map<string, string>();
+
 /** Sends a clip to the Community server: smaller first when it is too big or too long for a post. */
 async function clipForCommunity(window: BrowserWindow, id: unknown) {
-  let file = clipPath(id);
+  return uploadForCommunity(window, clipPath(id), id);
+}
+
+async function uploadForCommunity(window: BrowserWindow, source: string, id: unknown) {
+  let file = source;
   const details = await clipDetails(file);
   const { size } = await stat(file);
   let temporary: string | undefined;
@@ -768,15 +775,35 @@ export async function startClips(send: (channel: string, value: unknown) => void
     return clipForCommunity(window, id);
   });
   // A link for Discord and other chats: uploaded like a Community clip, then shown on its own page with an embed.
-  ipcMain.handle('clips:share-link', async (event, id: unknown, title: unknown) => {
+  // An edited clip goes up from a temporary file: it never becomes another clip in the library.
+  // The same clip, edit and title again just copies the link it already has.
+  ipcMain.handle('clips:share-link', async (event, id: unknown, title: unknown, edit?: unknown) => {
     const window = BrowserWindow.fromWebContents(event.sender);
     if (!window) throw new Error('No window.');
-    const details = await clipDetails(clipPath(id));
-    const file = await clipForCommunity(window, id);
+    const source = clipPath(id);
     const name = typeof title === 'string' && title.trim() ? title.trim().slice(0, 100) : String(id).replace(/\.(webm|mp4)$/i, '');
-    const url = await shareCommunityClip(window, file, name, { width: details.width, height: details.height, seconds: Math.min(details.duration, 120) });
-    clipboard.writeText(url);
-    return url;
+    const { mtimeMs } = await stat(source);
+    const key = createHash('sha256').update(JSON.stringify([id, mtimeMs, name, edit ?? null])).digest('hex');
+    const known = sharedLinks.get(key);
+    if (known) { clipboard.writeText(known); return known; }
+    let file = source;
+    let temporary: string | undefined;
+    if (edit !== undefined && edit !== null) {
+      const original = await clipDetails(source);
+      temporary = join(app.getPath('temp'), `icecore-link-clip-${Date.now()}.mp4`);
+      await exportClip(source, temporary, checkEdit(edit, original), original, (ratio) => notify('clips:export-progress', { id, ratio: ratio * 0.4 }));
+      file = temporary;
+    }
+    try {
+      const details = await clipDetails(file);
+      const uploaded = await uploadForCommunity(window, file, id);
+      const url = await shareCommunityClip(window, uploaded, name, { width: details.width, height: details.height, seconds: Math.min(details.duration, 120) });
+      sharedLinks.set(key, url);
+      clipboard.writeText(url);
+      return url;
+    } finally {
+      if (temporary) await rm(temporary, { force: true }).catch(() => undefined);
+    }
   });
   ipcMain.handle('clips:microphones', () => microphoneNames().catch(() => []));
   ipcMain.handle('clips:sources', () => captureChoices());

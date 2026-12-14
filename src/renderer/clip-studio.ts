@@ -980,14 +980,18 @@ export async function openClipStudio(clip: ClipInfo, tools: StudioTools) {
     const stopProgress = window.launcher.onClipProgress((value) => { if (value.id === current.id) bar.style.width = `${Math.round(value.ratio * 100)}%`; });
     detach.push(stopProgress);
 
-    async function makeNew(overrides: Partial<State> = {}, wantedName = name.value) {
+    /** The edit as the exporter wants it. */
+    async function editFor(overrides: Partial<State> = {}) {
       const merged = { ...state, ...overrides };
       const overlay = await overlayPng(merged, details);
       const { texts: _texts, segments, ...edit } = merged;
       void _texts;
       const pieces = segments.length > 1 ? keptPieces(merged) : undefined;
       if (pieces && !pieces.length) throw new Error('Every part was removed.');
-      return window.launcher.exportClip(current.id, { ...edit, pieces, overlay, name: wantedName });
+      return { ...edit, pieces, overlay };
+    }
+    async function makeNew(overrides: Partial<State> = {}, wantedName = name.value) {
+      return window.launcher.exportClip(current.id, { ...(await editFor(overrides)), name: wantedName });
     }
     async function saveNew() {
       busy(true);
@@ -1011,14 +1015,12 @@ export async function openClipStudio(clip: ClipInfo, tools: StudioTools) {
     async function copyLink() {
       busy(true);
       try {
-        // The link shows the clip as edited here.
-        let id = current.id;
-        if (edited(state, details)) id = (await makeNew()).id;
-        const url = await window.launcher.shareClipLink(id, postTitle.value.trim() || name.value.trim() || current.name);
+        // The link shows the clip as edited here, without saving another clip.
+        const edit = edited(state, details) ? await editFor() : undefined;
+        const url = await window.launcher.shareClipLink(current.id, postTitle.value.trim() || name.value.trim() || current.name, edit);
         tools.toast('Link copied! Paste it into Discord with Ctrl+V.');
         linkButton.querySelector('span')!.textContent = 'Link copied ✓';
         linkButton.title = url;
-        if (id !== current.id) tools.changed();
       } catch (error) { tools.toast(errorText(error)); }
       busy(false);
     }

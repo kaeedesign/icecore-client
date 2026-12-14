@@ -80,7 +80,8 @@ export interface LauncherBridge {
   /** Sends the clip to the Community server; answers with its file name for a post. */
   uploadClipToCommunity(id: string): Promise<string>;
   /** Uploads a clip and copies a link that plays it inline in Discord (an embed like Medal's); answers with the link. */
-  shareClipLink(id: string, title: string): Promise<string>;
+  /** With an edit, the edited clip is shared from a temporary file and nothing is added to the library. */
+  shareClipLink(id: string, title: string, edit?: unknown): Promise<string>;
   /** Each separate sound track of a clip as its own file, for the editor to play with its own volume. */
   clipTrackFiles(id: string): Promise<Array<{ name: string; url: string; lag: number; silent: boolean }>>;
   clipMicrophones(): Promise<string[]>;

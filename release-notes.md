@@ -20,3 +20,4 @@ Added: The Lyrics & Music page looks like the rest of the settings and scrolls, 
 Added: The now-playing card can sit anywhere: drag it in Edit HUD
 Changed: The "just a music icon" card look is now four small bars in your accent colour that dance to the music and rest when it pauses
 Added: Edit HUD marks the middle of the screen. While you drag a mod, the map or the music card, guide lines appear, and it locks onto the middle when it comes close
+Changed: Copy link for Discord no longer saves another clip when you edited the clip. It shares the edited version and just copies the link, and copying the same clip again reuses its link
