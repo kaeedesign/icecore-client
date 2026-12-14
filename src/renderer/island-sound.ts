@@ -523,14 +523,6 @@ export function playClipSaved() {
   tone(audioContext, 1479.98, now + .14, { type: 'triangle', volume: .05, attack: .004, decay: .45 });
 }
 
-/** Little confetti "pops" for an achievement, quiet and bright. */
-export function playConfetti() {
-  const audioContext = audio('islandPop');
-  if (!audioContext) return;
-  const now = audioContext.currentTime + .02;
-  [1975.53, 2217.46, 2637.02, 2959.96].forEach((frequency, index) => tone(audioContext, frequency, now + index * .05 + Math.random() * .03, { volume: .018, attack: .002, decay: .25 }));
-}
-
 /**
  * Tiny crystal notes while the words are written, at the given times (milliseconds from now). Returns a function
  * that stops the ones still to come (when the island is skipped).

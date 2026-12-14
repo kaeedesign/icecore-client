@@ -5,7 +5,7 @@
 import { Film, Globe, ScrollText, Trophy, UserCheck, createElement, type IconNode } from 'lucide';
 import { faceOf } from './community';
 import { isDoNotDisturb } from './friends';
-import { playConfetti, playIslandChime, playIslandHover, playIslandPop, playIslandTyping, playPanelSwoosh } from './island-sound';
+import { playIslandChime, playIslandHover, playIslandPop, playIslandTyping, playPanelSwoosh } from './island-sound';
 
 /**
  * What the island's character (island-soul.ts) plugs in: its voice while writing, words to say first on a click,
@@ -328,7 +328,7 @@ async function play(event: IslandEvent) {
   content.classList.add('show');
   // Answers to the player are heard in the background too; everything else only while the launcher is in front.
   if (document.hasFocus() || event.asked) playIslandPop();
-  if (event.kind === 'achievement') { island.classList.add('shine'); confetti(); }
+  if (event.kind === 'achievement') island.classList.add('shine');
   await typeOut(row, () => !skipped);
 
   let left = event.duration ?? DURATION[event.kind];
@@ -379,28 +379,6 @@ async function drain() {
     await play(event);
   }
   busy = false;
-}
-
-/** Confetti bursting out of the island for an achievement. */
-function confetti() {
-  if (calm()) return;
-  if (document.hasFocus()) playConfetti();
-  const box = island.getBoundingClientRect();
-  const colours = ['#7dd3fc', '#f9a8d4', '#fde68a', '#86efac', '#c4b5fd', '#ffffff'];
-  for (let index = 0; index < 34; index++) {
-    const piece = make('i', 'island-confetti');
-    const angle = Math.PI * (.1 + Math.random() * .8);
-    const speed = 90 + Math.random() * 150;
-    piece.style.left = `${box.left + box.width * (.2 + Math.random() * .6)}px`;
-    piece.style.top = `${box.bottom - 6}px`;
-    piece.style.background = colours[index % colours.length];
-    piece.style.setProperty('--dx', `${Math.cos(angle) * speed * (Math.random() < .5 ? -1 : 1)}px`);
-    piece.style.setProperty('--dy', `${Math.sin(angle) * speed}px`);
-    piece.style.setProperty('--spin', `${Math.round((Math.random() - .5) * 900)}deg`);
-    piece.style.animationDelay = `${Math.random() * 120}ms`;
-    document.body.append(piece);
-    setTimeout(() => piece.remove(), 1800);
-  }
 }
 
 /** A slim progress bar in the resting island while something downloads; undefined takes it away. */

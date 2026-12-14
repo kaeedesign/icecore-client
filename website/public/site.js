@@ -130,7 +130,7 @@ class Island {
     this.content.replaceChildren(row); this.size(w, h);
     await wait(240); if (!alive()) return;
     this.content.classList.add('show');
-    if (ev.trophy) { this.node.classList.add('shine'); if (!still) confetti(this.node); }
+    if (ev.trophy) this.node.classList.add('shine');
     // Each letter comes up out of a soft blur just after the one before it.
     const lines = $$('.i-type', row);
     const total = lines.reduce((s, l) => s + l.textContent.length, 0);
@@ -150,18 +150,6 @@ class Island {
     await wait(260); if (!alive()) return;
     this.node.classList.remove('is-achievement');
     this.rest();
-  }
-}
-
-function confetti(node) {
-  const box = node.getBoundingClientRect();
-  const colors = ['#ffd166', '#8ff5b5', '#6fc3ff', '#ff8fc7', '#b794ff'];
-  for (let i = 0; i < 28; i++) {
-    const c = make('i', 'confetti');
-    const a = Math.random() * Math.PI;
-    c.style.cssText = `left:${box.left + box.width / 2}px;top:${box.top + box.height / 2}px;background:${colors[i % colors.length]};--x:${Math.cos(a) * (70 + Math.random() * 150)}px;--y:${Math.sin(a) * (30 + Math.random() * 110)}px;--rot:${Math.random() * 720}deg`;
-    document.body.append(c);
-    setTimeout(() => c.remove(), 1400);
   }
 }
 

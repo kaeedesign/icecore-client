@@ -3587,9 +3587,6 @@
     .island.busy .island-progress { display: none; }
     .island.has-progress:not(.busy) .island-idle-line, .island.has-progress:not(.busy) .soul-eyes { display: none; }
     .island.has-progress:not(.busy) .island-idle { position: absolute; left: 12px; top: 50%; translate: 0 -50%; }
-    /* Confetti for achievements. */
-    .island-confetti { position: fixed; z-index: 120; width: 6px; height: 9px; border-radius: 1px; pointer-events: none; animation: island-confetti 1.6s cubic-bezier(.2,.7,.4,1) forwards; }
-    @keyframes island-confetti { 0% { opacity: 1; translate: 0 0; rotate: 0deg; } 70% { opacity: 1; } 100% { opacity: 0; translate: var(--dx) calc(var(--dy) + 120px); rotate: var(--spin); } }
     /* Easter eggs. */
     .island.soul-creeper { background: #3f9b3a !important; border-color: #1f5f1c !important; }
     .island.soul-creeper .island-idle { filter: brightness(0); }
