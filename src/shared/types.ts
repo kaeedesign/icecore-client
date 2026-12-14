@@ -97,6 +97,8 @@ export interface LauncherBridge {
   /** What the island shows now, for the island in the game (the ICECORE mod draws the same). */
   /** Whether the game shows the island right now (asked, not waited for). */
   islandAwayNow(): Promise<boolean>;
+  /** Spotify asked out loud: opened first when it is not running. */
+  spotifyVoice(action: 'play' | 'pause' | 'next' | 'previous'): Promise<'done' | 'already' | 'opened' | 'none'>;
   islandMirror(message: IslandMirror): void;
   /** The island's colours and name, for the island in the game. */
   islandLook(look: { light: string; deep: string; name: string }): void;

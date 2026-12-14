@@ -68,6 +68,7 @@ const launcher: LauncherBridge = {
   },
   voiceSound: (bytes) => ipcRenderer.send('voice:sound', bytes),
   islandAwayNow: () => ipcRenderer.invoke('island:away-now'),
+  spotifyVoice: (action) => ipcRenderer.invoke('spotify:voice', action),
   islandMirror: (message) => ipcRenderer.send('island:mirror', message),
   islandLook: (look) => ipcRenderer.send('island:look', look),
   onIslandAway: (listener) => {

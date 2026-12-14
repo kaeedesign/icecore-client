@@ -81,6 +81,29 @@ export async function islandClip(polish: boolean): Promise<string> {
   return lines[result][polish ? 1 : 0];
 }
 
+/** Music: "włącz spotify", "zatrzymaj muzykę", "następna piosenka", "pause the music", "skip this song". */
+const MUSIC = /spotif|spotyf|muzyk|muzyczk|music|piosenk|song|utw[óo]r|track|kawa[łl]e?k|nut/;
+const MUSIC_PAUSE = /zatrzyma|stop|pauz|pause|wy[łl][ąa]cz|wstrzymaj|przesta[ńn]|turn off|cisz/;
+const MUSIC_NEXT = /nast[ęe]pn|next|skip|pomi[ńn]|przewi[ńn]|zmie[ńn]/;
+const MUSIC_BACK = /poprzedni|previous|wr[óo][ćc]|cofnij|go back|last song|last track/;
+const MUSIC_PLAY = /w[łl][ąa]cz|odpal|pu[śs][ćc]|zagraj|graj|play|start|resume|wzn[óo]w|open|otw[óo]rz|turn on/;
+/** Said alone, these are about the music too. */
+const MUSIC_ALONE = /^(pauza|pause|stop|wzn[óo]w|resume|skip|next|dalej|nast[ęe]pna|poprzednia)( to| it| this)?$/;
+
+async function islandMusic(text: string, polish: boolean): Promise<string | undefined> {
+  if (!(MUSIC.test(text) || MUSIC_ALONE.test(text)) || /\b(how|why|jak|dlaczego|czemu)\b/.test(text)) return undefined;
+  const action = MUSIC_NEXT.test(text) ? 'next' : MUSIC_BACK.test(text) ? 'previous' : MUSIC_PAUSE.test(text) ? 'pause' : MUSIC_PLAY.test(text) || /^(wzn[óo]w|resume)/.test(text) ? 'play' : undefined;
+  if (!action) return undefined;
+  const result = await window.launcher.spotifyVoice(action).catch(() => 'none' as const);
+  const lines = {
+    play: { done: ['Music on!', 'Włączone, miłego słuchania!'], already: ['It\'s already playing.', 'Już gra!'], opened: ['Opening Spotify. Press play there if it doesn\'t start by itself.', 'Otwieram Spotify. Jak samo nie ruszy, kliknij tam play.'], none: ['I couldn\'t open Spotify. Is it installed?', 'Nie udało się otworzyć Spotify. Masz je zainstalowane?'] },
+    pause: { done: ['Paused.', 'Zatrzymane.'], already: ['It\'s already paused.', 'Już jest zatrzymane.'], opened: ['Paused.', 'Zatrzymane.'], none: ['Nothing is playing on Spotify.', 'Na Spotify nic teraz nie gra.'] },
+    next: { done: ['Next song!', 'Następna piosenka!'], already: ['Next song!', 'Następna piosenka!'], opened: ['Opening Spotify first.', 'Najpierw otwieram Spotify.'], none: ['I couldn\'t reach Spotify.', 'Nie mogę dosięgnąć Spotify.'] },
+    previous: { done: ['Going back a song.', 'Wracam do poprzedniej.'], already: ['Going back a song.', 'Wracam do poprzedniej.'], opened: ['Opening Spotify first.', 'Najpierw otwieram Spotify.'], none: ['I couldn\'t reach Spotify.', 'Nie mogę dosięgnąć Spotify.'] },
+  } as const;
+  return lines[action][result][polish ? 1 : 0];
+}
+
 /** A question about how to do something is answered, not done. */
 const QUESTION = /^(how|why|what|where|when|can i|is it|jak|dlaczego|czemu|co |gdzie|kiedy|czy)\b/;
 
@@ -93,6 +116,8 @@ export async function islandAction(said: string, polish: boolean, working?: (tex
   // Heard with the words split wrong ("klip ujto", "zak lipuj") it is still a clip.
   const squashed = text.replace(/ /g, '');
   if (text && words <= 10 && (CLIP.test(text) || CLIP_SQUASHED.test(squashed)) && !/\b(how|jak)\b/.test(text)) return islandClip(polish);
+  // "Włącz spotify", "czy możesz zatrzymać muzykę": before the question check, a request too.
+  if (text && words <= 10) { const music = await islandMusic(text, polish); if (music) return music; }
   // Asked to fix something, or told the game or mods do not work: it tries by itself and says what it did.
   const broken = BROKEN.test(text) && ABOUT_GAME.test(text);
   const wantsFix = (FIX.test(text) || ASK_FIX.test(text)) && (FIX_WHAT.test(text) || ABOUT_GAME.test(text));

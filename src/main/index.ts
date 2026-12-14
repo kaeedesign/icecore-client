@@ -115,6 +115,7 @@ import { similarMods } from './similar-mods';
 import { addSavedServer, cleanAddress, listSavedServers, pingServer, removeSavedServer } from './servers';
 import { getVersionArt } from './version-art';
 import { getUpdateState, installUpdate, requireNewestVersion, startUpdates } from './updates';
+import { spotifyVoice } from './spotify';
 import { forgetIslandGame, islandInGame, startGameLink, setCommunityTagHandler, setIslandLook, setIslandMirror, setMenuHandlers, setScreenshotHandlers } from './icecore-client';
 import { keptInTray, startTray, startedHidden, watchMainWindow } from './tray';
 import { javaFix, javaReport } from './java-doctor';
@@ -294,6 +295,10 @@ function registerHandlers() {
   ipcMain.on('island:mirror', (_event, message: unknown) => setIslandMirror(message));
   ipcMain.on('island:look', (_event, look: unknown) => setIslandLook(look));
   ipcMain.handle('island:away-now', () => islandInGame());
+  ipcMain.handle('spotify:voice', (_event, action: unknown) => {
+    if (action !== 'play' && action !== 'pause' && action !== 'next' && action !== 'previous') throw new Error('Unknown Spotify action.');
+    return spotifyVoice(action);
+  });
   // The island moves into the game while the game shows it, and comes back when it stops.
   // Said again every second too, so a reloaded window learns where the island is.
   let islandAway = false;
