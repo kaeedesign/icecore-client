@@ -45,6 +45,8 @@ export async function gameActivity(): Promise<GameActivity | null> {
         activity.server = serverDisplayName(connecting[1].toLowerCase().replace(/\.$/, ''), Number(connecting[2]), saved);
         break;
       }
+      // Back in the menu after leaving a world.
+      if (line.includes('Stopping singleplayer server') || line.includes('Stopping server')) break;
       if (line.includes('Starting integrated minecraft server')) {
         activity.server = 'Singleplayer';
         break;

@@ -6,7 +6,20 @@ const reconnectDelayMs = 12_000;
 
 type PresenceState =
   | { kind: 'launcher'; startedAt: Date }
-  | { kind: 'minecraft'; instanceName: string; version: string; loader: LauncherSettings['loader']; imageUrl?: string; startedAt: Date };
+  | { kind: 'minecraft'; instanceName: string; version: string; loader: LauncherSettings['loader']; imageUrl?: string; server?: string; startedAt: Date };
+
+const loaderNames: Record<string, string> = { vanilla: 'Vanilla', fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge', quilt: 'Quilt' };
+
+function loaderName(loader: string) {
+  return loaderNames[loader] ?? loader.charAt(0).toUpperCase() + loader.slice(1);
+}
+
+/** "Playing on Hypixel", "Singleplayer" or "In the menu". */
+function where(server: string | undefined) {
+  if (!server) return 'In the menu';
+  if (server === 'Singleplayer') return 'Playing Singleplayer';
+  return `Playing on ${server}`;
+}
 
 // Shown under the status to other people (Discord hides them on your own profile).
 const buttons = [{ label: 'Download', url: 'https://icecore.app' }];
@@ -22,8 +35,8 @@ function makeActivity(): SetActivity {
     return {
       name: desiredPresence.instanceName,
       type: 0,
-      details: `Minecraft ${desiredPresence.version}`,
-      state: desiredPresence.loader,
+      details: where(desiredPresence.server),
+      state: `Minecraft ${desiredPresence.version} · ${loaderName(desiredPresence.loader)}`,
       startTimestamp: desiredPresence.startedAt,
       buttons,
       ...(desiredPresence.imageUrl ? { largeImageKey: desiredPresence.imageUrl, largeImageText: desiredPresence.instanceName } : {}),
@@ -87,6 +100,13 @@ export function setLauncherPresence() {
 
 export function setMinecraftPresence(instanceName: string, version: string, loader: LauncherSettings['loader'], imageUrl?: string) {
   desiredPresence = { kind: 'minecraft', instanceName, version, loader, imageUrl, startedAt: new Date() };
+  if (client) void publishPresence(client);
+}
+
+/** The server the game is on now; only a change is sent to Discord. */
+export function setMinecraftServer(server: string | undefined) {
+  if (desiredPresence.kind !== 'minecraft' || desiredPresence.server === server) return;
+  desiredPresence = { ...desiredPresence, server };
   if (client) void publishPresence(client);
 }
 

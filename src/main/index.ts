@@ -7,7 +7,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { release, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { setLauncherPresence, setMinecraftPresence, startDiscordPresence, stopDiscordPresence } from './discord-presence';
+import { setLauncherPresence, setMinecraftPresence, setMinecraftServer, startDiscordPresence, stopDiscordPresence } from './discord-presence';
 import { gameActivity, setGamePlaying } from './game-activity';
 import { addPluginFiles, engineChoices, installPlugin, isEngine, listPlugins, removePlugin, searchPlugins, togglePlugin } from './server-engines';
 import { allowPlayers, hostingDownload, hostingCommand, hostingLog, hostingState, kickPlayer, restartHosting, serverFolderFor, setHostingHandlers, shutdownHosting, startHosting, stopHosting, type HostOptions, type HostPlayer } from './hosting';
@@ -144,13 +144,29 @@ function getMainWindow() {
   return mainWindow;
 }
 
+// The server the player is on, for the Discord status.
+let serverWatch: NodeJS.Timeout | undefined;
+
+function startServerWatch() {
+  stopServerWatch();
+  const check = () => { void gameActivity().then((activity) => { if (activity) setMinecraftServer(activity.server); }).catch(() => undefined); };
+  serverWatch = setInterval(check, 10_000);
+  serverWatch.unref();
+  check();
+}
+
+function stopServerWatch() {
+  if (serverWatch) clearInterval(serverWatch);
+  serverWatch = undefined;
+}
+
 function launchMinecraft() {
   requireNewestVersion();
   const owner = getMainWindow();
   return launchSelectedVersion(
     owner,
     (message) => sendToRenderer('game:progress', message),
-    (code) => { setLauncherPresence(); setGamePlaying(undefined); clipsGameStopped(); launcherYields(false); sendToRenderer('game:exit', code); },
+    (code) => { stopServerWatch(); setLauncherPresence(); setGamePlaying(undefined); clipsGameStopped(); launcherYields(false); sendToRenderer('game:exit', code); },
     (message) => sendToRenderer('game:error', message),
     (version, loader, instanceId, elapsedMs) => sendToRenderer('game:playtime', { version, loader, instanceId, elapsedMs }),
     (version, loader) => {
@@ -162,6 +178,7 @@ function launchMinecraft() {
       try {
         setGamePlaying({ version, loader, folder: getInstanceFolder(version, loader, profileId), started: Date.now() });
         clipsGameStarted(getInstanceFolder(version, loader, profileId), profile?.name ?? `Minecraft ${version}`);
+        startServerWatch();
       } catch {
         setGamePlaying(undefined);
       }
