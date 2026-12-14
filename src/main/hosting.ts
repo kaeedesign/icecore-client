@@ -427,7 +427,7 @@ export async function startHosting(options: HostOptions) {
     update({ step: 'Preparing the world' });
     await hostIntoServer(world, options.host);
     await linkWorld(folder, world);
-    if (engineInfo(engine).plugins) await linkDimensions(folder, world);
+    if (engineInfo(engine).plugins) await linkDimensions(folder, world, engine);
     else await unlinkDimensions(folder);
     await writeProperties(folder, world, { ...options, port });
     await writeFile(join(folder, 'eula.txt'), `# Accepted in ICECORE Client on ${new Date().toISOString()}\neula=true\n`);

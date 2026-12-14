@@ -90,7 +90,8 @@ export async function prepareEngine(engine: Exclude<Engine, 'mods'>, folder: str
       // Older builds of the same software are not needed any more.
       for (const old of await readdir(folder)) if (old !== name && old.startsWith(`${engine}-`) && old.endsWith('.jar')) await rm(join(folder, old), { force: true });
     }
-    return ['-jar', jar, 'nogui'];
+    // Paper asks for 30 seconds before it updates a world's folders; the world is the player's own, so no wait.
+    return [...(['paper', 'purpur', 'folia'].includes(engine) ? ['-Dpaper.disableMigrationDelay=true'] : []), '-jar', jar, 'nogui'];
   };
   switch (engine) {
     case 'vanilla': {
@@ -140,31 +141,62 @@ export async function prepareEngine(engine: Exclude<Engine, 'mods'>, folder: str
   }
 }
 
-// ---- Plugin servers keep the Nether and the End in their own folders (world_nether, world_the_end). They are
-// linked to the dimensions inside the player's world, so nothing is moved out of it and singleplayer sees every change.
+// ---- Plugin servers can keep the Nether and the End in their own folders (world_nether, world_the_end) and move
+// them out of the world on the first start. Those folders are linked to the dimensions inside the player's world
+// instead, so nothing leaves it and singleplayer sees every change.
+//  - Worlds before 26 keep them in world/DIM-1 and world/DIM1.
+//  - From 26 on they are in world/dimensions/minecraft/the_nether and the_end, and the seed is in
+//    data/minecraft/world_gen_settings.dat. Paper (and Purpur, Folia) then keep everything in the world itself and
+//    would import and delete world_nether, so for them those folders are put aside instead.
 
-const DIMENSIONS: Array<[string, string]> = [['world_nether', 'DIM-1'], ['world_the_end', 'DIM1']];
+const SIDES: Array<{ side: string; old: string; id: string }> = [
+  { side: 'world_nether', old: 'DIM-1', id: 'the_nether' },
+  { side: 'world_the_end', old: 'DIM1', id: 'the_end' },
+];
+const linkKind = process.platform === 'win32' ? 'junction' : 'dir';
+const isLink = async (path: string) => Boolean((await lstat(path).catch(() => undefined))?.isSymbolicLink());
 
-export async function linkDimensions(folder: string, world: string) {
-  for (const [side, dimension] of DIMENSIONS) {
+async function placeLink(link: string, target: string) {
+  const info = await lstat(link).catch(() => undefined);
+  if (info?.isSymbolicLink()) await rm(link);
+  // A real folder here is from an earlier run without links: kept under another name, never deleted.
+  else if (info) await rename(link, `${link}-old-${Date.now()}`);
+  await mkdir(resolve(link, '..'), { recursive: true });
+  await mkdir(target, { recursive: true });
+  await symlink(resolve(target), link, linkKind);
+}
+
+export async function linkDimensions(folder: string, world: string, engine: Engine) {
+  await unlinkDimensions(folder);
+  const modern = existsSync(join(world, 'dimensions', 'minecraft'));
+  if (modern && ['paper', 'purpur', 'folia'].includes(engine)) {
+    for (const { side } of SIDES) {
+      if (existsSync(join(folder, side))) await rename(join(folder, side), join(folder, `${side}-put-aside-${Date.now()}`));
+    }
+    return;
+  }
+  for (const { side, old, id } of SIDES) {
     const sideFolder = join(folder, side);
-    const link = join(sideFolder, dimension);
-    await mkdir(sideFolder, { recursive: true });
-    await mkdir(join(world, dimension), { recursive: true });
-    const info = await lstat(link).catch(() => undefined);
-    if (info?.isSymbolicLink()) await rm(link);
-    // A real folder here is from an earlier run without links: kept under another name, never deleted.
-    else if (info) await rename(link, join(sideFolder, `${dimension}-old-${Date.now()}`));
-    await symlink(resolve(world, dimension), link, process.platform === 'win32' ? 'junction' : 'dir');
+    if (modern) {
+      await placeLink(join(sideFolder, 'dimensions', 'minecraft', id), join(world, 'dimensions', 'minecraft', id));
+      const settings = join('data', 'minecraft', 'world_gen_settings.dat');
+      if (!existsSync(join(sideFolder, settings)) && existsSync(join(world, settings))) {
+        await mkdir(join(sideFolder, 'data', 'minecraft'), { recursive: true });
+        await copyFile(join(world, settings), join(sideFolder, settings));
+      }
+    } else {
+      await placeLink(join(sideFolder, old), join(world, old));
+    }
     // Same seed and settings as the main world, as the server would copy when it moves the folder itself.
     if (!existsSync(join(sideFolder, 'level.dat'))) await copyFile(join(world, 'level.dat'), join(sideFolder, 'level.dat')).catch(() => undefined);
   }
 }
 
 export async function unlinkDimensions(folder: string) {
-  for (const [side, dimension] of DIMENSIONS) {
-    const link = join(folder, side, dimension);
-    if ((await lstat(link).catch(() => undefined))?.isSymbolicLink()) await rm(link).catch(() => undefined);
+  for (const { side, old, id } of SIDES) {
+    for (const link of [join(folder, side, old), join(folder, side, 'dimensions', 'minecraft', id)]) {
+      if (await isLink(link)) await rm(link).catch(() => undefined);
+    }
   }
 }
 
