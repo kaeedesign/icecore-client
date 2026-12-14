@@ -27,10 +27,11 @@ public final class IcecoreFabricHudEditor extends Screen {
         float widgetHeight = IcecoreLyricsRenderer.widgetHeight() * scale;
         float[] position = IcecoreLyricsRenderer.widgetPosition(width, height);
         if (dragging && Mouse.isButtonDown(0)) {
-            position = new float[] {mouseX - dragOffsetX, mouseY - dragOffsetY};
+            position = IcecoreHud.snap(mouseX - dragOffsetX, mouseY - dragOffsetY, widgetWidth, widgetHeight, width, height);
         } else if (dragging) {
             dragging = false;
-            IcecoreLyricsStyle.place(mouseX - dragOffsetX, mouseY - dragOffsetY, widgetWidth, widgetHeight, width, height);
+            float[] at = IcecoreHud.snap(mouseX - dragOffsetX, mouseY - dragOffsetY, widgetWidth, widgetHeight, width, height);
+            IcecoreLyricsStyle.place(at[0], at[1], widgetWidth, widgetHeight, width, height);
             IcecoreLyricsStyle.save();
             position = IcecoreLyricsRenderer.widgetPosition(width, height);
         }

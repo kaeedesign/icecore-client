@@ -40,7 +40,7 @@ public final class IcecoreHudEditor extends Screen {
         IcecoreHud.renderEditor(IcecoreCanvas.of(graphics), width, height, mouseX, mouseY);
         float guiScale = (float) minecraft.getWindow().getGuiScale();
         float scale = IcecoreLyricsStyle.widgetScale;
-        float[] position = dragging ? new float[] {mouseX - dragOffsetX, mouseY - dragOffsetY} : IcecoreLyricsRenderer.widgetPosition(width, height);
+        float[] position = dragging ? IcecoreHud.snap(mouseX - dragOffsetX, mouseY - dragOffsetY, IcecoreLyricsRenderer.widgetWidth() * scale, IcecoreLyricsRenderer.widgetHeight() * scale, width, height) : IcecoreLyricsRenderer.widgetPosition(width, height);
         if (IcecoreLyricsStyle.widget != 0) {
             IcecoreHudLayer.widget(position[0], position[1], guiScale, (surface, x, y, w, h) -> surface.draw(graphics, x, y, w, h, 1.0F));
             if (!dragging) IcecoreHud.cross(IcecoreCanvas.of(graphics), mouseX, mouseY, position[0], position[1], IcecoreLyricsRenderer.widgetWidth() * scale, width);
@@ -83,7 +83,8 @@ public final class IcecoreHudEditor extends Screen {
         if (!dragging) return super.mouseReleased(event);
         dragging = false;
         float scale = IcecoreLyricsStyle.widgetScale;
-                        IcecoreLyricsStyle.place((float) (event.x() - dragOffsetX), (float) (event.y() - dragOffsetY), IcecoreLyricsRenderer.widgetWidth() * scale, IcecoreLyricsRenderer.widgetHeight() * scale, width, height);
+        float[] at = IcecoreHud.snap((float) (event.x() - dragOffsetX), (float) (event.y() - dragOffsetY), IcecoreLyricsRenderer.widgetWidth() * scale, IcecoreLyricsRenderer.widgetHeight() * scale, width, height);
+        IcecoreLyricsStyle.place(at[0], at[1], IcecoreLyricsRenderer.widgetWidth() * scale, IcecoreLyricsRenderer.widgetHeight() * scale, width, height);
         IcecoreLyricsStyle.save();
         return true;
     }

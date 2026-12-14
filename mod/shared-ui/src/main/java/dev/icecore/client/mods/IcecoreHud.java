@@ -912,6 +912,42 @@ public final class IcecoreHud {
     private static float grabX, grabY;
     private static IcecoreMaps.Element draggedMap;
     private static final float CROSS = 9.0F;
+    /** How close (GUI pixels) the middle of a box has to come to the middle of the screen to lock onto it. */
+    private static final float SNAP = 6.0F;
+    private static long movingUntil, lockedXUntil, lockedYUntil;
+
+    /**
+     * Locks a box being dragged onto the middle of the screen when its middle comes close, and lights the guide lines.
+     * Returns the new top-left corner.
+     */
+    public static float[] snap(float left, float top, float boxWidth, float boxHeight, int width, int height) {
+        long now = System.currentTimeMillis();
+        movingUntil = now + 120L;
+        float middleX = width / 2.0F - boxWidth / 2.0F;
+        float middleY = height / 2.0F - boxHeight / 2.0F;
+        if (Math.abs(left - middleX) < SNAP) { left = middleX; lockedXUntil = now + 120L; }
+        if (Math.abs(top - middleY) < SNAP) { top = middleY; lockedYUntil = now + 120L; }
+        return new float[] {left, top};
+    }
+
+    /** The middle of the screen: a small mark always, faint lines while something moves, bright ones when it locks on. */
+    private static void guides(Canvas canvas, int width, int height) {
+        long now = System.currentTimeMillis();
+        int cx = width / 2, cy = height / 2;
+        canvas.begin(0.0F, 0.0F, 1.0F);
+        if (now < movingUntil) {
+            int faint = 0x3355C8EF, bright = 0xD08BE4FF;
+            canvas.rect(cx, 0, cx + 1, height, now < lockedXUntil ? bright : faint);
+            canvas.rect(0, cy, width, cy + 1, now < lockedYUntil ? bright : faint);
+        }
+        int mark = 0xB08BE4FF;
+        canvas.rect(cx - 5, cy, cx - 1, cy + 1, mark);
+        canvas.rect(cx + 2, cy, cx + 6, cy + 1, mark);
+        canvas.rect(cx, cy - 5, cx + 1, cy - 1, mark);
+        canvas.rect(cx, cy + 2, cx + 1, cy + 6, mark);
+        canvas.rect(cx, cy, cx + 1, cy + 1, 0xFFFFFFFF);
+        canvas.end();
+    }
 
     /** The corner of the X that removes something, kept on the screen. */
     private static float crossX(float left, float width, int screenWidth) {
@@ -942,7 +978,10 @@ public final class IcecoreHud {
 
     private static void editMaps(Canvas canvas, int width, int height, int mouseX, int mouseY) {
         double guiScale = game.guiScale();
-        if (draggedMap != null) IcecoreMaps.move(draggedMap, mouseX - grabX, mouseY - grabY, width, height, guiScale);
+        if (draggedMap != null) {
+            float[] at = snap(mouseX - grabX, mouseY - grabY, draggedMap.width, draggedMap.height, width, height);
+            IcecoreMaps.move(draggedMap, at[0], at[1], width, height, guiScale);
+        }
         for (IcecoreMaps.Element map : IcecoreMaps.visible(width, height, guiScale)) {
             boolean over = map == draggedMap || inside(map, mouseX, mouseY);
             canvas.begin(map.x, map.y, 1.0F);
@@ -991,6 +1030,7 @@ public final class IcecoreHud {
     }
 
     public static void renderEditor(Canvas canvas, int width, int height, int mouseX, int mouseY) {
+        guides(canvas, width, height);
         if (!ready) return;
         editMaps(canvas, width, height, mouseX, mouseY);
         IcecoreMods.Mod hovered = dragged != null ? dragged : find(canvas, mouseX, mouseY, width, height);
@@ -1013,11 +1053,10 @@ public final class IcecoreHud {
     private static void drag(IcecoreMods.Mod mod, int width, int height, int mouseX, int mouseY) {
         float freeX = width - size[0] * mod.scale;
         float freeY = height - size[1] * mod.scale;
-        float left = mouseX - grabX;
-        float top = mouseY - grabY;
-        // Catches the middle of the screen so mods line up easily.
-        if (Math.abs(left - freeX / 2.0F) < 4.0F) left = freeX / 2.0F;
-        if (Math.abs(top - freeY / 2.0F) < 4.0F) top = freeY / 2.0F;
+        // Locks onto the middle of the screen so mods line up easily.
+        float[] at = snap(mouseX - grabX, mouseY - grabY, size[0] * mod.scale, size[1] * mod.scale, width, height);
+        float left = at[0];
+        float top = at[1];
         mod.x = freeX <= 0.0F ? 0.0F : Math.max(0.0F, Math.min(1.0F, left / freeX));
         mod.y = freeY <= 0.0F ? 0.0F : Math.max(0.0F, Math.min(1.0F, top / freeY));
     }
