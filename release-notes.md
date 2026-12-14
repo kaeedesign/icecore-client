@@ -18,3 +18,4 @@ Added: Mod settings are split into sections, and the mods list has a new Visual 
 Added: More look options for every HUD element: background colour and opacity, rounded corners, space around, text opacity and alignment
 Added: The Lyrics & Music page looks like the rest of the settings and scrolls, with many new options: lyrics opacity and colours, height of on-screen lyrics, card look (card, compact, text only, cover only or just a music icon), width, opacity, background, border, corners, colours and what the card shows
 Added: The now-playing card can sit anywhere: drag it in Edit HUD
+Changed: The "just a music icon" card look is now four small bars in your accent colour that dance to the music and rest when it pauses

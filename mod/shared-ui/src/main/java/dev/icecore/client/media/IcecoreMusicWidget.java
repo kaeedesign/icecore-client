@@ -138,17 +138,32 @@ public final class IcecoreMusicWidget {
         return new int[] {0xFFA5EAFF, 0xFF55B8F5};
     }
 
-    /** A note that bobs while the music plays. */
+    /** Resting heights of the equalizer bars, used while paused. */
+    private static final float[] REST = {0.45F, 0.75F, 0.55F, 0.35F};
+    private static final double[] SPEED = {1.0 / 170.0, 1.0 / 130.0, 1.0 / 210.0, 1.0 / 150.0};
+    private static final double[] PHASE = {0.0, 1.9, 3.7, 5.1};
+
+    /** Four rounded equalizer bars in the accent gradient: they dance while music plays and rest when it pauses. */
     private static void icon(float cx, float cy, float scale, float opacity) {
         int[] colors = accent();
-        int color = withAlpha(colors[1], opacity);
-        float bob = IcecoreMedia.playing() ? (float) Math.sin(System.currentTimeMillis() / 260.0) * 1.0F * scale : 0.0F;
-        cy += bob;
-        float head = 3.4F * scale;
-        float stemX = cx + 1.6F * scale;
-        IcecoreMenuTheme.circle(cx - 0.6F * scale, cy + 4.2F * scale, head, color);
-        IcecoreMenuTheme.roundedRect(stemX + head - 1.0F * scale - 1.4F * scale, cy - 7.0F * scale, stemX + head - 1.0F * scale, cy + 4.4F * scale, 0.6F * scale, color);
-        IcecoreMenuTheme.segment(stemX + head - 1.7F * scale, cy - 6.6F * scale, stemX + head + 3.4F * scale, cy - 3.4F * scale, 1.5F * scale, color);
+        boolean playing = IcecoreMedia.playing();
+        float fade = playing ? 1.0F : 0.7F;
+        int top = withAlpha(colors[0], opacity * fade);
+        int bottom = withAlpha(colors[1], opacity * fade);
+        float barW = 2.6F * scale, gap = 1.8F * scale;
+        float left = cx - (4 * barW + 3 * gap) / 2.0F;
+        float lowest = 3.2F * scale, tallest = 13.0F * scale;
+        long now = System.currentTimeMillis();
+        for (int i = 0; i < 4; i++) {
+            float part = REST[i];
+            if (playing) {
+                double wave = 0.6 * Math.sin(now * SPEED[i] + PHASE[i]) + 0.4 * Math.sin(now * SPEED[(i + 2) % 4] * 1.7 + PHASE[3 - i]);
+                part = (float) (0.55 + 0.45 * wave);
+            }
+            float h = lowest + (tallest - lowest) * Math.max(0.0F, Math.min(1.0F, part));
+            float x = left + i * (barW + gap);
+            IcecoreMenuTheme.gradientRect(x, cy - h / 2.0F, x + barW, cy + h / 2.0F, barW / 2.0F, top, bottom, true);
+        }
     }
 
     private static void names(String title, String artist, float textX, float y, float titleY, float artistY, float textWidth, float scale, boolean compact, float opacity) {
