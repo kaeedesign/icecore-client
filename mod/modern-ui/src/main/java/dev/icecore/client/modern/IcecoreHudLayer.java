@@ -55,7 +55,7 @@ public final class IcecoreHudLayer {
                 boolean live = note.leftAt == 0L;
                 String key = "note" + note.id;
                 // Old lines hardly change, so they are rarely painted again.
-                surface.updateInBackground(-STACK_W / 2.0F, -NOTE_H / 2.0F, STACK_W, NOTE_H, sharpness(surface, spot[2], guiScale, live ? 5.0F : 4.0F), live ? LYRICS_MS : 2000L, key, () -> IcecoreLyricsRenderer.renderNote(note, 1.0F));
+                surface.updateInBackground(-STACK_W / 2.0F, -NOTE_H / 2.0F, STACK_W, NOTE_H, sharpness(surface, spot[2], guiScale, live ? NOTE_MAX[IcecoreLyricsStyle.quality] : NOTE_MAX[IcecoreLyricsStyle.quality] - 1.0F), live ? LYRICS_MS : 2000L, key, () -> IcecoreLyricsRenderer.renderNote(note, 1.0F));
                 if (!surface.shows(key)) continue;
                 surface.opacity = note.alpha(now) * IcecoreLyricsStyle.opacity;
                 blitter.blit(surface, spot[0], spot[1], spot[2], spot[3]);
@@ -66,11 +66,14 @@ public final class IcecoreHudLayer {
         float[] spot = project(width, height, view, anchor[0], anchor[1], anchor[2], STACK_H);
         if (spot == null) return;
         if (worldSurface == null) worldSurface = new IcecoreSurface("lyrics_world", true);
-        worldSurface.updateInBackground(-STACK_W / 2.0F, -STACK_H / 2.0F, STACK_W, STACK_H, sharpness(worldSurface, spot[2], guiScale, 6.0F), LYRICS_MS, "", IcecoreLyricsRenderer::drawWorldStack);
+        worldSurface.updateInBackground(-STACK_W / 2.0F, -STACK_H / 2.0F, STACK_W, STACK_H, sharpness(worldSurface, spot[2], guiScale, WORLD_MAX[IcecoreLyricsStyle.quality]), LYRICS_MS, "", IcecoreLyricsRenderer::drawWorldStack);
         blitter.blit(worldSurface, spot[0], spot[1], spot[2], spot[3]);
     }
 
-    private static final float[] SHARPNESS = {1.5F, 2.0F, 3.0F, 4.0F, 5.0F, 6.0F};
+    private static final float[] SHARPNESS = {1.5F, 2.0F, 3.0F, 4.0F, 5.0F, 6.0F, 7.0F, 8.0F, 10.0F};
+    /** Most pixels per lyric pixel for Normal, High and Ultra: more is sharper up close and costs more to paint. */
+    private static final float[] WORLD_MAX = {6.0F, 8.0F, 10.0F};
+    private static final float[] NOTE_MAX = {5.0F, 7.0F, 9.0F};
 
     /** Pixels to paint per lyric pixel: at least as many as the picture covers on the screen, so it is never blown up. */
     private static float sharpness(IcecoreSurface surface, float guiWidth, float guiScale, float maximum) {

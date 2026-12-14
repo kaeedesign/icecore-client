@@ -18,7 +18,13 @@ public final class IcecoreLyricsStyle {
     public static final int OWN_PLACE = 5;
     public static final String[] LOOKS = {"Card", "Compact", "Text only", "Cover only", "Music icon"};
     public static final String[] ACCENTS = {"Like the lyrics", "Ice", "Album cover", "Your colour"};
-    public static final String[] PRESETS = {"Frost", "Aurora", "Album", "Karaoke", "Minimal"};
+    public static final String[] PRESETS = {"Frost", "Aurora", "Album", "Karaoke", "Minimal", "Crisp"};
+    public static final String[] SHADOWS = {"Off", "Soft", "Sharp"};
+    public static final String[] BACKDROPS = {"Off", "Behind the line", "Behind all lines", "Full width"};
+    public static final String[] ALIGNS = {"Centre", "Left", "Right"};
+    public static final String[] CASES = {"As written", "UPPERCASE", "lowercase"};
+    public static final String[] GLOW_COLORS = {"Like the text", "Your colour"};
+    public static final String[] QUALITIES = {"Normal", "High", "Ultra"};
 
     public static boolean enabled = true;
     public static int placement;
@@ -38,6 +44,35 @@ public final class IcecoreLyricsStyle {
     /** Lyrics: how see-through they are, and how high above the bottom of the screen they sit when on the screen. */
     public static float opacity = 1.0F;
     public static float screenLift = 72.0F;
+    /** Text: letter and line spacing, case, alignment and the lines around the sung one. */
+    public static float letterSpacing;
+    public static float lineSpacing = 1.0F;
+    public static int textCase;
+    public static int align;
+    public static float contextSize = 0.66F;
+    public static float contextOpacity = 0.42F;
+    public static int contextColor = 0xFFEDF6FF;
+    public static boolean ownContextColor;
+    /** Effects around the letters. */
+    public static int shadow = 1;
+    public static int shadowColor = 0xFF020812;
+    public static float shadowOpacity = 0.55F;
+    public static boolean outline;
+    public static int outlineColor = 0xFF000000;
+    public static float outlineWidth = 1.0F;
+    public static float glowStrength = 1.0F;
+    public static int glowSource;
+    public static int glowColor = 0xFF55C8EF;
+    /** A box behind the lyrics. */
+    public static int backdrop;
+    public static int backdropColor = 0xFF0A1624;
+    public static float backdropOpacity = 0.6F;
+    public static float backdropRound = 1.0F;
+    public static float backdropPadding = 1.0F;
+    public static boolean backdropBorder;
+    public static int backdropBorderColor = 0xFF55C8EF;
+    /** How many pixels the lyrics in the world are painted with: more is sharper and costs more. */
+    public static int quality = 1;
     /** The now-playing card. */
     public static int look;
     public static float widgetX, widgetY = 1.0F;
@@ -91,6 +126,31 @@ public final class IcecoreLyricsStyle {
         colorB = color(values, "colorB", colorB);
         opacity = number(values, "opacity", opacity, 0.1F, 1.0F);
         screenLift = number(values, "screenLift", screenLift, 0.0F, 400.0F);
+        letterSpacing = number(values, "letterSpacing", letterSpacing, -1.0F, 6.0F);
+        lineSpacing = number(values, "lineSpacing", lineSpacing, 0.8F, 1.8F);
+        textCase = index(values, "textCase", CASES.length, textCase);
+        align = index(values, "align", ALIGNS.length, align);
+        contextSize = number(values, "contextSize", contextSize, 0.4F, 1.0F);
+        contextOpacity = number(values, "contextOpacity", contextOpacity, 0.0F, 1.0F);
+        contextColor = color(values, "contextColor", contextColor);
+        ownContextColor = Boolean.parseBoolean(values.getProperty("ownContextColor", Boolean.toString(ownContextColor)));
+        shadow = index(values, "shadow", SHADOWS.length, shadow);
+        shadowColor = color(values, "shadowColor", shadowColor);
+        shadowOpacity = number(values, "shadowOpacity", shadowOpacity, 0.0F, 1.0F);
+        outline = Boolean.parseBoolean(values.getProperty("outline", Boolean.toString(outline)));
+        outlineColor = color(values, "outlineColor", outlineColor);
+        outlineWidth = number(values, "outlineWidth", outlineWidth, 0.5F, 3.0F);
+        glowStrength = number(values, "glowStrength", glowStrength, 0.2F, 3.0F);
+        glowSource = index(values, "glowSource", GLOW_COLORS.length, glowSource);
+        glowColor = color(values, "glowColor", glowColor);
+        backdrop = index(values, "backdrop", BACKDROPS.length, backdrop);
+        backdropColor = color(values, "backdropColor", backdropColor);
+        backdropOpacity = number(values, "backdropOpacity", backdropOpacity, 0.0F, 1.0F);
+        backdropRound = number(values, "backdropRound", backdropRound, 0.0F, 2.0F);
+        backdropPadding = number(values, "backdropPadding", backdropPadding, 0.0F, 3.0F);
+        backdropBorder = Boolean.parseBoolean(values.getProperty("backdropBorder", Boolean.toString(backdropBorder)));
+        backdropBorderColor = color(values, "backdropBorderColor", backdropBorderColor);
+        quality = index(values, "quality", QUALITIES.length, quality);
         look = index(values, "look", LOOKS.length, look);
         widgetX = number(values, "widgetX", widgetX, 0.0F, 1.0F);
         widgetY = number(values, "widgetY", widgetY, 0.0F, 1.0F);
@@ -146,6 +206,31 @@ public final class IcecoreLyricsStyle {
         values.setProperty("colorB", String.format("#%06X", colorB & 0xFFFFFF));
         values.setProperty("opacity", Float.toString(opacity));
         values.setProperty("screenLift", Float.toString(screenLift));
+        values.setProperty("letterSpacing", Float.toString(letterSpacing));
+        values.setProperty("lineSpacing", Float.toString(lineSpacing));
+        values.setProperty("textCase", Integer.toString(textCase));
+        values.setProperty("align", Integer.toString(align));
+        values.setProperty("contextSize", Float.toString(contextSize));
+        values.setProperty("contextOpacity", Float.toString(contextOpacity));
+        values.setProperty("contextColor", hex(contextColor));
+        values.setProperty("ownContextColor", Boolean.toString(ownContextColor));
+        values.setProperty("shadow", Integer.toString(shadow));
+        values.setProperty("shadowColor", hex(shadowColor));
+        values.setProperty("shadowOpacity", Float.toString(shadowOpacity));
+        values.setProperty("outline", Boolean.toString(outline));
+        values.setProperty("outlineColor", hex(outlineColor));
+        values.setProperty("outlineWidth", Float.toString(outlineWidth));
+        values.setProperty("glowStrength", Float.toString(glowStrength));
+        values.setProperty("glowSource", Integer.toString(glowSource));
+        values.setProperty("glowColor", hex(glowColor));
+        values.setProperty("backdrop", Integer.toString(backdrop));
+        values.setProperty("backdropColor", hex(backdropColor));
+        values.setProperty("backdropOpacity", Float.toString(backdropOpacity));
+        values.setProperty("backdropRound", Float.toString(backdropRound));
+        values.setProperty("backdropPadding", Float.toString(backdropPadding));
+        values.setProperty("backdropBorder", Boolean.toString(backdropBorder));
+        values.setProperty("backdropBorderColor", hex(backdropBorderColor));
+        values.setProperty("quality", Integer.toString(quality));
         values.setProperty("look", Integer.toString(look));
         values.setProperty("widgetX", Float.toString(widgetX));
         values.setProperty("widgetY", Float.toString(widgetY));
@@ -180,9 +265,18 @@ public final class IcecoreLyricsStyle {
             case 1: colorMode = 2; animation = 2; glow = true; font = 2; contextLines = 1; break;
             case 2: colorMode = 3; animation = 0; glow = true; font = 1; contextLines = 1; break;
             case 3: colorMode = 4; animation = 1; glow = false; font = 2; contextLines = 2; colorA = 0xFFEDF6FF; colorB = 0xFF8BE4FF; break;
-            default: colorMode = 0; animation = 0; glow = false; font = 1; contextLines = 0; colorA = 0xFFFFFFFF; break;
+            case 4: colorMode = 0; animation = 0; glow = false; font = 1; contextLines = 0; colorA = 0xFFFFFFFF; break;
+            default:
+                // Crisp: no soft edges at all, a thin dark outline keeps it readable on any background.
+                colorMode = 0; animation = 0; glow = false; font = 2; contextLines = 1; colorA = 0xFFFFFFFF;
+                shadow = 2; shadowOpacity = 0.7F; outline = true; outlineColor = 0xFF000000; outlineWidth = 1.0F; quality = 2;
+                break;
         }
         save();
+    }
+
+    private static String hex(int color) {
+        return String.format("#%06X", color & 0xFFFFFF);
     }
 
     private static int index(Properties values, String key, int count, int fallback) {

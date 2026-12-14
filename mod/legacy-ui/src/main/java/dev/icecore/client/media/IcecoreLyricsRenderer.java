@@ -22,7 +22,6 @@ public final class IcecoreLyricsRenderer {
     }
     private static final String[] SAMPLE = {"Lyrics float around you", "line by line, in sync", "styled the way you like"};
     private static final float CURRENT_SIZE = 16.0F;
-    private static final float CONTEXT_SIZE = 10.5F;
     private static final State WORLD = new State();
     private static final State SCREEN = new State();
     private static final State PREVIEW = new State();
@@ -32,6 +31,7 @@ public final class IcecoreLyricsRenderer {
     private static final class State {
         String text = "";
         long changedAt;
+        float boxWidth, boxHeight, boxMiddle;
     }
 
     private static final class View {
@@ -102,20 +102,42 @@ public final class IcecoreLyricsRenderer {
         float slide = IcecoreLyricsStyle.animation == 1 ? (1.0F - t) * 14.0F : 0.0F;
         float pop = IcecoreLyricsStyle.animation == 2 ? 0.8F + 0.2F * backOut(t) : 1.0F;
         float fade = IcecoreLyricsStyle.animation == 0 ? t : Math.min(1.0F, 0.35F + t);
-        List<String> current = wrap(view.current, CURRENT_SIZE, weight, maxWidth);
-        float lineGap = CURRENT_SIZE * 1.18F;
+        float spacing = IcecoreLyricsStyle.lineSpacing;
+        float contextSize = CURRENT_SIZE * IcecoreLyricsStyle.contextSize;
+        List<String> current = wrap(cased(view.current), CURRENT_SIZE, weight, maxWidth);
+        float lineGap = CURRENT_SIZE * 1.18F * spacing;
         float blockHalf = (current.size() - 1) * lineGap / 2.0F;
+        float near = blockHalf + (CURRENT_SIZE * 0.55F + contextSize * 0.6F) * spacing + 2.0F;
+        float far = near + contextSize * 1.25F * spacing;
+        int context = IcecoreLyricsStyle.contextLines;
+        int contextWeight = Math.max(0, weight - 1);
+        if (IcecoreLyricsStyle.backdrop > 0) {
+            float wide = 0.0F;
+            for (String line : current) wide = Math.max(wide, textWidth(line, CURRENT_SIZE, weight));
+            float top = -blockHalf - CURRENT_SIZE * 0.62F;
+            float bottom = blockHalf + CURRENT_SIZE * 0.38F;
+            if (IcecoreLyricsStyle.backdrop >= 2 && context >= 1) {
+                float reach = context >= 2 ? far : near;
+                top = -reach - contextSize * 0.62F;
+                bottom = reach + contextSize * 0.38F;
+                String[] around = context >= 2 ? new String[] {view.previous, view.next, view.previousPrevious, view.nextNext} : new String[] {view.previous, view.next};
+                for (String line : around) {
+                    if (!line.isEmpty()) wide = Math.max(wide, textWidth(trim(cased(line), contextSize, contextWeight, maxWidth), contextSize, contextWeight));
+                }
+            }
+            if (IcecoreLyricsStyle.backdrop == 3) wide = maxWidth;
+            backdrop(state, wide, top, bottom, maxWidth, alpha);
+        }
         GL11.glPushMatrix();
         GL11.glTranslatef(0.0F, slide, 0.0F);
-        int context = IcecoreLyricsStyle.contextLines;
-        float contextAlpha = alpha * 0.42F;
+        float contextAlpha = alpha * IcecoreLyricsStyle.contextOpacity;
         if (context >= 1) {
-            drawContext(view.previous, -blockHalf - CURRENT_SIZE * 1.15F, contextAlpha * (0.6F + 0.4F * t), weight, maxWidth);
-            drawContext(view.next, blockHalf + CURRENT_SIZE * 1.15F, contextAlpha, weight, maxWidth);
+            drawContext(view.previous, -near, contextAlpha * (0.6F + 0.4F * t), contextSize, contextWeight, maxWidth);
+            drawContext(view.next, near, contextAlpha, contextSize, contextWeight, maxWidth);
         }
         if (context >= 2) {
-            drawContext(view.previousPrevious, -blockHalf - CURRENT_SIZE * 2.05F, contextAlpha * 0.55F, weight, maxWidth);
-            drawContext(view.nextNext, blockHalf + CURRENT_SIZE * 2.05F, contextAlpha * 0.55F, weight, maxWidth);
+            drawContext(view.previousPrevious, -far, contextAlpha * 0.55F, contextSize, contextWeight, maxWidth);
+            drawContext(view.nextNext, far, contextAlpha * 0.55F, contextSize, contextWeight, maxWidth);
         }
         GL11.glPushMatrix();
         GL11.glScalef(pop, pop, 1.0F);
@@ -137,36 +159,120 @@ public final class IcecoreLyricsRenderer {
                 if (IcecoreLyricsStyle.animation == 3) glyphAlpha *= clamp((reveal - global) * 8.0F + 1.0F);
                 return withAlpha(color, alpha * glyphAlpha);
             };
-            drawLine(text, y, CURRENT_SIZE, weight, paint, alpha * fade, IcecoreLyricsStyle.glow);
+            drawLine(text, y, CURRENT_SIZE, weight, paint, alpha * fade, IcecoreLyricsStyle.glow, maxWidth);
             characters += text.length() + 1;
         }
         GL11.glPopMatrix();
         GL11.glPopMatrix();
     }
 
-    private static void drawContext(String text, float y, float alpha, int weight, float maxWidth) {
-        if (text.isEmpty() || alpha <= 0.01F) return;
-        String line = trim(text, CONTEXT_SIZE, weight, maxWidth);
-        final int color = withAlpha(IcecoreLyricsStyle.colorMode == 3 ? IcecoreMedia.artworkColor() : IcecoreLyricsStyle.colorA, alpha);
-        drawLine(line, y, CONTEXT_SIZE, Math.max(0, weight - 1), (index, fraction) -> color, alpha, false);
+    /** The box behind the lyrics; it grows and shrinks smoothly from one line to the next. */
+    private static void backdrop(State state, float wide, float top, float bottom, float maxWidth, float alpha) {
+        float padding = IcecoreLyricsStyle.backdropPadding;
+        float padX = CURRENT_SIZE * 0.55F * padding;
+        float padY = CURRENT_SIZE * 0.32F * padding;
+        float width = wide + padX * 2.0F;
+        float height = bottom - top + padY * 2.0F;
+        float middle = (top + bottom) / 2.0F;
+        if (state.boxWidth <= 0.0F) {
+            state.boxWidth = width;
+            state.boxHeight = height;
+            state.boxMiddle = middle;
+        } else {
+            state.boxWidth += (width - state.boxWidth) * 0.3F;
+            state.boxHeight += (height - state.boxHeight) * 0.3F;
+            state.boxMiddle += (middle - state.boxMiddle) * 0.3F;
+        }
+        float left;
+        if (IcecoreLyricsStyle.backdrop == 3 || IcecoreLyricsStyle.align == 0) left = -state.boxWidth / 2.0F;
+        else if (IcecoreLyricsStyle.align == 1) left = -maxWidth / 2.0F - padX;
+        else left = maxWidth / 2.0F + padX - state.boxWidth;
+        float upper = state.boxMiddle - state.boxHeight / 2.0F;
+        float right = left + state.boxWidth;
+        float lower = upper + state.boxHeight;
+        float radius = Math.min(state.boxHeight / 2.0F, CURRENT_SIZE * 0.45F * IcecoreLyricsStyle.backdropRound);
+        IcecoreMenuTheme.roundedRect(left, upper, right, lower, radius, withAlpha(IcecoreLyricsStyle.backdropColor, alpha * IcecoreLyricsStyle.backdropOpacity));
+        if (IcecoreLyricsStyle.backdropBorder) {
+            int border = withAlpha(IcecoreLyricsStyle.backdropBorderColor, alpha * Math.min(1.0F, IcecoreLyricsStyle.backdropOpacity + 0.3F));
+            IcecoreMenuTheme.outline(left, upper, right, lower, radius, 1.0F, border, border);
+        }
     }
 
-    private static void drawLine(String text, float centerY, float size, int weight, IcecoreMenuTheme.GlyphPaint paint, float alpha, boolean glow) {
-        float width = IcecoreMenuTheme.measureStyled(text, 1.0F, size, weight);
-        float x = -width / 2.0F;
+    private static void drawContext(String text, float y, float alpha, float size, int weight, float maxWidth) {
+        if (text.isEmpty() || alpha <= 0.01F) return;
+        String line = trim(cased(text), size, weight, maxWidth);
+        int base = IcecoreLyricsStyle.ownContextColor ? IcecoreLyricsStyle.contextColor : IcecoreLyricsStyle.colorMode == 3 ? IcecoreMedia.artworkColor() : IcecoreLyricsStyle.colorA;
+        final int color = withAlpha(base, alpha);
+        drawLine(line, y, size, weight, (index, fraction) -> color, alpha, false, maxWidth);
+    }
+
+    private static void drawLine(String text, float centerY, float size, int weight, IcecoreMenuTheme.GlyphPaint paint, float alpha, boolean glow, float maxWidth) {
+        float width = textWidth(text, size, weight);
+        float x = IcecoreLyricsStyle.align == 0 ? -width / 2.0F : IcecoreLyricsStyle.align == 1 ? -maxWidth / 2.0F : maxWidth / 2.0F - width;
         float y = centerY - size * 0.70F;
-        final int shadow = withAlpha(0xFF020812, alpha * 0.55F);
-        IcecoreMenuTheme.drawPainted(text, x + size * 0.06F, y + size * 0.07F, 1.0F, size, weight, (index, fraction) -> shadow);
+        int shadowMode = IcecoreLyricsStyle.shadow;
+        if (shadowMode != 0 && IcecoreLyricsStyle.shadowOpacity > 0.01F) {
+            // Soft: two light copies a little apart. Sharp: one solid copy, no soft edge.
+            final int shade = withAlpha(IcecoreLyricsStyle.shadowColor, alpha * IcecoreLyricsStyle.shadowOpacity * (shadowMode == 1 ? 0.55F : 1.0F));
+            float distance = size * (shadowMode == 1 ? 0.045F : 0.07F);
+            paintText(text, x + distance, y + distance, size, weight, (index, fraction) -> shade);
+            if (shadowMode == 1) paintText(text, x + distance * 2.0F, y + distance * 2.2F, size, weight, (index, fraction) -> shade);
+        }
         if (glow) {
-            float radius = size * 0.09F;
+            float strength = IcecoreLyricsStyle.glowStrength;
+            float radius = size * 0.06F * (0.6F + strength * 0.4F);
+            final float glowAlpha = Math.min(0.45F, 0.16F * strength);
+            final boolean own = IcecoreLyricsStyle.glowSource == 1;
+            final int fixed = withAlpha(IcecoreLyricsStyle.glowColor, alpha * glowAlpha);
+            final IcecoreMenuTheme.GlyphPaint base = paint;
             for (int step = 0; step < 6; step++) {
                 double angle = step * Math.PI / 3.0;
-                final IcecoreMenuTheme.GlyphPaint base = paint;
-                IcecoreMenuTheme.drawPainted(text, x + (float) Math.cos(angle) * radius, y + (float) Math.sin(angle) * radius, 1.0F, size, weight,
-                    (index, fraction) -> scaleAlpha(base.color(index, fraction), 0.16F));
+                paintText(text, x + (float) Math.cos(angle) * radius, y + (float) Math.sin(angle) * radius, size, weight,
+                    (index, fraction) -> own ? fixed : scaleAlpha(base.color(index, fraction), glowAlpha));
             }
         }
-        IcecoreMenuTheme.drawPainted(text, x, y, 1.0F, size, weight, paint);
+        if (IcecoreLyricsStyle.outline) {
+            float thickness = IcecoreLyricsStyle.outlineWidth * size / CURRENT_SIZE * 0.9F;
+            final int edge = withAlpha(IcecoreLyricsStyle.outlineColor, alpha);
+            for (int step = 0; step < 8; step++) {
+                double angle = step * Math.PI / 4.0;
+                paintText(text, x + (float) Math.cos(angle) * thickness, y + (float) Math.sin(angle) * thickness, size, weight, (index, fraction) -> edge);
+            }
+        }
+        paintText(text, x, y, size, weight, paint);
+    }
+
+    /** Draws text with the chosen space between letters. */
+    private static void paintText(String text, float x, float y, float size, int weight, IcecoreMenuTheme.GlyphPaint paint) {
+        float gap = IcecoreLyricsStyle.letterSpacing;
+        if (gap == 0.0F) {
+            IcecoreMenuTheme.drawPainted(text, x, y, 1.0F, size, weight, paint);
+            return;
+        }
+        float cursor = x;
+        for (int index = 0; index < text.length(); index++) {
+            final int at = index;
+            String letter = text.substring(index, index + 1);
+            IcecoreMenuTheme.drawPainted(letter, cursor, y, 1.0F, size, weight, (ignored, fraction) -> paint.color(at, fraction));
+            cursor += IcecoreMenuTheme.measureStyled(letter, 1.0F, size, weight) + gap * size / CURRENT_SIZE;
+        }
+    }
+
+    private static float textWidth(String text, float size, int weight) {
+        if (text.isEmpty()) return 0.0F;
+        float gap = IcecoreLyricsStyle.letterSpacing;
+        if (gap == 0.0F) return IcecoreMenuTheme.measureStyled(text, 1.0F, size, weight);
+        float total = 0.0F;
+        for (int index = 0; index < text.length(); index++) total += IcecoreMenuTheme.measureStyled(text.substring(index, index + 1), 1.0F, size, weight);
+        return total + (text.length() - 1) * gap * size / CURRENT_SIZE;
+    }
+
+    private static String cased(String text) {
+        switch (IcecoreLyricsStyle.textCase) {
+            case 1: return text.toUpperCase(java.util.Locale.ROOT);
+            case 2: return text.toLowerCase(java.util.Locale.ROOT);
+            default: return text;
+        }
     }
 
     private static int colorFor(float fraction, float progress, long now) {
@@ -307,7 +413,7 @@ public final class IcecoreLyricsRenderer {
             result.add("");
             return result;
         }
-        if (IcecoreMenuTheme.measureStyled(text, 1.0F, size, weight) <= maxWidth) {
+        if (textWidth(text, size, weight) <= maxWidth) {
             result.add(text);
             return result;
         }
@@ -315,7 +421,7 @@ public final class IcecoreLyricsRenderer {
         StringBuilder line = new StringBuilder();
         for (String word : words) {
             String candidate = line.length() == 0 ? word : line + " " + word;
-            if (line.length() > 0 && IcecoreMenuTheme.measureStyled(candidate, 1.0F, size, weight) > maxWidth) {
+            if (line.length() > 0 && textWidth(candidate, size, weight) > maxWidth) {
                 result.add(line.toString());
                 line = new StringBuilder(word);
             } else {
@@ -327,9 +433,9 @@ public final class IcecoreLyricsRenderer {
     }
 
     private static String trim(String text, float size, int weight, float maxWidth) {
-        if (IcecoreMenuTheme.measureStyled(text, 1.0F, size, weight) <= maxWidth) return text;
+        if (textWidth(text, size, weight) <= maxWidth) return text;
         String result = text;
-        while (result.length() > 1 && IcecoreMenuTheme.measureStyled(result + "...", 1.0F, size, weight) > maxWidth) result = result.substring(0, result.length() - 1);
+        while (result.length() > 1 && textWidth(result + "...", size, weight) > maxWidth) result = result.substring(0, result.length() - 1);
         return result + "...";
     }
 
