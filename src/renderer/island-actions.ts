@@ -1,6 +1,8 @@
 // Things the island does when asked out loud, before (and instead of) its AI answering: "take me to the skins tab",
 // "start the game", "fix that mod for me". English and Polish. Only launcher actions that can be undone.
 
+import { islandFriend } from './game-social';
+
 export type IslandActions = {
   setPage: (page: string) => void;
   play: () => void;
@@ -116,6 +118,8 @@ export async function islandAction(said: string, polish: boolean, working?: (tex
   // Heard with the words split wrong ("klip ujto", "zak lipuj") it is still a clip.
   const squashed = text.replace(/ /g, '');
   if (text && words <= 10 && (CLIP.test(text) || CLIP_SQUASHED.test(squashed)) && !/\b(how|jak)\b/.test(text)) return islandClip(polish);
+  // "Czy jey gra w coś? Jak nie to go zaproś": about a friend, also asked as a question.
+  if (text && words <= 20) { const friend = await islandFriend(text, polish); if (friend) return friend; }
   // "Włącz spotify", "czy możesz zatrzymać muzykę": before the question check, a request too.
   if (text && words <= 10) { const music = await islandMusic(text, polish); if (music) return music; }
   // Asked to fix something, or told the game or mods do not work: it tries by itself and says what it did.

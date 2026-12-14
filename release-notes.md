@@ -10,3 +10,5 @@ Improved: The island understands speech much better: it listens with the large s
 Fixed: Opening the launcher again while the game runs no longer shows two islands saying the same thing: the game finds the new launcher and keeps the island
 Added: Ask the island to play, pause or skip music ("włącz spotify", "zatrzymaj muzykę", "następna piosenka"); it opens Spotify first when it is closed
 Improved: The island talks more like a friend and less like an AI, and sounds different with its mood (hyped while you play, sleepy at night, down after a crash)
+Added: Ask the island about a friend and to invite them ("czy Jey gra w coś? Jak nie to go zaproś"): it checks what they play and invites them to your world, or tells them which server you are on
+Fixed: Taking back a message in a chat with a friend works again

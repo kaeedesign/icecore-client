@@ -260,6 +260,7 @@ export async function startGameLink() {
   const token = randomBytes(32).toString('hex');
   const server = createServer((request, response) => {
     if (handleIslandBridge(request, response, token)) return;
+    if (handleSocialBridge(request, response, token)) return;
     for (const route of linkRoutes) if (route(request, response, token)) return;
     sendJson(response, 404, { error: 'Not found.' });
   });
@@ -269,6 +270,31 @@ export async function startGameLink() {
   await writeFile(gameLinkFile(), JSON.stringify({ url: `http://127.0.0.1:${address.port}`, token }), { mode: 0o600 });
   // A closed launcher leaves no address behind.
   app.once('will-quit', () => { try { rmSync(gameLinkFile(), { force: true }); } catch { /* Left for the next launcher to replace. */ } });
+}
+
+/** The Friends page in the game: { op, ...args } in, { value } or { error } out, answered by the launcher window. */
+let gameSocial: ((op: string, args: Record<string, unknown>) => Promise<unknown>) | undefined;
+export function setGameSocial(handler: typeof gameSocial) { gameSocial = handler; }
+function handleSocialBridge(request: IncomingMessage, response: ServerResponse, token: string) {
+  if (request.url !== '/api/social') return false;
+  if (request.headers.authorization !== `Bearer ${token}`) { sendJson(response, 401, { error: 'ICECORE bridge authorization failed.' }); return true; }
+  if (request.method !== 'POST' || !gameSocial) { sendJson(response, 503, { error: 'Open the launcher to use friends.' }); return true; }
+  const handler = gameSocial;
+  const chunks: Buffer[] = [];
+  let size = 0;
+  request.on('data', (chunk: Buffer) => { size += chunk.length; if (size > 64 * 1024) request.destroy(); else chunks.push(chunk); });
+  request.once('error', () => undefined);
+  request.once('end', () => {
+    let input: Record<string, unknown>;
+    try { input = JSON.parse(Buffer.concat(chunks).toString('utf8')) as Record<string, unknown>; } catch { sendJson(response, 400, { error: 'Unreadable request.' }); return; }
+    const op = typeof input.op === 'string' ? input.op : '';
+    void handler(op, input).then((answer) => {
+      const result = (answer ?? {}) as { value?: unknown; error?: string };
+      if (result.error) sendJson(response, 400, { error: result.error });
+      else sendJson(response, 200, { value: result.value ?? null });
+    }).catch((error: unknown) => sendJson(response, 503, { error: error instanceof Error ? error.message : 'The launcher could not answer.' }));
+  });
+  return true;
 }
 
 let communityTagHandler: ((uuids: string[]) => Promise<Array<[string, string]>>) | undefined;

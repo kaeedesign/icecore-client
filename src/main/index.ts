@@ -116,7 +116,7 @@ import { addSavedServer, cleanAddress, listSavedServers, pingServer, removeSaved
 import { getVersionArt } from './version-art';
 import { getUpdateState, installUpdate, requireNewestVersion, startUpdates } from './updates';
 import { spotifyVoice } from './spotify';
-import { forgetIslandGame, islandInGame, startGameLink, setCommunityTagHandler, setIslandLook, setIslandMirror, setMenuHandlers, setScreenshotHandlers } from './icecore-client';
+import { forgetIslandGame, islandInGame, setGameSocial, startGameLink, setCommunityTagHandler, setIslandLook, setIslandMirror, setMenuHandlers, setScreenshotHandlers } from './icecore-client';
 import { keptInTray, startTray, startedHidden, watchMainWindow } from './tray';
 import { javaFix, javaReport } from './java-doctor';
 import { watchSeen } from './clip-helpers';
@@ -680,6 +680,12 @@ app.whenReady().then(async () => {
   if (imageUploadToken) await saveDiscordImageUploadToken(imageUploadToken);
   if (getSettings().shareStatus) startDiscordPresence();
   registerHandlers();
+  // The game's Friends page is answered by the launcher window, which knows the account and the microphone.
+  setGameSocial(async (op, args) => {
+    const window = getMainWindow();
+    if (!window || window.isDestroyed()) throw new Error('Open the launcher to use friends.');
+    return window.webContents.executeJavaScript(`window.__icecoreSocial ? window.__icecoreSocial(${JSON.stringify(op)}, ${JSON.stringify(args)}) : { error: 'The launcher is still starting.' }`, true);
+  });
   await startGameLink().catch((error: unknown) => console.warn('Game link:', error));
   await startClips(sendToRenderer).catch((error: unknown) => console.warn('Clips:', error));
   Menu.setApplicationMenu(null);

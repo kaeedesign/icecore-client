@@ -28,6 +28,9 @@ function make<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', tex
 }
 const icon = (node: IconNode, size = 14) => createElement(node, { width: size, height: size, 'aria-hidden': 'true' });
 
+/** Every emoji by category, for the Friends page in the game. */
+export const emojiCategories = () => parsed.map((category) => ({ id: category.id, label: category.label, items: category.items }));
+
 let openPicker: { element: HTMLElement; close: () => void } | undefined;
 
 /** Puts text where the cursor is in a message box, as if typed. */

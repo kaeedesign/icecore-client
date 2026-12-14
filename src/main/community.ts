@@ -32,6 +32,7 @@ const allowedRequests: Array<[string, RegExp]> = [
   ['GET', /^\/v1\/chat\/(community|[0-9a-f]{16})(\?after=\d{1,12})?$/],
   ['POST', /^\/v1\/chat\/(community|[0-9a-f]{16})$/],
   ['POST', /^\/v1\/messages\/\d{1,12}\/(delete|report)$/],
+  ['POST', /^\/v1\/dm\/\d{1,12}\/delete$/],
   ['POST', /^\/v1\/admin\/(ban|staff|punish|resolve)$/],
   ['GET', /^\/v1\/admin\/(players|player\?q=[^\s/]{1,80})$/],
   ['POST', /^\/v1\/players\/report$/],

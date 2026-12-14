@@ -207,7 +207,7 @@ export async function myPlus(): Promise<{ years: number; since?: number } | unde
   return { years: account.plusYears ?? 0, ...(account.plusSince ? { since: account.plusSince } : {}) };
 }
 
-export { plusIcon, faceOf, ago };
+export { plusIcon, faceOf, ago, loadFace };
 export type { Post as CommunityPost };
 
 /** Called when the player opens or leaves the page. Nothing runs while it is closed. */
