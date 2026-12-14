@@ -3884,6 +3884,10 @@
     .avatar-alive canvas { transition: transform .25s ease-out; transform-style: preserve-3d; }
     .avatar-alive:hover canvas { animation: avatar-nod .6s ease-in-out; }
     @keyframes avatar-nod { 30% { translate: 0 -2px; } 60% { translate: 0 1px; } }
+    /* The island moved into the game: it flies up out of the window like an app dragged to another screen, and drops back in. */
+    .island.away.away { translate: 0 -72px !important; scale: .5 !important; opacity: 0 !important; filter: blur(8px); pointer-events: none !important; transition: translate .6s cubic-bezier(.55,0,.75,.15), scale .6s cubic-bezier(.55,0,.75,.15), opacity .4s .18s ease, filter .45s .1s ease, width .72s var(--island-spring), height .72s var(--island-spring), border-radius .72s var(--island-spring) !important; }
+    .island.returning.returning { transition: translate .8s var(--island-spring), scale .8s var(--island-spring), opacity .35s ease, filter .45s ease, width .72s var(--island-spring), height .72s var(--island-spring), border-radius .72s var(--island-spring), box-shadow .45s ease !important; }
+    .island { scale: 1; filter: none; }
   </style>
 </head>
 <body>

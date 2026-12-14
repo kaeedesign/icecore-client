@@ -5,7 +5,7 @@
 import { Film, Globe, ScrollText, Trophy, UserCheck, createElement, type IconNode } from 'lucide';
 import { faceOf } from './community';
 import { isDoNotDisturb } from './friends';
-import { playConfetti, playIslandChime, playIslandHover, playIslandPop, playIslandTyping } from './island-sound';
+import { playConfetti, playIslandChime, playIslandHover, playIslandPop, playIslandTyping, playPanelSwoosh } from './island-sound';
 
 /**
  * What the island's character (island-soul.ts) plugs in: its voice while writing, words to say first on a click,
@@ -206,12 +206,48 @@ function hex(value: string, fallback: string) {
   swatch.fillStyle = value.trim();
   return /^#[0-9a-f]{6}$/i.test(swatch.fillStyle) ? swatch.fillStyle : fallback;
 }
+/** The island's colours now, as the game wants them. */
+function islandColours() {
+  const style = getComputedStyle(island);
+  return {
+    light: hex(style.getPropertyValue('--island-light') || style.getPropertyValue('--accent-light'), '#8be4ff'),
+    deep: hex(style.getPropertyValue('--island-deep') || style.getPropertyValue('--accent'), '#55b8f5'),
+  };
+}
+let sentLook = '';
+/** Colours and name for the island in the game, sent again whenever they change. */
+function sendLook() {
+  const look = { ...islandColours(), name: islandName() };
+  const key = JSON.stringify(look);
+  if (key === sentLook) return;
+  sentLook = key;
+  try { window.launcher.islandLook(look); } catch { /* An older preload. */ }
+}
+/**
+ * The island moves into the game while the game shows it: it flies up out of the launcher like a window dragged to
+ * another screen, and drops back in when the game is closed.
+ */
+let away = false;
+function setAway(next: boolean) {
+  if (next === away) return;
+  away = next;
+  if (next) {
+    hovered = false;
+    island.classList.remove('returning');
+    island.classList.add('away');
+  } else {
+    island.classList.add('returning');
+    island.classList.remove('away');
+    setTimeout(() => { if (!away) island.classList.remove('returning'); }, 900);
+  }
+  playPanelSwoosh(!next);
+}
+export const islandAway = () => away;
 let mirrorId = 0;
 /** The island in the game (the ICECORE mod) shows the same message, with the same timing. */
 function mirrorStart(event: IslandEvent) {
-  const style = getComputedStyle(island);
-  const light = hex(style.getPropertyValue('--island-light') || style.getPropertyValue('--accent-light'), '#8be4ff');
-  const deep = hex(style.getPropertyValue('--island-deep') || style.getPropertyValue('--accent'), '#55b8f5');
+  sendLook();
+  const { light, deep } = islandColours();
   const icon = event.kind === 'achievement' ? 'trophy' : event.icon === Film ? 'film' : event.face ? 'face' : event.cat === 'puzzled' ? 'puzzled' : event.icon || KIND_ICON[event.kind] ? 'icon' : '';
   try {
     window.launcher.islandMirror({
@@ -240,7 +276,7 @@ async function play(event: IslandEvent) {
 
   let skipped = false;
   skip = () => { skipped = true; };
-  island.className = `island busy island-is-${event.kind}${asleep ? ' asleep' : ''}`;
+  island.className = `island busy island-is-${event.kind}${asleep ? ' asleep' : ''}` + (away ? ' away' : '');
   island.setAttribute('aria-label', [event.title, event.text].filter(Boolean).join('. '));
   island.style.cursor = event.action ? 'pointer' : '';
   island.onclick = event.action ? () => { event.action?.(); hovered = false; skip?.(); } : null;
@@ -307,7 +343,7 @@ async function play(event: IslandEvent) {
   await wait(calm() ? 0 : 260);
   island.style.removeProperty('--w');
   island.style.removeProperty('--h');
-  island.className = asleep ? 'island asleep' : 'island';
+  island.className = (asleep ? 'island asleep' : 'island') + (away ? ' away' : '');
   island.style.cursor = '';
   island.removeAttribute('aria-label');
   content.replaceChildren(idleOrb);
@@ -692,4 +728,7 @@ export function startIsland(name?: () => string | undefined) {
     }
   }, 2200);
   setInterval(() => void speakUp(), 30_000);
+  sendLook();
+  setInterval(sendLook, 2000);
+  window.launcher.onIslandAway(setAway);
 }

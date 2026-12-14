@@ -55,15 +55,19 @@ public final class IcecoreHudLayer {
         if (!flat && !mod.find("menus").on()) return;
         dev.icecore.client.media.IcecoreIsland.tick();
         final dev.icecore.client.media.IcecoreIsland.Message message = dev.icecore.client.media.IcecoreIsland.current();
-        if (message == null) return;
+        // Between messages: only the short drop-in when it has just come over from the launcher.
+        final long arrival = message == null ? dev.icecore.client.media.IcecoreIsland.arrival() : -1L;
+        if (message == null && arrival < 0L) return;
         // One launcher pixel is half a GUI pixel at 100 %.
         final float unit = 0.5F * Math.max(0.3F, mod.find("size").decimal() / 100.0F);
         float areaWidth = IcecoreIslandRenderer.AREA_W * unit, areaHeight = IcecoreIslandRenderer.AREA_H * unit;
         if (islandSurface == null) islandSurface = new IcecoreSurface("island", true);
-        islandSurface.updateInBackground(0.0F, 0.0F, areaWidth, areaHeight, guiScale, 15L, message.id + ":" + unit, () -> {
+        final long arrivedAt = System.currentTimeMillis() - arrival;
+        islandSurface.updateInBackground(0.0F, 0.0F, areaWidth, areaHeight, guiScale, 15L, (message == null ? "arrival" : String.valueOf(message.id)) + ":" + unit, () -> {
             IcecoreMenuTheme.push();
             IcecoreMenuTheme.scale(unit, unit);
-            IcecoreIslandRenderer.paint(message);
+            if (message != null) IcecoreIslandRenderer.paint(message);
+            else IcecoreIslandRenderer.paintArrival(System.currentTimeMillis() - arrivedAt, dev.icecore.client.media.IcecoreIsland.light, dev.icecore.client.media.IcecoreIsland.deep);
             IcecoreMenuTheme.pop();
         });
         float left = Math.round((width - areaWidth) / 2.0F * guiScale) / guiScale;

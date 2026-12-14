@@ -210,6 +210,22 @@ function handleScreenshotBridge(request: IncomingMessage, response: ServerRespon
 // The island's newest message and when it ended, for the island in the game.
 let islandStart: unknown = null;
 let islandEnd: unknown = null;
+/** The launcher's colours and the island's name, so the island in the game looks the same between messages too. */
+let islandLook: unknown = null;
+/** When the game last asked: while it keeps asking, the island lives in the game. */
+let islandAskedAt = 0;
+
+export function setIslandLook(look: unknown) {
+  if (look && typeof look === 'object') islandLook = look;
+}
+
+/** True while the game shows the island (it asks a few times a second while a world is open). */
+export const islandInGame = () => Date.now() - islandAskedAt < 6000;
+
+/** The game closed: the island comes home at once. */
+export function forgetIslandGame() {
+  islandAskedAt = 0;
+}
 
 export function setIslandMirror(message: unknown) {
   if (!message || typeof message !== 'object') return;
@@ -225,7 +241,8 @@ function handleIslandBridge(request: IncomingMessage, response: ServerResponse, 
     sendJson(response, 401, { error: 'ICECORE bridge authorization failed.' });
     return true;
   }
-  sendJson(response, 200, { start: islandStart, end: islandEnd });
+  islandAskedAt = Date.now();
+  sendJson(response, 200, { start: islandStart, end: islandEnd, look: islandLook });
   return true;
 }
 

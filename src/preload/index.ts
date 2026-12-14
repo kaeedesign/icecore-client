@@ -68,6 +68,12 @@ const launcher: LauncherBridge = {
   },
   voiceSound: (bytes) => ipcRenderer.send('voice:sound', bytes),
   islandMirror: (message) => ipcRenderer.send('island:mirror', message),
+  islandLook: (look) => ipcRenderer.send('island:look', look),
+  onIslandAway: (listener) => {
+    const handler = (_event: IpcRendererEvent, away: boolean) => listener(away === true);
+    ipcRenderer.on('island:away', handler);
+    return () => ipcRenderer.removeListener('island:away', handler);
+  },
   voiceWanted: () => ipcRenderer.invoke('voice:wanted'),
   freeMemory: () => ipcRenderer.invoke('system:free-memory'),
   onVoiceMic: (listener) => {

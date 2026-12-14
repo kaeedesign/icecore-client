@@ -463,6 +463,57 @@ public final class IcecoreIslandRenderer {
         target.setComposite(before);
     }
 
+    /**
+     * The island coming over from the launcher: its resting pill (the small sparkle and the gliding line) drops in from
+     * the top a moment after it left the launcher, stays a little, then goes up out of sight until it has something to say.
+     */
+    public static void paintArrival(long age, int light, int deep) {
+        Graphics2D target = IcecoreMenuTheme.graphics();
+        if (target == null) return;
+        long since = age - 250L;
+        if (since < 0L) return;
+        float w = IDLE_W, h = IDLE_H;
+        float down = spring(since / 720.0F);
+        float up = bezier(0.55F, 0.0F, 0.8F, 0.2F, (since - 1900L) / 480.0F);
+        float alpha = clamp(since / 350.0F) * (1.0F - clamp((since - 2000L) / 350.0F));
+        if (alpha <= 0.003F) return;
+        float top = TOP - (h + TOP + 40.0F) * (1.0F - down * (1.0F - up));
+        float left = AREA_W / 2.0F - w / 2.0F;
+        RoundRectangle2D.Float pill = new RoundRectangle2D.Float(left, top, w, h, h, h);
+        Composite before = target.getComposite();
+        target.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
+        RenderingHints hints = target.getRenderingHints();
+        Layers outside = new Layers(target.getTransform(), new Rectangle2D.Float(left - 40, top - 40, w + 80, h + 90), hints);
+        Graphics2D shadow = outside.at(17.0F);
+        shadow.setColor(new Color(0, 0, 0, 170));
+        shadow.fill(new RoundRectangle2D.Float(left, top + 10.0F, w, h, h, h));
+        outside.finish(target, null);
+        target.setColor(Color.BLACK);
+        target.fill(pill);
+        // Inside: the small sparkle, 8px, then the line that slowly stretches and fades (island-idle-glide).
+        Layers inside = new Layers(target.getTransform(), new Rectangle2D.Float(left, top, w, h), hints);
+        float[] still = {1.0F, 0.0F, 1.0F, 0.0F};
+        float middleX = AREA_W / 2.0F, middleY = top + h / 2.0F;
+        float startX = middleX - (16.0F + 8.0F + 34.0F) / 2.0F;
+        spark(inside, still, middleX, middleY, startX + 8.0F, middleY, 16.0F, since, "breathe", light, deep, 1.0F);
+        float t = (float) (since % 4200L) / 4200.0F;
+        float glide = t < 0.5F ? bezier(0.45F, 0.0F, 0.55F, 1.0F, t * 2.0F) : 1.0F - bezier(0.45F, 0.0F, 0.55F, 1.0F, (t - 0.5F) * 2.0F);
+        float lineW = 34.0F * (1.0F - 0.4F * glide);
+        float lineAlpha = 0.75F - 0.4F * glide;
+        Graphics2D line = inside.at(0.0F);
+        float lineX = startX + 16.0F + 8.0F;
+        line.setPaint(new LinearGradientPaint(lineX, 0, lineX + lineW + 0.01F, 0, new float[] {0.0F, 1.0F},
+            new Color[] {color(deep, 0.6F * lineAlpha), color(deep, 0.0F)}));
+        line.fill(new RoundRectangle2D.Float(lineX, middleY - 1.5F, lineW, 3.0F, 3.0F, 3.0F));
+        inside.finish(target, pill);
+        target.setStroke(new BasicStroke(1.0F));
+        target.setColor(new Color(255, 255, 255, 0x10));
+        target.draw(new Line2D.Float(left + h / 2.0F, top + 1.5F, left + w - h / 2.0F, top + 1.5F));
+        target.setColor(new Color(255, 255, 255, 0x14));
+        target.draw(new RoundRectangle2D.Float(left + 0.5F, top + 0.5F, w - 1.0F, h - 1.0F, h - 1.0F, h - 1.0F));
+        target.setComposite(before);
+    }
+
     /** The light that runs round the edge while it answers (a conic gradient: 70 % clear, then a bright tail). */
     private static void turningLight(Graphics2D target, Shape edge, int light, float spin, float strength) {
         if (strength <= 0.0F) return;
@@ -505,7 +556,7 @@ public final class IcecoreIslandRenderer {
         // A sparkle that turns, and three dots that hop one after another; together 57px wide.
         float x = middleX - 57.0F / 2.0F;
         long age = now - message.at;
-        spark(layers, state, middleX, middleY, x + 11.0F, middleY, 22.0F, age, "think", message, state[0]);
+        spark(layers, state, middleX, middleY, x + 11.0F, middleY, 22.0F, age, "think", message.light, message.deep, state[0]);
         for (int dot = 0; dot < 3; dot++) {
             float t = (float) (((age - dot * 150L) % 1000L + 1000L) % 1000L) / 1000.0F;
             float hop = t < 0.3F ? easeInOut(t / 0.3F) : t < 0.6F ? 1.0F - easeInOut((t - 0.3F) / 0.3F) : 0.0F;
@@ -541,7 +592,7 @@ public final class IcecoreIslandRenderer {
         else if (achievement) trophy(layers, state, middleX, middleY, leadX, leadY);
         else {
             String mood = "hearing".equals(message.mood) ? "hear" : "thinking".equals(message.mood) ? "think-mood" : "breathe";
-            spark(layers, state, middleX, middleY, leadX, leadY, 28.0F, now - built, mood, message, state[0]);
+            spark(layers, state, middleX, middleY, leadX, leadY, 28.0F, now - built, mood, message.light, message.deep, state[0]);
         }
         // The words, each typed letter coming up out of a soft blur.
         long typingAt = message.wordsAt();
@@ -611,7 +662,7 @@ public final class IcecoreIslandRenderer {
         return move.createTransformedShape(shape);
     }
 
-    private static void spark(Layers layers, float[] state, float middleX, float middleY, float centerX, float centerY, float size, long age, String mode, IcecoreIsland.Message message, float opacity) {
+    private static void spark(Layers layers, float[] state, float middleX, float middleY, float centerX, float centerY, float size, long age, String mode, int light, int deep, float opacity) {
         double bigTurn = 0, bigScale = 1, wholeScale = 1, wholeAlpha = 1;
         float twinkle = 2800.0F;
         if ("think".equals(mode) || "think-mood".equals(mode)) {
@@ -643,8 +694,8 @@ public final class IcecoreIslandRenderer {
         toPlace.scale(wholeScale, wholeScale);
         toPlace.scale(size / 24.0, size / 24.0);
         toPlace.translate(-12, -12);
-        int middleColor = mix(message.light, 0xFFE6DCFF, 0.55F);
-        int deepColor = mix(message.deep, 0xFFB9A6FF, 0.7F);
+        int middleColor = mix(light, 0xFFE6DCFF, 0.55F);
+        int deepColor = mix(deep, 0xFFB9A6FF, 0.7F);
         float alpha = (float) (opacity * wholeAlpha);
         Shape[] parts = {bigShape, smallShape, dotShape};
         float[] partAlpha = {1.0F, (float) smallAlpha, (float) dotAlpha};
@@ -657,7 +708,7 @@ public final class IcecoreIslandRenderer {
             place(layer, state, middleX, middleY);
             layer.transform(toPlace);
             for (int index = 0; index < parts.length; index++) {
-                layer.setColor(color(glow[2] > 0.5F ? message.deep : message.light, glow[1] * alpha * partAlpha[index]));
+                layer.setColor(color(glow[2] > 0.5F ? deep : light, glow[1] * alpha * partAlpha[index]));
                 layer.fill(parts[index]);
             }
             layer.setTransform(keep);

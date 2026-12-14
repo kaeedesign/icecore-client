@@ -67,6 +67,12 @@ public final class IcecoreIsland {
     }
 
     private static volatile Message current;
+    /** The launcher's colours and the island's name, also between messages. */
+    public static volatile int light = 0xFF8BE4FF, deep = 0xFF55B8F5;
+    public static volatile String name = "";
+    /** When the island came over from the launcher (the game started asking); it drops in to say it is here. */
+    private static volatile long arrivedAt;
+    private static volatile long lastAnswer;
     private static volatile boolean polling;
     private static volatile long lastPoll;
 
@@ -81,6 +87,15 @@ public final class IcecoreIsland {
         if (System.currentTimeMillis() > message.goneAt() + 900L) return null;
         return message;
     }
+
+    /** How long ago the island arrived from the launcher, while its arrival still shows; -1 otherwise. */
+    public static long arrival() {
+        long age = System.currentTimeMillis() - arrivedAt;
+        return arrivedAt != 0L && age >= 0L && age < ARRIVAL_MS ? age : -1L;
+    }
+
+    /** Length of the arrival: a moment after the launcher lets go, it drops in, stays a little and goes up. */
+    public static final long ARRIVAL_MS = 2900L;
 
     /** Asks the launcher what the island shows; called every frame while the island is on. */
     public static void tick() {
@@ -115,7 +130,17 @@ public final class IcecoreIsland {
                 body = new String(output.toByteArray(), "UTF-8");
             }
             connection.disconnect();
-            take(new JsonParser().parse(body).getAsJsonObject());
+            long now = System.currentTimeMillis();
+            if (now - lastAnswer > 6000L) arrivedAt = now;
+            lastAnswer = now;
+            JsonObject state = new JsonParser().parse(body).getAsJsonObject();
+            JsonElement look = state.get("look");
+            if (look != null && look.isJsonObject()) {
+                light = color(string(look.getAsJsonObject(), "light"), light);
+                deep = color(string(look.getAsJsonObject(), "deep"), deep);
+                name = string(look.getAsJsonObject(), "name");
+            }
+            take(state);
         } catch (Throwable ignored) {
             // The launcher is closed or busy: the island just stays as it is.
         } finally {

@@ -96,6 +96,10 @@ export interface LauncherBridge {
   voiceSound(bytes: Uint8Array): void;
   /** What the island shows now, for the island in the game (the ICECORE mod draws the same). */
   islandMirror(message: IslandMirror): void;
+  /** The island's colours and name, for the island in the game. */
+  islandLook(look: { light: string; deep: string; name: string }): void;
+  /** True when the island has moved into the game, false when it comes back. */
+  onIslandAway(listener: (away: boolean) => void): () => void;
   /** Whether something listens for the island's name now. */
   voiceWanted(): Promise<boolean>;
   /** Free memory (RAM) in bytes, so the island does not load its brain when the computer is short of it. */

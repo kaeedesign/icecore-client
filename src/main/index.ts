@@ -115,7 +115,7 @@ import { similarMods } from './similar-mods';
 import { addSavedServer, cleanAddress, listSavedServers, pingServer, removeSavedServer } from './servers';
 import { getVersionArt } from './version-art';
 import { getUpdateState, installUpdate, requireNewestVersion, startUpdates } from './updates';
-import { setCommunityTagHandler, setIslandMirror, setMenuHandlers, setScreenshotHandlers } from './icecore-client';
+import { forgetIslandGame, islandInGame, setCommunityTagHandler, setIslandLook, setIslandMirror, setMenuHandlers, setScreenshotHandlers } from './icecore-client';
 import { startTray, startedHidden, watchMainWindow } from './tray';
 import { javaFix, javaReport } from './java-doctor';
 import { watchSeen } from './clip-helpers';
@@ -166,7 +166,7 @@ function launchMinecraft() {
   return launchSelectedVersion(
     owner,
     (message) => sendToRenderer('game:progress', message),
-    (code) => { stopServerWatch(); setLauncherPresence(); setGamePlaying(undefined); clipsGameStopped(); launcherYields(false); sendToRenderer('game:exit', code); },
+    (code) => { forgetIslandGame(); stopServerWatch(); setLauncherPresence(); setGamePlaying(undefined); clipsGameStopped(); launcherYields(false); sendToRenderer('game:exit', code); },
     (message) => sendToRenderer('game:error', message),
     (version, loader, instanceId, elapsedMs) => sendToRenderer('game:playtime', { version, loader, instanceId, elapsedMs }),
     (version, loader) => {
@@ -281,6 +281,15 @@ function registerHandlers() {
   ipcMain.handle('community:voice-read', (_event, path: unknown) => readVoiceMessage(path));
   ipcMain.handle('island:hear', (_event, bytes: unknown) => islandHear(getMainWindow(), bytes));
   ipcMain.on('island:mirror', (_event, message: unknown) => setIslandMirror(message));
+  ipcMain.on('island:look', (_event, look: unknown) => setIslandLook(look));
+  // The island moves into the game while the game shows it, and comes back when it stops.
+  let islandAway = false;
+  setInterval(() => {
+    const away = islandInGame();
+    if (away === islandAway) return;
+    islandAway = away;
+    sendToRenderer('island:away', away);
+  }, 250).unref();
   ipcMain.handle('community:upload', (_event, bytes: unknown) => uploadCommunityPicture(getMainWindow(), bytes));
   ipcMain.handle('community:billing', (_event, kind: unknown) => openCommunityBilling(getMainWindow(), kind));
   ipcMain.handle('shop:upload', (_event, kind: unknown, bytes: unknown) => uploadShopFile(getMainWindow(), kind, bytes));
