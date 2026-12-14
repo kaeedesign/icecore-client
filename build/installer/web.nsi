@@ -29,6 +29,12 @@ VIAddVersionKey "FileVersion" "1.0.0"
 !include LogicLib.nsh
 
 Var IceBar
+Var IceFill
+Var IceBarW
+Var IceBarH
+Var IceShown
+Var IceGoal
+Var IceFrame
 Var IceFile
 Var IceHash
 Var IceSize
@@ -46,7 +52,14 @@ Var IceSize
 !macroend
 
 !include ui.nsh
-Page custom IceHome
+!ifdef WEB_AUTO
+  Page custom IceSkipHome
+  Function IceSkipHome
+    Abort
+  FunctionEnd
+!else
+  Page custom IceHome
+!endif
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW IceWork
 !insertmacro MUI_PAGE_INSTFILES
 Page custom IceDone IceDoneLeave
@@ -63,35 +76,78 @@ Function .onInit
 FunctionEnd
 
 ; NSIS moves its own bar by the number of finished steps, which says nothing about a download.
-; A bar of our own takes its place, looking the same.
+; Our own bar takes its place: a rounded track with a rounded fill that glides to where the work is.
 Function IceOwnBar
-  FindWindow $0 "#32770" "" $HWNDPARENT
-  GetDlgItem $1 $0 1004
-  System::Call '*(i,i,i,i)p.r2'
-  System::Call 'user32::GetWindowRect(p r1, p r2)'
-  System::Call 'user32::MapWindowPoints(p 0, p r0, p r2, i 2)'
-  System::Call '*$2(i.r3, i.r4, i.r5, i.r6)'
-  System::Free $2
-  IntOp $5 $5 - $3
-  IntOp $6 $6 - $4
-  System::Call 'user32::CreateWindowEx(i 0, w "msctls_progress32", w "", i 0x54000001, i r3, i r4, i r5, i r6, p r0, p 0, p 0, p 0)p.r7'
-  StrCpy $IceBar $7
-  System::Call 'uxtheme::SetWindowTheme(p r7, w " ", w " ")'
-  SendMessage $7 ${PBM_SETBARCOLOR} 0 ${ICE_ACCENT}
-  SendMessage $7 ${PBM_SETBKCOLOR} 0 ${ICE_TRACK}
-  SendMessage $7 0x406 0 1000 ; PBM_SETRANGE32
-  IntOp $1 $5 + 1
-  IntOp $2 $6 + 1
-  System::Call 'gdi32::CreateRoundRectRgn(i 0, i 0, i r1, i r2, i r6, i r6)p.r3'
+  FindWindow $IceBar "#32770" "" $HWNDPARENT
+  GetDlgItem $1 $IceBar 1004
+  System::Call 'user32::ShowWindow(p r1, i 0)'
+  !insertmacro IceBox "${ICE_TRACK_BOX}"
+  StrCpy $IceBarW $R3
+  StrCpy $IceBarH $R4
+  System::Call 'user32::CreateWindowEx(i 0, w "STATIC", w "", i 0x54000000, i R1, i R2, i R3, i R4, p $IceBar, p 0, p 0, p 0)p.r7'
+  SetCtlColors $7 "" 0x1B2636 ; ICE_TRACK as RGB
+  IntOp $1 $R3 + 1
+  IntOp $2 $R4 + 1
+  System::Call 'gdi32::CreateRoundRectRgn(i 0, i 0, i r1, i r2, i R4, i R4)p.r3'
   System::Call 'user32::SetWindowRgn(p r7, p r3, i 1)'
   System::Call 'user32::SetWindowPos(p r7, p 0, i 0, i 0, i 0, i 0, i 0x13)'
-  GetDlgItem $1 $0 1004
-  System::Call 'user32::ShowWindow(p r1, i 0)'
+  System::Call 'user32::CreateWindowEx(i 0, w "STATIC", w "", i 0x44000000, i R1, i R2, i 1, i R4, p $IceBar, p 0, p 0, p 0)p.r7'
+  SetCtlColors $7 "" 0x5AB0FF ; ICE_ACCENT as RGB
+  System::Call 'user32::SetWindowPos(p r7, p 0, i 0, i 0, i 0, i 0, i 0x13)'
+  StrCpy $IceFill $7
+  StrCpy $IceShown 0
+  StrCpy $IceGoal 0
+FunctionEnd
+
+; Draws the fill at $IceShown (0 to 1000).
+Function IceDrawBar
+  ${If} $IceFill == ""
+    Return
+  ${EndIf}
+  ${If} $IceShown = 0
+    System::Call 'user32::ShowWindow(p $IceFill, i 0)'
+    Return
+  ${EndIf}
+  IntOp $R1 $IceShown * $IceBarW
+  IntOp $R1 $R1 / 1000
+  ${If} $R1 < $IceBarH
+    StrCpy $R1 $IceBarH
+  ${EndIf}
+  System::Call 'user32::SetWindowPos(p $IceFill, p 0, i 0, i 0, i R1, i $IceBarH, i 0x16)'
+  IntOp $R2 $R1 + 1
+  IntOp $R3 $IceBarH + 1
+  System::Call 'gdi32::CreateRoundRectRgn(i 0, i 0, i R2, i R3, i $IceBarH, i $IceBarH)p.R4'
+  System::Call 'user32::SetWindowRgn(p $IceFill, p R4, i 1)'
+  System::Call 'user32::ShowWindow(p $IceFill, i 8)'
+FunctionEnd
+
+; One frame: the fill moves an eighth of the way to its goal, at least one step.
+Function IceGlide
+  ${If} $IceShown < $IceGoal
+    IntOp $R1 $IceGoal - $IceShown
+    IntOp $R1 $R1 / 8
+    ${If} $R1 < 1
+      StrCpy $R1 1
+    ${EndIf}
+    IntOp $IceShown $IceShown + $R1
+    Call IceDrawBar
+  ${ElseIf} $IceShown > $IceGoal
+    StrCpy $IceShown $IceGoal
+    Call IceDrawBar
+  ${EndIf}
 FunctionEnd
 
 !macro IceBarAt POS
-  SendMessage $IceBar ${PBM_SETPOS} ${POS} 0
+  StrCpy $IceGoal ${POS}
+  Call IceBarSettle
 !macroend
+
+Function IceBarSettle
+  ${DoWhile} $IceShown <> $IceGoal
+    Call IceGlide
+    Sleep 15
+  ${Loop}
+FunctionEnd
 
 ; Runs a program without a window. While it runs, the bar moves: by the size of $IceFile out of $IceSize
 ; between FROM and TO, or slowly towards TO when there is no file to watch. The exit code ends up in $0.
@@ -120,29 +176,35 @@ Function IceRunWatch
   System::Free $2
   System::Call 'kernel32::CloseHandle(p r5)'
   System::Call '*(&i36 0)p.r9'
+  StrCpy $IceFrame 10
   ${Do}
-    System::Call 'kernel32::WaitForSingleObject(p r4, i 150)i.r6'
-    ${If} $IceSize > 1000
-      System::Call 'kernel32::GetFileAttributesExW(w "$IceFile", i 0, p r9)i.r7'
-      ${If} $7 <> 0
-        System::Call '*$9(i, i, i, i, i, i, i, i, i.r7)'
-        IntOp $8 $IceSize / 1000
-        IntOp $7 $7 / $8
-        IntOp $8 $R7 - $R6
-        IntOp $7 $7 * $8
-        IntOp $7 $7 / 1000
-        IntOp $R8 $R6 + $7
+    System::Call 'kernel32::WaitForSingleObject(p r4, i 15)i.r6'
+    IntOp $IceFrame $IceFrame + 1
+    ${If} $IceFrame >= 10
+      StrCpy $IceFrame 0
+      ${If} $IceSize > 1000
+        System::Call 'kernel32::GetFileAttributesExW(w "$IceFile", i 0, p r9)i.r7'
+        ${If} $7 <> 0
+          System::Call '*$9(i, i, i, i, i, i, i, i, i.r7)'
+          IntOp $8 $IceSize / 1000
+          IntOp $7 $7 / $8
+          IntOp $8 $R7 - $R6
+          IntOp $7 $7 * $8
+          IntOp $7 $7 / 1000
+          IntOp $R8 $R6 + $7
+        ${EndIf}
+      ${Else}
+        ; Unknown length: creep towards the end without reaching it.
+        IntOp $7 $R7 - $R8
+        IntOp $7 $7 / 30
+        IntOp $R8 $R8 + $7
       ${EndIf}
-    ${Else}
-      ; Unknown length: creep towards the end without reaching it.
-      IntOp $7 $R7 - $R8
-      IntOp $7 $7 / 40
-      IntOp $R8 $R8 + $7
+      ${If} $R8 > $R7
+        StrCpy $R8 $R7
+      ${EndIf}
+      StrCpy $IceGoal $R8
     ${EndIf}
-    ${If} $R8 > $R7
-      StrCpy $R8 $R7
-    ${EndIf}
-    !insertmacro IceBarAt $R8
+    Call IceGlide
   ${LoopUntil} $6 <> 0x102
   System::Free $9
   System::Call 'kernel32::GetExitCodeProcess(p r4, *i .r0)'
@@ -259,9 +321,14 @@ Section
 
   ; The file must be exactly the one the update feed names, or it is not run.
   StrCpy $IceSize 0
-  nsExec::ExecToStack `"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$$s=[IO.File]::OpenRead('$IceFile');[Convert]::ToBase64String([Security.Cryptography.SHA512]::Create().ComputeHash($$s));$$s.Close()"`
-  Pop $0
-  Pop $1
+  !insertmacro IceRun `"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$$s=[IO.File]::OpenRead('$IceFile');[IO.File]::WriteAllText('$PLUGINSDIR\hash.txt',[Convert]::ToBase64String([Security.Cryptography.SHA512]::Create().ComputeHash($$s)));$$s.Close()"` 850 870
+  StrCpy $1 ""
+  ClearErrors
+  FileOpen $2 "$PLUGINSDIR\hash.txt" r
+  ${IfNot} ${Errors}
+    FileRead $2 $1
+    FileClose $2
+  ${EndIf}
   StrCpy $1 $1 88
   ${If} $1 != $IceHash
     Delete $IceFile
