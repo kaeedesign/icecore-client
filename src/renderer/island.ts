@@ -623,8 +623,14 @@ function checkCovered() {
   const left = window.innerWidth / 2 - width / 2;
   const top = island.offsetTop - 6;
   const bottom = island.offsetTop + 30 + 6;
-  // On the Settings page it sleeps the whole time: its tabs scroll past under it, and waking up in between looked broken.
-  let covered = currentPage() === 'settings';
+  // On the Settings page it is awake at the top and falls asleep once the tabs reach it while scrolling down; it stays
+  // asleep further down (the tabs scroll on past it, and waking up in between looked broken).
+  let covered = false;
+  if (currentPage() === 'settings') {
+    const tabs = document.querySelector<HTMLElement>('.settings-tabs');
+    const box = tabs?.getBoundingClientRect();
+    covered = Boolean(box && box.height && box.top < bottom);
+  }
   if (!covered) for (const element of document.querySelectorAll<HTMLElement>(COVERS)) {
     if (!element.offsetParent && getComputedStyle(element).position !== 'fixed') continue;
     const box = element.getBoundingClientRect();
