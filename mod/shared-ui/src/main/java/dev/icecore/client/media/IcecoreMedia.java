@@ -198,6 +198,7 @@ public final class IcecoreMedia {
                     graphics.drawImage(image, 0, 0, 128, 128, null);
                     graphics.dispose();
                     color = vibrantColor(scaled);
+                    scaled = rounded(scaled, 14.0F);
                 }
             }
         } catch (Exception ignored) {
@@ -206,6 +207,20 @@ public final class IcecoreMedia {
         artworkColor = color;
         pendingArtwork = scaled;
         artworkChanged = true;
+    }
+
+    /** The cover with softly rounded, smooth corners. */
+    private static BufferedImage rounded(BufferedImage image, float radius) {
+        int size = image.getWidth();
+        BufferedImage out = new BufferedImage(size, image.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        Graphics2D graphics = out.createGraphics();
+        graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        graphics.setColor(java.awt.Color.WHITE);
+        graphics.fill(new java.awt.geom.RoundRectangle2D.Float(0, 0, size, image.getHeight(), radius * 2.0F, radius * 2.0F));
+        graphics.setComposite(java.awt.AlphaComposite.SrcIn);
+        graphics.drawImage(image, 0, 0, null);
+        graphics.dispose();
+        return out;
     }
 
     private static int vibrantColor(BufferedImage image) {

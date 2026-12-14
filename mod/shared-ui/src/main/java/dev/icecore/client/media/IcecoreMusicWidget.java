@@ -116,7 +116,7 @@ public final class IcecoreMusicWidget {
         if (texture != 0) {
             IcecoreMenuTheme.drawImage(texture, artX, artY, artX + art, artY + art, a);
         } else {
-            IcecoreMenuTheme.gradientRect(artX, artY, artX + art, artY + art, Math.min(art / 2.0F, 7.0F * scale * IcecoreLyricsStyle.roundness), withAlpha(0xFF2A5F86, opacity), withAlpha(0xFF123049, opacity), true);
+            IcecoreMenuTheme.gradientRect(artX, artY, artX + art, artY + art, art * 14.0F / 128.0F, withAlpha(0xFF2A5F86, opacity), withAlpha(0xFF123049, opacity), true);
             IcecoreMenuTheme.drawLogo(artX + art * 0.2F, artY + art * 0.2F, art * 0.6F, a);
         }
     }
