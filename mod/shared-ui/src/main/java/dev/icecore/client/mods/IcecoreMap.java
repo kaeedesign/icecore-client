@@ -92,7 +92,15 @@ public final class IcecoreMap {
         final int[] color = new int[SIZE * SIZE], under = new int[SIZE * SIZE];
         final short[] height = new short[SIZE * SIZE], low = new short[SIZE * SIZE], floor = new short[SIZE * SIZE];
         final short[] kind = new short[SIZE * SIZE], underKind = new short[SIZE * SIZE];
+        /** Where the blocks under the floor end above empty space, or UNKNOWN where they go on down. */
+        final short[] deep = new short[SIZE * SIZE];
+
+        Cells() {
+            Arrays.fill(deep, UNKNOWN);
+        }
     }
+
+    static final short UNKNOWN = Short.MIN_VALUE;
 
     static final class Tile {
         final int x, z;
@@ -208,7 +216,7 @@ public final class IcecoreMap {
         Cells cells = new Cells();
         try (DataInputStream input = new DataInputStream(new BufferedInputStream(new GZIPInputStream(new FileInputStream(file)), 65536))) {
             int version = input.readInt();
-            if (version < 1 || version > 3) return;
+            if (version < 1 || version > 4) return;
             for (int index = 0; index < cells.color.length; index++) cells.color[index] = input.readInt();
             read(input, cells.height);
             if (version >= 2) {
@@ -219,6 +227,7 @@ public final class IcecoreMap {
                 read(input, cells.floor);
                 read(input, cells.kind);
                 read(input, cells.underKind);
+                if (version >= 4) read(input, cells.deep);
                 for (int index = 0; index < cells.kind.length; index++) {
                     cells.kind[index] = ids[cells.kind[index]];
                     cells.underKind[index] = ids[cells.underKind[index]];
@@ -253,6 +262,7 @@ public final class IcecoreMap {
                     cells.floor[index] = seen.floor[index];
                     cells.kind[index] = seen.kind[index];
                     cells.underKind[index] = seen.underKind[index];
+                    cells.deep[index] = seen.deep[index];
                 }
             }
             tile.cells = cells;
@@ -281,7 +291,7 @@ public final class IcecoreMap {
                         ids[index] = number;
                     }
                 }
-                output.writeInt(3);
+                output.writeInt(4);
                 for (int value : cells.color) output.writeInt(value);
                 for (short value : cells.height) output.writeShort(value);
                 output.writeShort(numbers.size());
@@ -292,7 +302,7 @@ public final class IcecoreMap {
                     output.writeBoolean(one.fluid);
                 }
                 for (int value : cells.under) output.writeInt(value);
-                for (short[] values : new short[][] {cells.low, cells.floor, kind, under}) for (short value : values) output.writeShort(value);
+                for (short[] values : new short[][] {cells.low, cells.floor, kind, under, cells.deep}) for (short value : values) output.writeShort(value);
             }
             java.nio.file.Files.move(part.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         } catch (Exception failed) {
@@ -338,7 +348,7 @@ public final class IcecoreMap {
     private static int ticks, spiral;
     private static int[] order = new int[0];
     private static final int RADIUS = 16;
-    private static final int[] COLORS = new int[256], HEIGHTS = new int[256], LOWS = new int[256], FLOORS = new int[256], KINDS = new int[256], UNDERS = new int[256], UNDER_KINDS = new int[256];
+    private static final int[] COLORS = new int[256], HEIGHTS = new int[256], LOWS = new int[256], FLOORS = new int[256], KINDS = new int[256], UNDERS = new int[256], UNDER_KINDS = new int[256], DEEPS = new int[256];
     static double lastX, lastY, lastZ;
     static long tickNanos;
 
@@ -432,7 +442,7 @@ public final class IcecoreMap {
             for (int index = 0; index < 256; index++) {
                 int spot = base + ((index >> 4) << 8) + (index & 15);
                 if (COLORS[index] == 0 || cells.color[spot] == COLORS[index] && cells.height[spot] == HEIGHTS[index] && cells.kind[spot] == KINDS[index] && cells.under[spot] == UNDERS[index]
-                    && cells.low[spot] == LOWS[index] && cells.floor[spot] == FLOORS[index] && cells.underKind[spot] == UNDER_KINDS[index]) continue;
+                    && cells.low[spot] == LOWS[index] && cells.floor[spot] == FLOORS[index] && cells.underKind[spot] == UNDER_KINDS[index] && cells.deep[spot] == DEEPS[index]) continue;
                 if (cells.height[spot] != HEIGHTS[index] || cells.color[spot] == 0) tile.stale = true;
                 cells.height[spot] = (short) HEIGHTS[index];
                 cells.low[spot] = (short) LOWS[index];
@@ -440,6 +450,7 @@ public final class IcecoreMap {
                 cells.kind[spot] = (short) KINDS[index];
                 cells.under[spot] = UNDERS[index];
                 cells.underKind[spot] = (short) UNDER_KINDS[index];
+                cells.deep[spot] = (short) DEEPS[index];
                 cells.color[spot] = COLORS[index];
                 tile.dirty = true;
             }
@@ -476,13 +487,29 @@ public final class IcecoreMap {
         int floor = low - 1;
         int end = Math.max(bottom, low - 40);
         while (next == 0 && floor > end) next = blocks.at(x, --floor, z);
-        if (next == 0) next = id;
+        boolean hanging = next == 0;
+        if (hanging) {
+            // Nothing under it: it ends with its own lowest block instead of reaching down.
+            next = id;
+            floor = low - 1;
+        }
         // Flowers are painted onto the ground they stand on.
         String plant = blocks.plant(x, y + 1, z);
         if (plant != null) KINDS[index] = IcecoreMapKinds.planted(id, plant);
         FLOORS[index] = floor;
         UNDER_KINDS[index] = next;
         UNDERS[index] = next == id ? COLORS[index] : color(blocks, x, floor, z, next);
+        DEEPS[index] = hanging ? low : deep(blocks, x, floor, z, bottom);
+    }
+
+    /** The lowest block of the run under the floor, when only empty space is below it (a floating island). */
+    private static int deep(Blocks blocks, int x, int floor, int z, int bottom) {
+        int y = floor;
+        while (y > bottom && floor - y < 128 && blocks.at(x, y - 1, z) != 0) y--;
+        if (y <= bottom || floor - y >= 128) return UNKNOWN;
+        // A cave under the ground is not empty space below it.
+        for (int air = y - 1; air > bottom && y - air <= 24; air--) if (blocks.at(x, air, z) != 0) return UNKNOWN;
+        return y;
     }
 
     static void surface(Blocks blocks) {
@@ -511,6 +538,7 @@ public final class IcecoreMap {
                 HEIGHTS[index] = LOWS[index] = from + 1;
                 FLOORS[index] = from;
                 KINDS[index] = UNDER_KINDS[index] = wall;
+                DEEPS[index] = UNKNOWN;
                 continue;
             }
             for (int y = from; y >= bottom; y--) {
@@ -797,9 +825,15 @@ public final class IcecoreMap {
                 boolean gap = floor + 1 < low;
                 int floorRow = (int) Math.round(middle - (floor + 1) * tall);
                 if (gap) shade *= 0.72F;
-                wall(out, base, floorRow, before ? filled : (int) Math.min(filled, floorRow + THICK * tall), middle, tall, under, cells.under[index], shade, part, detail, before ? 0.0 : THICK * tall);
-                // Under the edge of the known world is nothing.
-                if (!before) filled = Math.min(filled, Math.max(0, (int) (floorRow + THICK * tall)));
+                int deep = cells.deep[index];
+                if (deep != UNKNOWN) {
+                    // A floating island ends where its lowest block does.
+                    wall(out, base, floorRow, Math.min(filled, (int) Math.round(middle - deep * tall)), middle, tall, under, cells.under[index], shade, part, detail, 0.0);
+                } else {
+                    wall(out, base, floorRow, before ? filled : (int) Math.min(filled, floorRow + THICK * tall), middle, tall, under, cells.under[index], shade, part, detail, before ? 0.0 : THICK * tall);
+                    // Under the edge of the known world is nothing.
+                    if (!before) filled = Math.min(filled, Math.max(0, (int) (floorRow + THICK * tall)));
+                }
                 if (target >= 0 && target < view.height && out[base + target] != 0) return new int[] {x, floor, z};
             }
             if (floor + 1 < low) {
