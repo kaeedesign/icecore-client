@@ -44,13 +44,13 @@ public final class IcecoreHudEditor extends Screen {
         float[] position = dragging ? new float[] {mouseX - dragOffsetX, mouseY - dragOffsetY} : IcecoreLyricsRenderer.widgetPosition(width, height);
         if (IcecoreLyricsStyle.widget != 0) {
             IcecoreHudLayer.widget(position[0], position[1], guiScale, (surface, x, y, w, h) -> surface.draw(graphics, x, y, w, h, 1.0F));
-            if (!dragging) IcecoreHud.cross(IcecoreCanvas.of(graphics), mouseX, mouseY, position[0], position[1], IcecoreLyricsRenderer.WIDGET_W * scale, width);
+            if (!dragging) IcecoreHud.cross(IcecoreCanvas.of(graphics), mouseX, mouseY, position[0], position[1], IcecoreLyricsRenderer.widgetWidth() * scale, width);
         }
         if (hint == null) hint = new IcecoreSurface("hud_hint", false);
         float left = width / 2.0F - 140.0F;
         float top = height / 2.0F - 16.0F;
         hint.update(-140.0F, -16.0F, 280.0F, 32.0F, guiScale, 1000L, Float.toString(scale), () -> {
-            IcecoreMenuTheme.drawCenteredStyled("Drag mods anywhere, the music card to any corner", 0.0F, -12.0F, 0xFFEDF6FF, 1.0F, 9.0F, IcecoreMenuTheme.FONT_SEMIBOLD);
+            IcecoreMenuTheme.drawCenteredStyled("Drag mods and the music card anywhere", 0.0F, -12.0F, 0xFFEDF6FF, 1.0F, 9.0F, IcecoreMenuTheme.FONT_SEMIBOLD);
             IcecoreMenuTheme.drawCenteredStyled("Scroll over something to resize it  \u00b7  X removes it  \u00b7  Esc to go back", 0.0F, 2.0F, 0xFF92A7B9, 1.0F, 7.0F, IcecoreMenuTheme.FONT_MEDIUM);
         });
         hint.draw(graphics, left, top, hint.width / guiScale, hint.height / guiScale, 1.0F);
@@ -63,14 +63,14 @@ public final class IcecoreHudEditor extends Screen {
         float scale = IcecoreLyricsStyle.widgetScale;
         float[] position = IcecoreLyricsRenderer.widgetPosition(width, height);
         if (IcecoreLyricsStyle.widget == 0) return true;
-        if (IcecoreHud.crossHit(event.x(), event.y(), position[0], position[1], IcecoreLyricsRenderer.WIDGET_W * scale, width)) {
+        if (IcecoreHud.crossHit(event.x(), event.y(), position[0], position[1], IcecoreLyricsRenderer.widgetWidth() * scale, width)) {
             IcecoreLyricsStyle.widget = 0;
             IcecoreLyricsStyle.save();
             return true;
         }
         float x = (float) event.x() - position[0];
         float y = (float) event.y() - position[1];
-        if (x >= 0.0F && x <= IcecoreLyricsRenderer.WIDGET_W * scale && y >= 0.0F && y <= IcecoreLyricsRenderer.WIDGET_H * scale) {
+        if (x >= 0.0F && x <= IcecoreLyricsRenderer.widgetWidth() * scale && y >= 0.0F && y <= IcecoreLyricsRenderer.widgetHeight() * scale) {
             dragging = true;
             dragOffsetX = x;
             dragOffsetY = y;
@@ -84,9 +84,7 @@ public final class IcecoreHudEditor extends Screen {
         if (!dragging) return super.mouseReleased(event);
         dragging = false;
         float scale = IcecoreLyricsStyle.widgetScale;
-        boolean right = event.x() - dragOffsetX + IcecoreLyricsRenderer.WIDGET_W * scale / 2.0F > width / 2.0F;
-        boolean bottom = event.y() - dragOffsetY + IcecoreLyricsRenderer.WIDGET_H * scale / 2.0F > height / 2.0F;
-        IcecoreLyricsStyle.widget = bottom ? (right ? 4 : 3) : (right ? 2 : 1);
+                        IcecoreLyricsStyle.place((float) (event.x() - dragOffsetX), (float) (event.y() - dragOffsetY), IcecoreLyricsRenderer.widgetWidth() * scale, IcecoreLyricsRenderer.widgetHeight() * scale, width, height);
         IcecoreLyricsStyle.save();
         return true;
     }

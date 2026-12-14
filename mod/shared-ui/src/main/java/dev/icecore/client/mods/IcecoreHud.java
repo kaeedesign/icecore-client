@@ -745,8 +745,10 @@ public final class IcecoreHud {
         if (!lines(mod, sample)) return false;
         int widest = 0;
         for (int index = 0; index < LINES.size(); index++) widest = Math.max(widest, canvas.textWidth(LINES.get(index)));
-        size[0] = widest + 8;
-        size[1] = LINES.size() * 11 + 4;
+        int pad = padding(mod);
+        size[0] = widest + pad * 2;
+        // The same room above and below the text; 4 px gives the old size.
+        size[1] = Math.max(LINES.size() * 11 - 3, LINES.size() * 11 + pad * 2 - 4);
         return true;
     }
 
@@ -775,13 +777,18 @@ public final class IcecoreHud {
         } else if (mod == IcecoreMods.ARMOR) {
             paintArmor(canvas, mod, sample);
         } else {
-            if (mod.on("background")) canvas.rect(0, 0, size[0], size[1], BACKGROUND);
+            if (mod.on("background")) box(canvas, mod, 0, 0, size[0], size[1]);
             boolean shadow = mod.on("shadow");
             int color = mod.get("color").color();
-            boolean right = mod.x > 0.66F;
+            int pad = padding(mod);
+            int align = mod.find("align") == null ? 0 : mod.get("align").index();
+            if (align == 0) align = mod.x > 0.66F ? 3 : 1;
+            float seen = percent(mod, "textopacity", 1.0F);
             for (int index = 0; index < LINES.size(); index++) {
                 String line = LINES.get(index);
-                canvas.text(line, right ? size[0] - 4 - canvas.textWidth(line) : 4, 4 + index * 11, index < LINE_COLORS.size() ? LINE_COLORS.get(index) : color, shadow);
+                int lineWidth = canvas.textWidth(line);
+                int x = align == 3 ? size[0] - pad - lineWidth : align == 2 ? (size[0] - lineWidth) / 2 : pad;
+                canvas.text(line, x, pad + index * 11, fade(index < LINE_COLORS.size() ? LINE_COLORS.get(index) : color, seen), shadow);
             }
         }
     }
@@ -804,15 +811,54 @@ public final class IcecoreHud {
         }
     }
 
+    /** The background colour a mod chose, with its opacity; the old dark grey for mods without the setting. */
+    private static int background(IcecoreMods.Mod mod) {
+        IcecoreMods.Setting color = mod.find("bgcolor");
+        if (color == null) return BACKGROUND;
+        int alpha = Math.round(255.0F * percent(mod, "bgopacity", 0.45F));
+        return alpha << 24 | color.color() & 0x00FFFFFF;
+    }
+
+    private static float percent(IcecoreMods.Mod mod, String key, float fallback) {
+        IcecoreMods.Setting setting = mod.find(key);
+        return setting == null ? fallback : Math.max(0.0F, Math.min(1.0F, setting.decimal() / 100.0F));
+    }
+
+    private static int padding(IcecoreMods.Mod mod) {
+        IcecoreMods.Setting setting = mod.find("padding");
+        return setting == null ? 4 : Math.max(0, Math.min(30, setting.number()));
+    }
+
+    /** Text below a quarter of its alpha is not drawn by the game at all, so it stops there. */
+    private static int fade(int color, float amount) {
+        if (amount >= 0.999F) return color;
+        int alpha = Math.max(28, Math.round((color >>> 24) * amount));
+        return alpha << 24 | color & 0x00FFFFFF;
+    }
+
+    /** A background, with its corners cut off by a pixel when the mod wants rounded corners. */
+    private static void box(Canvas canvas, IcecoreMods.Mod mod, int left, int top, int right, int bottom) {
+        int color = background(mod);
+        if (color >>> 24 == 0) return;
+        if (mod.find("rounded") == null || !mod.on("rounded") || bottom - top < 4 || right - left < 4) {
+            canvas.rect(left, top, right, bottom, color);
+            return;
+        }
+        canvas.rect(left + 1, top, right - 1, top + 1, color);
+        canvas.rect(left, top + 1, right, bottom - 1, color);
+        canvas.rect(left + 1, bottom - 1, right - 1, bottom, color);
+    }
+
     private static void key(Canvas canvas, IcecoreMods.Mod mod, String label, int x, int y, int width, int height, boolean down) {
-        canvas.rect(x, y, x + width, y + height, down ? mod.get("pressed").color() & 0x00FFFFFF | 0xB0000000 : BACKGROUND);
+        if (down) canvas.rect(x, y, x + width, y + height, mod.get("pressed").color() & 0x00FFFFFF | 0xB0000000);
+        else canvas.rect(x, y, x + width, y + height, background(mod));
         if (!label.isEmpty()) canvas.text(label, x + (width - canvas.textWidth(label) + 1) / 2, y + (height - 8) / 2, mod.get("color").color(), true);
     }
 
     private static void paintDirection(Canvas canvas, IcecoreMods.Mod mod) {
         int width = size[0];
         int color = mod.get("color").color();
-        if (mod.on("background")) canvas.rect(0, 0, width, 14, BACKGROUND);
+        if (mod.on("background")) canvas.rect(0, 0, width, 14, background(mod));
         float yaw = game.yaw();
         float heading = yaw - (float) Math.floor(yaw / 360.0F) * 360.0F;
         for (int degrees = 0; degrees < 360; degrees += 15) {

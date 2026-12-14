@@ -57,7 +57,7 @@ public final class IcecoreHudLayer {
                 // Old lines hardly change, so they are rarely painted again.
                 surface.updateInBackground(-STACK_W / 2.0F, -NOTE_H / 2.0F, STACK_W, NOTE_H, sharpness(surface, spot[2], guiScale, live ? 5.0F : 4.0F), live ? LYRICS_MS : 2000L, key, () -> IcecoreLyricsRenderer.renderNote(note, 1.0F));
                 if (!surface.shows(key)) continue;
-                surface.opacity = note.alpha(now);
+                surface.opacity = note.alpha(now) * IcecoreLyricsStyle.opacity;
                 blitter.blit(surface, spot[0], spot[1], spot[2], spot[3]);
             }
             return;
@@ -124,16 +124,16 @@ public final class IcecoreHudLayer {
             IcecoreMenuTheme.pop();
         });
         // On a whole screen pixel, so the text stays sharp.
-        blitter.blit(screenSurface, 0.0F, Math.round((height - 72.0F - boxHeight / 2.0F) * guiScale) / guiScale, screenSurface.width / guiScale, screenSurface.height / guiScale);
+        blitter.blit(screenSurface, 0.0F, Math.round((height - IcecoreLyricsStyle.screenLift - boxHeight / 2.0F) * guiScale) / guiScale, screenSurface.width / guiScale, screenSurface.height / guiScale);
     }
 
     /** The now-playing card with its top-left corner at (x, y). */
     public static void widget(float x, float y, float guiScale, Blitter blitter) {
         float scale = IcecoreLyricsStyle.widgetScale;
         if (widgetSurface == null) widgetSurface = new IcecoreSurface("widget", true);
-        String key = IcecoreMedia.track() + '\u0000' + IcecoreMedia.artist() + IcecoreMedia.playing() + scale;
-        widgetSurface.updateInBackground(-1.0F, -1.0F, IcecoreLyricsRenderer.WIDGET_W * scale + 2.0F, IcecoreLyricsRenderer.WIDGET_H * scale + 2.0F, guiScale,
-            IcecoreSongFade.moving() ? 16L : WIDGET_MS, key, () -> IcecoreLyricsRenderer.renderWidget(0.0F, 0.0F, scale, 1.0F));
+        String key = IcecoreMedia.track() + '\u0000' + IcecoreMedia.artist() + IcecoreMedia.playing() + scale + "|" + IcecoreLyricsStyle.changes;
+        widgetSurface.updateInBackground(-1.0F, -1.0F, IcecoreLyricsRenderer.widgetWidth() * scale + 2.0F, IcecoreLyricsRenderer.widgetHeight() * scale + 2.0F, guiScale,
+            IcecoreSongFade.moving() || IcecoreLyricsStyle.look == dev.icecore.client.media.IcecoreMusicWidget.ICON && IcecoreMedia.playing() ? 16L : WIDGET_MS, key, () -> IcecoreLyricsRenderer.renderWidget(0.0F, 0.0F, scale, 1.0F));
         widgetSurface.opacity = IcecoreSongFade.visible();
         // Start on a whole screen pixel so the text stays sharp.
         float left = Math.round((x - 1.0F) * guiScale) / guiScale;

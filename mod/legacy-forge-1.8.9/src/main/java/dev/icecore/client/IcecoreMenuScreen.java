@@ -64,8 +64,8 @@ public final class IcecoreMenuScreen extends GuiScreen {
     static {
         dev.icecore.client.mods.IcecoreProfiles.features(FEATURES, STATES);
     }
-    private static final String[] CATEGORIES = {"All", "Combat", "HUD", "Utility & QoL"};
-    private static final int[] CATEGORY_ICONS = {I_NONE, I_COMBAT, I_HUD, I_PREFERENCES};
+    private static final String[] CATEGORIES = {"All", "Combat", "HUD", "Utility & QoL", "Visual"};
+    private static final int[] CATEGORY_ICONS = {I_NONE, I_COMBAT, I_HUD, I_PREFERENCES, I_THEMES};
     private static final String[] NAV_LABELS = {"Global Search", "Mods", "Your Mods", "Waypoints", "Lyrics & Music", "Profiles", "Capes", "Themes", "Preferences"};
     private static final int[] NAV_ICONS = {I_SEARCH, I_MODS, I_KEYBINDS, I_MOVE, I_MUSIC, I_PROFILES, I_CAPE, I_THEMES, I_PREFERENCES};
     private static final int[] NAV_PAGES = {-1, 0, 7, 8, 5, 1, 9, 10, 3};
@@ -496,6 +496,7 @@ public final class IcecoreMenuScreen extends GuiScreen {
         if (wheel != 0) IcecoreValueInput.finish();
         if (current() != null) current().scroll(wheel);
         if (page == 0) modsPage.scroll(wheel);
+        else if (page == 5) lyricsPage.scroll(wheel);
     }
 
     @Override

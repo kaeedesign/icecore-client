@@ -14,3 +14,7 @@ Fixed: Players who asked to join a hosted world with the invite code are let in 
 Fixed: The island's eyes no longer sit on top of a message for a moment when it starts to speak
 Fixed: The ICECORE logo before player names sits level with the name again, also with resource-pack fonts
 Fixed: The map shows the real top of bookshelves, beds, carved pumpkins, dispensers, droppers, beehives and cut sandstone instead of their side
+Added: Mod settings are split into sections, and the mods list has a new Visual category
+Added: More look options for every HUD element: background colour and opacity, rounded corners, space around, text opacity and alignment
+Added: The Lyrics & Music page looks like the rest of the settings and scrolls, with many new options: lyrics opacity and colours, height of on-screen lyrics, card look (card, compact, text only, cover only or just a music icon), width, opacity, background, border, corners, colours and what the card shows
+Added: The now-playing card can sit anywhere: drag it in Edit HUD

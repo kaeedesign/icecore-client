@@ -11,6 +11,15 @@ import java.util.List;
 public final class IcecoreLyricsRenderer {
     public static final float WIDGET_W = 176.0F;
     public static final float WIDGET_H = 52.0F;
+
+    /** Size of the now-playing card in its chosen look, before its scale. */
+    public static float widgetWidth() {
+        return IcecoreMusicWidget.width();
+    }
+
+    public static float widgetHeight() {
+        return IcecoreMusicWidget.height();
+    }
     private static final String[] SAMPLE = {"Lyrics float around you", "line by line, in sync", "styled the way you like"};
     private static final float CURRENT_SIZE = 16.0F;
     private static final float CONTEXT_SIZE = 10.5F;
@@ -229,8 +238,8 @@ public final class IcecoreLyricsRenderer {
             boolean lightmap = GL11.glIsEnabled(GL11.GL_TEXTURE_2D);
             GL11.glDisable(GL11.GL_TEXTURE_2D);
             GL13.glActiveTexture(GL13.GL_TEXTURE0);
-            if (note == null) renderStack(WORLD, 1.0F, 360.0F, false);
-            else renderNote(note, note.alpha(System.currentTimeMillis()));
+            if (note == null) renderStack(WORLD, IcecoreLyricsStyle.opacity, 360.0F, false);
+            else renderNote(note, note.alpha(System.currentTimeMillis()) * IcecoreLyricsStyle.opacity);
             GL13.glActiveTexture(GL13.GL_TEXTURE1);
             if (lightmap) GL11.glEnable(GL11.GL_TEXTURE_2D);
             GL13.glActiveTexture(GL13.GL_TEXTURE0);
@@ -244,25 +253,21 @@ public final class IcecoreLyricsRenderer {
     public static void renderHud(int screenWidth, int screenHeight) {
         if (hasLyrics() && IcecoreLyricsStyle.placement == 2) {
             GL11.glPushMatrix();
-            GL11.glTranslatef(screenWidth / 2.0F, screenHeight - 72.0F, 0.0F);
+            GL11.glTranslatef(screenWidth / 2.0F, screenHeight - IcecoreLyricsStyle.screenLift, 0.0F);
             float scale = 0.72F * IcecoreLyricsStyle.scale;
             GL11.glScalef(scale, scale, 1.0F);
-            renderStack(SCREEN, 1.0F, (screenWidth - 40) / scale, false);
+            renderStack(SCREEN, IcecoreLyricsStyle.opacity, (screenWidth - 40) / scale, false);
             GL11.glPopMatrix();
         }
         IcecoreSongFade.update();
-        if (IcecoreLyricsStyle.widget != 0 && IcecoreSongFade.visible() > 0.02F) {
+        if (IcecoreMusicWidget.visible() && IcecoreSongFade.visible() > 0.02F) {
             float[] position = widgetPosition(screenWidth, screenHeight);
             renderWidget(position[0], position[1], IcecoreLyricsStyle.widgetScale, IcecoreSongFade.visible());
         }
     }
 
     public static float[] widgetPosition(int screenWidth, int screenHeight) {
-        int corner = Math.max(1, IcecoreLyricsStyle.widget);
-        float scale = IcecoreLyricsStyle.widgetScale;
-        float x = corner == 2 || corner == 4 ? screenWidth - WIDGET_W * scale - 8.0F : 8.0F;
-        float y = corner >= 3 ? screenHeight - WIDGET_H * scale - 8.0F : 8.0F;
-        return new float[] {x, y};
+        return IcecoreMusicWidget.position(screenWidth, screenHeight);
     }
 
     public static void renderPreview(float centerX, float centerY, float scale, float maxWidth, float alpha) {
@@ -275,39 +280,7 @@ public final class IcecoreLyricsRenderer {
 
     /** Glassy now-playing card drawn at (x, y) in GUI pixels, scaled by {@code scale}. */
     public static void renderWidget(float x, float y, float scale, float opacity) {
-        float w = WIDGET_W * scale;
-        float h = WIDGET_H * scale;
-        int a = (int) (255 * opacity);
-        IcecoreMenuTheme.roundedRect(x - 0.5F, y - 0.5F, x + w + 0.5F, y + h + 0.5F, 10.5F * scale, withAlpha(0x4031566A, opacity));
-        IcecoreMenuTheme.gradientRect(x, y, x + w, y + h, 10.0F * scale, withAlpha(0xE60A1624, opacity), withAlpha(0xEB07111D, opacity), true);
-        float art = 40.0F * scale;
-        float artX = x + 6.0F * scale;
-        float artY = y + 6.0F * scale;
-        IcecoreSongFade.update();
-        int texture = IcecoreMedia.artworkTexture();
-        float artPart = IcecoreMedia.artworkPart();
-        if (artPart < 1.0F) cover(IcecoreMedia.oldArtworkTexture(), artX, artY, art, scale, opacity, a);
-        cover(texture, artX, artY, art, scale, opacity * artPart, (int) (a * artPart));
-        float textX = artX + art + 7.0F * scale;
-        float textWidth = x + w - 8.0F * scale - textX;
-        float part = IcecoreSongFade.part();
-        if (part < 1.0F) names(IcecoreSongFade.oldTitle(), IcecoreSongFade.oldArtist(), textX - part * 8.0F * scale, y, textWidth, scale, opacity * Math.max(0.0F, 1.0F - part * 2.0F));
-        names(IcecoreSongFade.title(), IcecoreSongFade.artist(), textX + (1.0F - part) * 8.0F * scale, y, textWidth, scale, opacity * Math.max(0.0F, part * 2.0F - 1.0F));
-        long duration = IcecoreSongFade.durationMs();
-        long position = IcecoreSongFade.positionMs();
-        float barY = y + 37.0F * scale;
-        IcecoreMenuTheme.roundedRect(textX, barY, textX + textWidth, barY + 3.0F * scale, 1.5F * scale, withAlpha(0x2EFFFFFF, opacity));
-        if (duration > 0) {
-            float played = textWidth * IcecoreSongFade.played();
-            int from = IcecoreLyricsStyle.colorMode == 3 ? mix(0xFFFFFFFF, IcecoreMedia.artworkColor(), 0.4F) : 0xFFA5EAFF;
-            int to = IcecoreLyricsStyle.colorMode == 3 ? IcecoreMedia.artworkColor() : 0xFF55B8F5;
-            if (played > 1.0F) IcecoreMenuTheme.gradientRect(textX, barY, textX + played, barY + 3.0F * scale, 1.5F * scale, withAlpha(from, opacity), withAlpha(to, opacity), false);
-        }
-        String left = IcecoreMedia.playing() ? format(position) : "Paused";
-        String right = format(duration);
-        IcecoreMenuTheme.drawStyled(left, textX, barY + 4.5F * scale, withAlpha(0xFF92A7B9, opacity), scale, 5.5F, IcecoreMenuTheme.FONT_MEDIUM);
-        float rightWidth = IcecoreMenuTheme.measureStyled(right, scale, 5.5F, IcecoreMenuTheme.FONT_MEDIUM);
-        IcecoreMenuTheme.drawStyled(right, textX + textWidth - rightWidth, barY + 4.5F * scale, withAlpha(0xFF92A7B9, opacity), scale, 5.5F, IcecoreMenuTheme.FONT_MEDIUM);
+        IcecoreMusicWidget.render(x, y, scale, opacity);
     }
 
     private static void cover(int texture, float artX, float artY, float art, float scale, float opacity, int a) {

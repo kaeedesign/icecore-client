@@ -13,14 +13,14 @@ import java.util.function.IntSupplier;
 import static dev.icecore.client.ui.IcecoreMenuLayout.*;
 
 /** One big palette for any colour. The new colour is used right away, Cancel brings the old one back. */
-final class IcecoreColorEditor {
+public final class IcecoreColorEditor {
     private static final float X = CONTENT_X, Y = 58.0F, W = 300.0F, H = 222.0F, HUE_Y = 290.0F, HUE_H = 16.0F;
     private static final float RIGHT = X + W + 20.0F, RIGHT_W = CONTENT_RIGHT - RIGHT;
     private static final float SWATCH_Y = 148.0F, SWATCH = RIGHT_W / 7.0F, RECENT_Y = 248.0F, BUTTON_Y = 297.0F;
     private static final List<Integer> RECENT = new ArrayList<Integer>();
     private static final String[] PARTS = {"R", "G", "B"};
 
-    final String title;
+    public final String title;
     private final IntSupplier get;
     private final IntConsumer set;
     private final Runnable done;
@@ -29,7 +29,7 @@ final class IcecoreColorEditor {
     /** What is being dragged: 1 the field, 2 the hue. */
     private int dragged;
 
-    IcecoreColorEditor(String title, IntSupplier get, IntConsumer set, Runnable done) {
+    public IcecoreColorEditor(String title, IntSupplier get, IntConsumer set, Runnable done) {
         this.title = title;
         this.get = get;
         this.set = set;
@@ -65,7 +65,7 @@ final class IcecoreColorEditor {
         set.accept(0xFF000000 | Color.HSBtoRGB(hsb[0], hsb[1], hsb[2]));
     }
 
-    void draw(IcecoreMenuLayout layout, int mouseX, int mouseY, int alpha) {
+    public void draw(IcecoreMenuLayout layout, int mouseX, int mouseY, int alpha) {
         if (dragged != 0) {
             if (IcecoreHud.mouseDown(1)) drag(layout, mouseX, mouseY);
             else {
@@ -133,7 +133,7 @@ final class IcecoreColorEditor {
     }
 
     /** True when the palette should close. */
-    boolean click(IcecoreMenuLayout layout, int mouseX, int mouseY) {
+    public boolean click(IcecoreMenuLayout layout, int mouseX, int mouseY) {
         if (layout.hit(mouseX, mouseY, X, Y, W, H)) dragged = 1;
         else if (layout.hit(mouseX, mouseY, X, HUE_Y - 3.0F, W, HUE_H + 6.0F)) dragged = 2;
         if (dragged != 0) {
@@ -177,7 +177,7 @@ final class IcecoreColorEditor {
         return false;
     }
 
-    void close() {
+    public void close() {
         int color = 0xFF000000 | get.getAsInt();
         if (color != (0xFF000000 | before)) {
             RECENT.remove((Integer) color);

@@ -17,6 +17,7 @@ public final class IcecoreMods {
     public static final int COMBAT = 1;
     public static final int HUD = 2;
     public static final int UTILITY = 3;
+    public static final int VISUAL = 4;
 
     public static final int TOGGLE = 0;
     public static final int CHOICE = 1;
@@ -24,6 +25,8 @@ public final class IcecoreMods {
     public static final int KEY = 3;
     /** Player names; a click clears the list. */
     public static final int LIST = 4;
+    /** A heading that groups the settings below it; it has no value. */
+    public static final int SECTION = 5;
 
     private static final int[] COLORS = {0xFFFFFFFF, 0xFF8BE4FF, 0xFF55B8F5, 0xFF25C2A0, 0xFF7CFC6B, 0xFFFFD34D, 0xFFFF9D3F, 0xFFEF5B72, 0xFFE07BFF, 0xFF000000};
 
@@ -252,6 +255,17 @@ public final class IcecoreMods {
             return add(new Setting(key, label, KEY, initial));
         }
 
+        /** Starts a group of settings with a heading. */
+        private Mod section(String label) {
+            return add(new Setting("#" + label.toLowerCase(java.util.Locale.ROOT).replace(' ', '_'), label, SECTION, ""));
+        }
+
+        /** The setting with this key, or null when the mod does not have it. */
+        public Setting find(String key) {
+            for (int index = 0; index < settings.size(); index++) if (settings.get(index).id.equals(key)) return settings.get(index);
+            return null;
+        }
+
         private Mod list(String key, String label) {
             return add(new Setting(key, label, LIST, ""));
         }
@@ -279,6 +293,7 @@ public final class IcecoreMods {
 
         /** The look both crosshairs share. */
         private Mod crosshair(String shape, String color) {
+            section("Shape");
             choice("shape", "Shape", shape, IcecoreCrosshair.SHAPES);
             choice("design", "Drawing", "1", "1", "2", "3", "4", "5", "6", "7", "8");
             toggle("tint", "Use the colour below for the drawing", false);
@@ -289,22 +304,38 @@ public final class IcecoreMods {
             choice("thick", "Thickness", "1", "1", "2", "3");
             choice("dot", "Dot size", "Same as thickness", "Same as thickness", "1", "2", "3", "4", "5");
             toggle("left", "Left line", true).toggle("right", "Right line", true).toggle("up", "Upper line", true).toggle("down", "Lower line", true);
+            section("Colours");
             choice("mode", "Colours", "One colour", "One colour", "Two colours", "Rainbow", "Rainbow wave", "Your health");
             color("color", "Colour", color).color("second", "Second colour", "ff55b8f5");
             choice("speed", "Colour speed", "100%", "25%", "50%", "100%", "150%", "200%", "300%");
             choice("opacity", "Opacity", "100%", "25%", "50%", "75%", "90%", "100%");
+            section("Outline");
             toggle("outline", "Outline", true).color("outlinecolor", "Outline colour", "ff000000");
             choice("outlinesize", "Outline thickness", "1", "1", "2", "3");
             choice("outlineopacity", "Outline opacity", "70%", "25%", "50%", "70%", "85%", "100%");
+            section("Position");
             choice("x", "Move right", "0", "-10", "-5", "-2", "-1", "0", "1", "2", "5", "10");
             return choice("y", "Move down", "0", "-10", "-5", "-2", "-1", "0", "1", "2", "5", "10");
         }
 
         /** The look every text mod shares. */
         private Mod text() {
+            section("Look");
             color("color", "Text colour", "ffffffff");
+            choice("textopacity", "Text opacity", "100%", "25%", "50%", "75%", "100%");
+            toggle("shadow", "Text shadow", true);
+            choice("align", "Text alignment", "Auto", "Auto", "Left", "Center", "Right");
+            return box();
+        }
+
+        /** The background every HUD element can have. */
+        private Mod box() {
+            section("Background");
             toggle("background", "Background", true);
-            return toggle("shadow", "Text shadow", true);
+            color("bgcolor", "Background colour", "ff000000");
+            choice("bgopacity", "Background opacity", "45%", "0%", "15%", "30%", "45%", "60%", "75%", "90%", "100%");
+            choice("padding", "Space around", "4 px", "0 px", "2 px", "4 px", "6 px", "8 px");
+            return toggle("rounded", "Rounded corners", false);
         }
 
         private Mod add(Setting setting) {
@@ -345,10 +376,11 @@ public final class IcecoreMods {
     public static final Mod FPS = new Mod("fps", "FPS", HUD, "Frames per second", 0.005F, 0.01F)
         .choice("style", "Text", "FPS: 240", "FPS: 240", "240 FPS", "240").text();
     public static final Mod CPS = new Mod("cps", "CPS", COMBAT, "Clicks per second", 0.005F, 0.06F)
-        .choice("buttons", "Buttons", "Left | Right", "Left | Right", "Left", "Right").text();
+        .section("General").choice("buttons", "Buttons", "Left | Right", "Left | Right", "Left", "Right").text();
     public static final Mod KEYS = new Mod("keys", "Keystrokes", COMBAT, "Shows the movement keys and mouse buttons you press", 0.995F, 0.95F)
-        .toggle("mouse", "Mouse buttons", true).toggle("cps", "Clicks per second on the buttons", true).toggle("space", "Space bar", true)
-        .color("color", "Text colour", "ffffffff").color("pressed", "Pressed colour", "ff55b8f5");
+        .section("Keys").toggle("mouse", "Mouse buttons", true).toggle("cps", "Clicks per second on the buttons", true).toggle("space", "Space bar", true)
+        .section("Look").color("color", "Text colour", "ffffffff").color("pressed", "Pressed colour", "ff55b8f5")
+        .color("bgcolor", "Key colour", "ff000000").choice("bgopacity", "Key opacity", "45%", "0%", "15%", "30%", "45%", "60%", "75%", "90%", "100%");
     public static final Mod PING = new Mod("ping", "Ping", HUD, "Your delay to the server", 0.005F, 0.11F).text();
     public static final Mod REACH = new Mod("reach", "Reach Display", COMBAT, "Distance of your last hit", 0.005F, 0.16F)
         .choice("digits", "Decimals", "2", "1", "2", "3").text();
@@ -366,7 +398,8 @@ public final class IcecoreMods {
     public static final Mod COORDS = new Mod("coords", "Coordinates", HUD, "Your position in the world", 0.005F, 0.28F)
         .choice("layout", "Layout", "One line", "One line", "Lines").toggle("facing", "Direction", true).text();
     public static final Mod DIRECTION = new Mod("direction", "Direction HUD", HUD, "A compass strip", 0.5F, 0.01F)
-        .choice("width", "Width", "160", "120", "160", "220", "300").toggle("degrees", "Degrees", true).color("color", "Colour", "ffffffff").toggle("background", "Background", true);
+        .choice("width", "Width", "160", "120", "160", "220", "300").toggle("degrees", "Degrees", true).color("color", "Colour", "ffffffff")
+        .section("Background").toggle("background", "Background", true).color("bgcolor", "Background colour", "ff000000").choice("bgopacity", "Background opacity", "45%", "0%", "15%", "30%", "45%", "60%", "75%", "90%", "100%");
     public static final Mod SPEED = new Mod("speed", "Speed", HUD, "How fast you move", 0.005F, 0.35F).text();
     public static final Mod CLOCK = new Mod("clock", "Clock", HUD, "Time on your computer", 0.995F, 0.01F).choice("format", "Format", "24 h", "24 h", "12 h").text();
     public static final Mod SESSION = new Mod("session", "Session Time", HUD, "How long you have been in this world or server", 0.995F, 0.06F).text();
@@ -377,14 +410,14 @@ public final class IcecoreMods {
         .key("key", "Key", "LSHIFT").toggle("label", "Show on screen", true).text();
     public static final Mod CROSSHAIR = new Mod("crosshair", "Crosshair", COMBAT, "Pick a shape or draw your own", -1.0F, -1.0F)
         .crosshair("Cross", "ffffffff")
-        .choice("dynamic", "Opens up while", "Off", "Off", "Moving", "Attacking", "Both").choice("spread", "Opens up by", "4", "1", "2", "3", "4", "6", "8", "12")
+        .section("Behaviour").choice("dynamic", "Opens up while", "Off", "Off", "Moving", "Attacking", "Both").choice("spread", "Opens up by", "4", "1", "2", "3", "4", "6", "8", "12")
         .toggle("hit", "Hit marker", false).color("hitcolor", "Hit marker colour", "ffef5b72")
         .choice("cooldown", "Attack cooldown bar", "Off", "Off", "Below", "Right").color("barcolor", "Cooldown bar colour", "ffffffff")
         .toggle("hideuse", "Hide while using an item", false).toggle("third", "Show in third person", false);
     public static final Mod ZOOM = new Mod("zoom", "Zoom", UTILITY, "Hold a key to see further", -1.0F, -1.0F)
         .key("key", "Key", "C").choice("amount", "Zoom", "4x", "2x", "3x", "4x", "6x", "8x").toggle("animate", "Smooth zoom", true)
         .toggle("hand", "Hide hand", true).toggle("smooth", "Smooth mouse", false);
-    public static final Mod FULLBRIGHT = new Mod("fullbright", "Fullbright", UTILITY, "See in the dark", -1.0F, -1.0F);
+    public static final Mod FULLBRIGHT = new Mod("fullbright", "Fullbright", VISUAL, "See in the dark", -1.0F, -1.0F);
     public static final Mod SCOREBOARD = new Mod("scoreboard", "Hide Scoreboard", HUD, "Hides the list on the right side", -1.0F, -1.0F);
     public static final Mod GROUP_TAGS = new Mod("grouptags", "Group Tags", UTILITY, "Shows the [TAG] of Community groups before player names", -1.0F, -1.0F);
 
@@ -395,21 +428,22 @@ public final class IcecoreMods {
         .key("key", "Key", "GRAVE").toggle("sound", "Sound", true);
     public static final Mod SWAP = new Mod("swap", "Swap Helper", COMBAT, "Optional - not allowed on many servers", -1.0F, -1.0F).modern()
         .warning("Optional. Not allowed on many servers - you can get banned. Check the rules first.")
-        .key("key", "On/off key", "P").toggle("sword", "From sword", true).toggle("axe", "From axe", true).toggle("dynamic", "Breach / Wind Burst by fall height", true)
+        .section("Swap").key("key", "On/off key", "P").toggle("sword", "From sword", true).toggle("axe", "From axe", true).toggle("dynamic", "Breach / Wind Burst by fall height", true)
         .choice("height", "Wind Burst from fall of", "3 blocks", "1.5 blocks", "2 blocks", "3 blocks", "4 blocks", "6 blocks", "10 blocks")
-        .toggle("slam", "Shield stun slam", true).toggle("visible", "Visible swap", true).choice("delay", "Swap back after", "2 ticks", "1 ticks", "2 ticks", "3 ticks", "4 ticks", "6 ticks")
+        .toggle("slam", "Shield stun slam", true).section("Timing").toggle("visible", "Visible swap", true).choice("delay", "Swap back after", "2 ticks", "1 ticks", "2 ticks", "3 ticks", "4 ticks", "6 ticks")
         .choice("random", "Timing variation", "1 ticks", "0 ticks", "1 ticks", "2 ticks", "3 ticks").toggle("sound", "Sound of the key", true);
     public static final Mod HITBOXES = new Mod("hitboxes", "Hitboxes", COMBAT, "Coloured boxes around players, mobs and projectiles", -1.0F, -1.0F)
-        .toggle("players", "Players", true).toggle("mobs", "Mobs", false).toggle("projectiles", "Projectiles", false).toggle("items", "Items", false)
-        .color("player", "Player colour", "ffef5b72").color("friend", "Friend colour", "ff7cfc6b").color("mob", "Mob colour", "ffffffff").color("projectile", "Projectile colour", "ffffd34d")
-        .choice("width", "Thickness (1.21.11+)", "2", "1", "2", "3", "4", "6").key("key", "Add/remove friend you look at", "F7").list("friends", "Friends (click to clear)");
+        .section("Shown on").toggle("players", "Players", true).toggle("mobs", "Mobs", false).toggle("projectiles", "Projectiles", false).toggle("items", "Items", false)
+        .section("Look").color("player", "Player colour", "ffef5b72").color("friend", "Friend colour", "ff7cfc6b").color("mob", "Mob colour", "ffffffff").color("projectile", "Projectile colour", "ffffd34d")
+        .choice("width", "Thickness (1.21.11+)", "2", "1", "2", "3", "4", "6").section("Friends").key("key", "Add/remove friend you look at", "F7").list("friends", "Friends (click to clear)");
     public static final Mod ELYTRA = new Mod("elytra", "Elytra HUD", HUD, "Pitch, speed and height while gliding", 0.5F, 0.7F).modern()
         .toggle("pitch", "Pitch", true).toggle("speed", "Speed", true).toggle("height", "Height", true).toggle("durability", "Durability", true).text();
     public static final Mod ELYTRA_ICON = new Mod("elytraicon", "Elytra Indicator", HUD, "Elytra and its durability under the crosshair", -1.0F, -1.0F).modern()
         .choice("show", "Show", "Gliding", "Gliding", "Wearing");
     public static final Mod GAPPLE = new Mod("gapple", "Golden Apple Reminder", COMBAT, "Warns when health or food is low", 0.5F, 0.4F)
         .choice("mode", "Check", "Health", "Health", "Saturation", "Both").choice("health", "Health below", "8 HP", "4 HP", "6 HP", "8 HP", "10 HP", "12 HP", "14 HP")
-        .choice("food", "Saturation below", "2", "1", "2", "3", "4", "6").toggle("sound", "Sound", false).toggle("need", "Only with golden apples", true).color("color", "Text colour", "ffffd34d").toggle("background", "Background", true).toggle("shadow", "Text shadow", true);
+        .choice("food", "Saturation below", "2", "1", "2", "3", "4", "6").toggle("sound", "Sound", false).toggle("need", "Only with golden apples", true)
+        .section("Look").color("color", "Text colour", "ffffd34d").choice("textopacity", "Text opacity", "100%", "25%", "50%", "75%", "100%").toggle("shadow", "Text shadow", true).box();
     public static final Mod ALERTS = new Mod("alerts", "Crosshair Colours", COMBAT, "Colours the crosshair when something runs low", -1.0F, -1.0F)
         .toggle("food", "Low saturation", true).choice("foodat", "Saturation below", "2", "1", "2", "3", "4", "6").color("foodcolor", "Saturation colour", "ffffd34d")
         .toggle("pearls", "Low ender pearls", true).choice("pearlsat", "Pearls below", "3", "1", "2", "3", "5", "8", "16").color("pearlscolor", "Pearl colour", "ff55b8f5")
@@ -432,16 +466,16 @@ public final class IcecoreMods {
         .choice("tone", "Sound", "Arrow hit", SOUNDS);
     public static final Mod PITCH = new Mod("pitch", "Pitch Angle", HUD, "How far you look up or down; for pearls", 0.55F, 0.5F)
         .choice("from", "Marked from", "-45°", ANGLES).choice("to", "Marked to", "-35°", ANGLES).color("marked", "Marked colour", "ff7cfc6b").text();
-    public static final Mod RATIO = new Mod("ratio", "Visual Ratio", UTILITY, "Stretches the world to another screen shape", -1.0F, -1.0F)
+    public static final Mod RATIO = new Mod("ratio", "Visual Ratio", VISUAL, "Stretches the world to another screen shape", -1.0F, -1.0F)
         .choice("ratio", "Ratio", "4:3", "1:1", "5:4", "4:3", "16:10", "16:9", "21:9");
     public static final Mod PAUSE = new Mod("pause", "Pause Key", UTILITY, "Another key for the pause menu", -1.0F, -1.0F).key("key", "Key", "PAUSE");
 
     private static final String[] PERCENT = {"-100%", "-75%", "-50%", "-25%", "0%", "25%", "50%", "75%", "100%", "125%", "150%", "175%", "200%", "250%", "300%"};
     private static final String[] SMALL_PERCENT = {"-50%", "-40%", "-30%", "-20%", "-10%", "-5%", "0%", "5%", "10%", "20%", "30%", "40%", "50%"};
-    public static final Mod MOTION_BLUR = new Mod("motionblur", "Motion Blur", UTILITY, "Blurs the picture while it moves", -1.0F, -1.0F)
+    public static final Mod MOTION_BLUR = new Mod("motionblur", "Motion Blur", VISUAL, "Blurs the picture while it moves", -1.0F, -1.0F)
         .choice("type", "Type", "Classic", "Classic", "Smooth", "Both").choice("strength", "Strength", "50%", "10%", "20%", "30%", "40%", "50%", "60%", "70%", "80%", "85%", "90%", "95%")
         .toggle("even", "Same look at every FPS", true).toggle("screens", "Also behind menus", false);
-    public static final Mod VIBRANCE = new Mod("vibrance", "Vibrance", UTILITY, "Stronger or softer colours of the world", -1.0F, -1.0F)
+    public static final Mod VIBRANCE = new Mod("vibrance", "Vibrance", VISUAL, "Stronger or softer colours of the world", -1.0F, -1.0F)
         .choice("vibrance", "Vibrance (pale colours first)", "50%", PERCENT).choice("saturation", "Saturation (all colours)", "0%", PERCENT)
         .choice("contrast", "Contrast", "0%", SMALL_PERCENT).choice("brightness", "Brightness", "0%", SMALL_PERCENT);
     public static final Mod WAYPOINTS = new Mod("waypoints", "Waypoints", UTILITY, "Marks places; the list is under Waypoints in the menu", -1.0F, -1.0F)
@@ -450,40 +484,40 @@ public final class IcecoreMods {
         .toggle("names", "Names", true).toggle("distance", "Distance", true).toggle("background", "Background", true).toggle("death", "Mark your last death", true);
 
     public static final Mod MINIMAP = new Mod("minimap", "Minimap", UTILITY, "A small map of the world around you; place it in Edit HUD", 1.0F, 0.1F)
-        .choice("shape", "Shape", "Round", "Round", "Rounded square", "Square").choice("size", "Size", "110 px", "80 px", "95 px", "110 px", "130 px", "150 px", "180 px")
+        .section("Look").choice("shape", "Shape", "Round", "Round", "Rounded square", "Square").choice("size", "Size", "110 px", "80 px", "95 px", "110 px", "130 px", "150 px", "180 px")
         .choice("zoom", "Zoom", "1.5x", IcecoreMinimap.ZOOMS).choice("angle", "View", "Angled", IcecoreMap.ANGLE_NAMES)
         .choice("facing", "Turning", "Turns with you", "Turns with you", "North at the top").choice("opacity", "Opacity", "100%", "40%", "60%", "80%", "100%")
         .choice("border", "Border", "1 px", "0 px", "1 px", "2 px", "3 px").color("bordercolor", "Border colour", "ffe8f3fb")
         .choice("arrow", "Arrow size", "100%", "70%", "100%", "130%", "170%").color("arrowcolor", "Arrow colour", "ff55b8f5")
-        .toggle("compass", "N E S W letters", true).toggle("coords", "Coordinates", true).toggle("biome", "Biome", false).toggle("time", "Time in the world", false)
-        .toggle("waypoints", "Waypoints", true).toggle("edge", "Far waypoints at the edge", true)
+        .section("Information").toggle("compass", "N E S W letters", true).toggle("coords", "Coordinates", true).toggle("biome", "Biome", false).toggle("time", "Time in the world", false)
+        .section("Shown on the map").toggle("waypoints", "Waypoints", true).toggle("edge", "Far waypoints at the edge", true)
         .toggle("players", "Players", true).toggle("heads", "Player heads", true).choice("headsize", "Player size", "100%", "60%", "80%", "100%", "130%", "160%", "200%").toggle("playernames", "Player names", false).toggle("playeredge", "Far players at the edge", false)
         .toggle("hostile", "Monsters", false).toggle("passive", "Animals", false).toggle("items", "Items on the ground", false)
-        .toggle("caves", "Cave map underground", true).toggle("night", "Darker at night", true).toggle("grid", "Chunk lines", false)
-        .key("key", "Bigger map", "N").choice("large", "Bigger map key", "Switches", "Switches", "While held").key("zoomin", "Zoom in", "ADD").key("zoomout", "Zoom out", "SUBTRACT")
+        .section("Map").toggle("caves", "Cave map underground", true).toggle("night", "Darker at night", true).toggle("grid", "Chunk lines", false)
+        .section("Keys").key("key", "Bigger map", "N").choice("large", "Bigger map key", "Switches", "Switches", "While held").key("zoomin", "Zoom in", "ADD").key("zoomout", "Zoom out", "SUBTRACT")
         .toggle("hold", "Hold to zoom", true).key("holdkey", "Hold to zoom key", "Z").choice("holdzoom", "Zoom while held", "3x", IcecoreMinimap.ZOOMS)
         .toggle("holdlarge", "Bigger map while held", true).toggle("holdsmooth", "Smooth hold zoom", true);
 
     public static final Mod WORLD_MAP = new Mod("worldmap", "World Map", UTILITY, "A big map of everything you have explored", -1.0F, -1.0F)
         .key("key", "Open the map", "M").choice("angle", "View", "Angled", IcecoreMap.ANGLE_NAMES).choice("zoom", "Zoom when opened", "2x", "0.5x", "1x", "2x", "3x", "4x", "6x", "8x")
-        .toggle("waypoints", "Waypoints", true).toggle("names", "Waypoint names", true).color("arrowcolor", "Arrow colour", "ff55b8f5")
+        .section("Shown on the map").toggle("waypoints", "Waypoints", true).toggle("names", "Waypoint names", true).color("arrowcolor", "Arrow colour", "ff55b8f5")
         .toggle("players", "Players", true).toggle("heads", "Player heads", true).choice("headsize", "Player size", "100%", "60%", "80%", "100%", "130%", "160%", "200%").toggle("playernames", "Player names", true)
         .toggle("hostile", "Monsters", false).toggle("passive", "Animals", false).toggle("items", "Items on the ground", false)
         .toggle("caves", "Cave map underground", true).toggle("night", "Darker at night", false).toggle("grid", "Chunk lines", false);
 
-    public static final Mod TIME = new Mod("timechanger", "Time Changer", UTILITY, "Changes the time of day only for you, on servers too", -1.0F, -1.0F)
+    public static final Mod TIME = new Mod("timechanger", "Time Changer", VISUAL, "Changes the time of day only for you, on servers too", -1.0F, -1.0F)
         .choice("time", "Time of day", "Noon", IcecoreTime.TIMES).choice("hour", "Chosen hour", "12 h", "0 h", "3 h", "6 h", "9 h", "12 h", "15 h", "18 h", "21 h")
         .choice("speed", "Speed of Moving", "10x", "1x", "2x", "5x", "10x", "25x", "50x", "100x")
         .choice("moon", "Moon", "As in the world", "As in the world", "Full", "Waning gibbous", "Last quarter", "Waning crescent", "New", "Waxing crescent", "First quarter", "Waxing gibbous");
 
-    public static final Mod OUTLINE = new Mod("blockoutline", "Block Outline", UTILITY, "How the block you look at is marked", -1.0F, -1.0F)
-        .color("color", "Line colour", "ff8be4ff").choice("opacity", "Line opacity", "100%", "0%", "25%", "40%", "60%", "80%", "100%")
+    public static final Mod OUTLINE = new Mod("blockoutline", "Block Outline", VISUAL, "How the block you look at is marked", -1.0F, -1.0F)
+        .section("Lines").color("color", "Line colour", "ff8be4ff").choice("opacity", "Line opacity", "100%", "0%", "25%", "40%", "60%", "80%", "100%")
         .choice("width", "Line thickness", "3 px", "1 px", "2 px", "3 px", "4 px", "6 px", "8 px")
         .toggle("rainbow", "Rainbow lines", false).choice("speed", "Rainbow speed", "100%", "25%", "50%", "100%", "200%", "400%").toggle("pulse", "Pulsing lines", false)
-        .toggle("fill", "Fill the block", false).color("fillcolor", "Fill colour", "ff55b8f5").choice("fillopacity", "Fill opacity", "25%", "10%", "15%", "25%", "40%", "60%")
+        .section("Fill").toggle("fill", "Fill the block", false).color("fillcolor", "Fill colour", "ff55b8f5").choice("fillopacity", "Fill opacity", "25%", "10%", "15%", "25%", "40%", "60%")
         .toggle("fillrainbow", "Rainbow fill", false);
 
-    public static final Mod CHAT = new Mod("smoothchat", "Smooth Chat", UTILITY, "New chat messages slide in smoothly", -1.0F, -1.0F)
+    public static final Mod CHAT = new Mod("smoothchat", "Smooth Chat", VISUAL, "New chat messages slide in smoothly", -1.0F, -1.0F)
         .choice("speed", "Duration", "180 ms", "100 ms", "140 ms", "180 ms", "250 ms", "350 ms", "500 ms")
         .choice("distance", "Slide distance", "9 px", "3 px", "6 px", "9 px", "14 px", "20 px")
         .choice("curve", "Movement", "Soft end", "Soft end", "Soft start and end", "Even", "Bounce");
@@ -539,6 +573,10 @@ public final class IcecoreMods {
         WORLD_MAP.range("headsize", 20.0F, 400.0F, true);
         CHAT.range("speed", 20.0F, 2000.0F, true);
         CHAT.range("distance", 1.0F, 100.0F, true);
+        for (Mod mod : ALL) {
+            for (String key : new String[] {"bgopacity", "textopacity"}) if (mod.find(key) != null) mod.range(key, 0.0F, 100.0F, true);
+            if (mod.find("padding") != null) mod.range("padding", 0.0F, 30.0F, true);
+        }
         for (Mod mod : new Mod[] {CHAT, WAYPOINTS, FPS, CPS, KEYS, PING, ARMOR, EFFECTS, SPRINT, GROUP_TAGS}) mod.enabled = true;
     }
 
@@ -575,7 +613,7 @@ public final class IcecoreMods {
                 mod.y = number(values, mod.id + ".y", mod.y, 0.0F, 1.0F);
                 mod.scale = number(values, mod.id + ".scale", mod.scale, 0.5F, 3.0F);
             }
-            for (Setting setting : mod.settings) setting.set(values.getProperty(mod.id + "." + setting.id));
+            for (Setting setting : mod.settings) if (setting.type != SECTION) setting.set(values.getProperty(mod.id + "." + setting.id));
         }
     }
 
@@ -600,7 +638,7 @@ public final class IcecoreMods {
                 values.put(mod.id + ".y", Float.toString(mod.y));
                 values.put(mod.id + ".scale", Float.toString(mod.scale));
             }
-            for (Setting setting : mod.settings) values.put(mod.id + "." + setting.id, setting.value);
+            for (Setting setting : mod.settings) if (setting.type != SECTION) values.put(mod.id + "." + setting.id, setting.value);
         }
     }
 

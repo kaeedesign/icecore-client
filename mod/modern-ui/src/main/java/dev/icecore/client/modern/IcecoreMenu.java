@@ -61,8 +61,8 @@ public final class IcecoreMenu {
     static {
         dev.icecore.client.mods.IcecoreProfiles.features(FEATURES, STATES);
     }
-    private static final String[] CATEGORIES = {"All", "Combat", "HUD", "Utility & QoL"};
-    private static final int[] CATEGORY_ICONS = {I_NONE, I_COMBAT, I_HUD, I_PREFERENCES};
+    private static final String[] CATEGORIES = {"All", "Combat", "HUD", "Utility & QoL", "Visual"};
+    private static final int[] CATEGORY_ICONS = {I_NONE, I_COMBAT, I_HUD, I_PREFERENCES, I_THEMES};
     private static final String[] NAV_LABELS = {"Edit HUD", "Global Search", "Mods", "Your Mods", "Waypoints", "Lyrics & Music", "Profiles", "Skins", "Themes", "Preferences"};
     private static final int[] NAV_ICONS = {I_HUD, I_SEARCH, I_MODS, I_KEYBINDS, I_MOVE, I_MUSIC, I_PROFILES, I_SKIN, I_THEMES, I_PREFERENCES};
     private static final int[] NAV_PAGES = {-2, -1, 0, 11, 12, 1, 5, 8, 14, 3};
@@ -230,6 +230,7 @@ public final class IcecoreMenu {
     public boolean scroll(double amount) {
         IcecoreValueInput.finish();
         if (current() != null) return current().scroll(amount);
+        if (page == 1) return lyricsPage.scroll(amount);
         return page == 0 && modsPage.scroll(amount);
     }
 
@@ -239,6 +240,10 @@ public final class IcecoreMenu {
         if (current() != null) {
             if (current().click(layout(), mouseX, mouseY, true)) playClick();
             openRequested();
+            return;
+        }
+        if (page == 1 && !layout().navHit(mouseX, mouseY, NAV_Y[0])) {
+            if (lyricsPage.click(layout(), mouseX, mouseY, true)) playClick();
             return;
         }
         if (page != 0 || layout().navHit(mouseX, mouseY, NAV_Y[0])) return;

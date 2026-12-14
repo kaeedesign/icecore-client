@@ -23,16 +23,14 @@ public final class IcecoreFabricHudEditor extends Screen {
         IcecoreHud.renderEditor(IcecoreFabricCanvas.INSTANCE, width, height, mouseX, mouseY);
         if (!Mouse.isButtonDown(0)) IcecoreHud.release();
         float scale = IcecoreLyricsStyle.widgetScale;
-        float widgetWidth = IcecoreLyricsRenderer.WIDGET_W * scale;
-        float widgetHeight = IcecoreLyricsRenderer.WIDGET_H * scale;
+        float widgetWidth = IcecoreLyricsRenderer.widgetWidth() * scale;
+        float widgetHeight = IcecoreLyricsRenderer.widgetHeight() * scale;
         float[] position = IcecoreLyricsRenderer.widgetPosition(width, height);
         if (dragging && Mouse.isButtonDown(0)) {
             position = new float[] {mouseX - dragOffsetX, mouseY - dragOffsetY};
         } else if (dragging) {
             dragging = false;
-            boolean right = mouseX - dragOffsetX + widgetWidth / 2.0F > width / 2.0F;
-            boolean bottom = mouseY - dragOffsetY + widgetHeight / 2.0F > height / 2.0F;
-            IcecoreLyricsStyle.widget = bottom ? (right ? 4 : 3) : (right ? 2 : 1);
+            IcecoreLyricsStyle.place(mouseX - dragOffsetX, mouseY - dragOffsetY, widgetWidth, widgetHeight, width, height);
             IcecoreLyricsStyle.save();
             position = IcecoreLyricsRenderer.widgetPosition(width, height);
         }
@@ -42,7 +40,7 @@ public final class IcecoreFabricHudEditor extends Screen {
             IcecoreLyricsRenderer.renderWidget(position[0], position[1], scale, 1.0F);
             if (!dragging) IcecoreHud.cross(IcecoreFabricCanvas.INSTANCE, mouseX, mouseY, position[0], position[1], widgetWidth, width);
         }
-        IcecoreMenuTheme.drawCenteredStyled("Drag mods anywhere, the music card to any corner", width / 2.0F, height / 2.0F - 12.0F, 0xFFEDF6FF, 1.0F, 9.0F, IcecoreMenuTheme.FONT_SEMIBOLD);
+        IcecoreMenuTheme.drawCenteredStyled("Drag mods and the music card anywhere", width / 2.0F, height / 2.0F - 12.0F, 0xFFEDF6FF, 1.0F, 9.0F, IcecoreMenuTheme.FONT_SEMIBOLD);
         IcecoreMenuTheme.drawCenteredStyled("Scroll over something to resize it  \u00b7  X removes it  \u00b7  Esc to go back", width / 2.0F, height / 2.0F + 2.0F,
             0xFF92A7B9, 1.0F, 7.0F, IcecoreMenuTheme.FONT_MEDIUM);
         super.render(mouseX, mouseY, delta);
@@ -67,13 +65,13 @@ public final class IcecoreFabricHudEditor extends Screen {
         float scale = IcecoreLyricsStyle.widgetScale;
         float[] position = IcecoreLyricsRenderer.widgetPosition(width, height);
         if (IcecoreLyricsStyle.widget == 0) return;
-        if (IcecoreHud.crossHit(mouseX, mouseY, position[0], position[1], IcecoreLyricsRenderer.WIDGET_W * scale, width)) {
+        if (IcecoreHud.crossHit(mouseX, mouseY, position[0], position[1], IcecoreLyricsRenderer.widgetWidth() * scale, width)) {
             IcecoreLyricsStyle.widget = 0;
             IcecoreLyricsStyle.save();
             return;
         }
-        if (mouseX >= position[0] && mouseX <= position[0] + IcecoreLyricsRenderer.WIDGET_W * scale
-            && mouseY >= position[1] && mouseY <= position[1] + IcecoreLyricsRenderer.WIDGET_H * scale) {
+        if (mouseX >= position[0] && mouseX <= position[0] + IcecoreLyricsRenderer.widgetWidth() * scale
+            && mouseY >= position[1] && mouseY <= position[1] + IcecoreLyricsRenderer.widgetHeight() * scale) {
             dragging = true;
             dragOffsetX = mouseX - position[0];
             dragOffsetY = mouseY - position[1];

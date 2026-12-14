@@ -284,6 +284,13 @@ public final class IcecoreModsPage {
             IcecoreMods.Setting setting = open.settings.get(index);
             float top = ROW_Y + (index - position) * ROW_STEP;
             float center = top + ROW_H / 2.0F;
+            if (setting.type == IcecoreMods.SECTION) {
+                String heading = setting.label.toUpperCase(Locale.ROOT);
+                float headingWidth = layout.textWidth(heading, 6.0F, IcecoreMenuTheme.FONT_SEMIBOLD);
+                layout.text(heading, CONTENT_X + 3.0F, top + ROW_H - 7.0F, 6.0F, IcecoreMenuTheme.FONT_SEMIBOLD, alpha(SECTION, alpha));
+                layout.rect(CONTENT_X + headingWidth + 9.0F, top + ROW_H - 7.3F, width - headingWidth - 12.0F, 0.6F, 0.0F, alpha(OUTLINE, alpha));
+                continue;
+            }
             float over = rowHover[row] = approach(rowHover[row], layout.hit(mouseX, mouseY, CONTENT_X, top, width, ROW_H), step);
             boolean waiting = setting == listening;
             layout.glass(CONTENT_X, top, width, ROW_H, 8.0F, over, waiting ? ICE_DEEP : 0, alpha);
@@ -377,6 +384,7 @@ public final class IcecoreModsPage {
             float top = ROW_Y + (index - position) * ROW_STEP;
             if (!layout.hit(mouseX, mouseY, CONTENT_X, top, rowsRight() - CONTENT_X, ROW_H)) continue;
             IcecoreMods.Setting setting = open.settings.get(index);
+            if (setting.type == IcecoreMods.SECTION) return HANDLED;
             if (setting.type == IcecoreMods.KEY) {
                 listening = listening == setting ? null : setting;
             } else if (setting.type == IcecoreMods.COLOR) {
