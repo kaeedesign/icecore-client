@@ -13,6 +13,7 @@
     "dist:all": "npm run build:client && npm run dist",
     "installer:art": "electron build/installer/render.cjs",
     "installer:preview": "powershell -NoProfile -ExecutionPolicy Bypass -File build/installer/preview.ps1",
+    "installer:web": "powershell -NoProfile -ExecutionPolicy Bypass -File build/installer/web.ps1",
     "release": "node scripts/release.mjs"
   },
   "keywords": [],

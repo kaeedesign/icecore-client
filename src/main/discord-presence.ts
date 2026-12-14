@@ -8,6 +8,9 @@ type PresenceState =
   | { kind: 'launcher'; startedAt: Date }
   | { kind: 'minecraft'; instanceName: string; version: string; loader: LauncherSettings['loader']; imageUrl?: string; startedAt: Date };
 
+// Shown under the status to other people (Discord hides them on your own profile).
+const buttons = [{ label: 'Download', url: 'https://icecore.app' }];
+
 let desiredPresence: PresenceState = { kind: 'launcher', startedAt: new Date() };
 let client: Client | undefined;
 let retryTimer: NodeJS.Timeout | undefined;
@@ -22,6 +25,7 @@ function makeActivity(): SetActivity {
       details: `Minecraft ${desiredPresence.version}`,
       state: desiredPresence.loader,
       startTimestamp: desiredPresence.startedAt,
+      buttons,
       ...(desiredPresence.imageUrl ? { largeImageKey: desiredPresence.imageUrl, largeImageText: desiredPresence.instanceName } : {}),
     };
   }
@@ -31,6 +35,7 @@ function makeActivity(): SetActivity {
     details: 'Using ICECORE Client',
     state: 'Ready to play',
     startTimestamp: desiredPresence.startedAt,
+    buttons,
   };
 }
 
