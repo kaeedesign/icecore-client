@@ -13,3 +13,4 @@ Improved: The island talks more like a friend and less like an AI, and sounds di
 Added: Ask the island about a friend and to invite them ("czy Jey gra w coś? Jak nie to go zaproś"): it checks what they play and invites them to your world, or tells them which server you are on
 Fixed: Taking back a message in a chat with a friend works again
 Improved: Achievements on the island no longer throw confetti; the island just lights up
+Added: Friends in the game menu (ICECORE menu → Friends): see who is online and what they play, chat with emoji, GIFs and voice messages, and invite them to your world

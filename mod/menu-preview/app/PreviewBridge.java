@@ -19,7 +19,10 @@ final class PreviewBridge {
             String path = exchange.getRequestURI().getPath(), body = "{\"error\":\"Not in the preview.\"}";
             int status = 404;
             try {
-                if (path.equals("/api/look")) {
+                if (path.equals("/api/social")) {
+                    body = social(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+                    status = 200;
+                } else if (path.equals("/api/look")) {
                     body = look(data);
                     status = 200;
                 } else if (path.equals("/api/capes")) {
@@ -58,6 +61,25 @@ final class PreviewBridge {
             return thread;
         }));
         server.start();
+    }
+
+    /** Made-up friends and a chat, so the Friends page can be looked at. */
+    private static String social(String request) {
+        long now = System.currentTimeMillis();
+        if (request.contains("\"op\":\"friends\"")) return "{\"value\":{\"me\":{\"uuid\":\"00000000000000000000000000000001\",\"name\":\"Kae\"},\"hosting\":true,\"incoming\":1,\"friends\":["
+            + "{\"uuid\":\"0000000000000000000000000000000a\",\"name\":\"Jeyie_\",\"online\":true,\"status\":\"online\",\"lastSeen\":null,\"activity\":{\"version\":\"1.21.1\",\"server\":\"hypixel.net\"},\"hosting\":null},"
+            + "{\"uuid\":\"0000000000000000000000000000000b\",\"name\":\"Szymon\",\"online\":true,\"status\":\"away\",\"lastSeen\":null,\"activity\":null,\"hosting\":null},"
+            + "{\"uuid\":\"0000000000000000000000000000000c\",\"name\":\"BlockQueen\",\"online\":true,\"status\":\"online\",\"lastSeen\":null,\"activity\":null,\"hosting\":{\"world\":\"Wyspa\",\"version\":\"1.21.4\"}},"
+            + "{\"uuid\":\"0000000000000000000000000000000d\",\"name\":\"Mati\",\"online\":false,\"status\":\"offline\",\"lastSeen\":" + (now - 7200000L) + ",\"activity\":null,\"hosting\":null}]}}";
+        if (request.contains("\"op\":\"messages\"")) return "{\"value\":{\"messages\":["
+            + "{\"id\":1,\"mine\":false,\"text\":\"siema, wbijasz dzisiaj na serwer?\",\"gif\":null,\"voice\":null,\"created\":" + (now - 600000L) + "},"
+            + "{\"id\":2,\"mine\":true,\"text\":\"jasne, za 10 minut \\ud83d\\ude0e\",\"gif\":null,\"voice\":null,\"created\":" + (now - 500000L) + "},"
+            + "{\"id\":3,\"mine\":false,\"text\":\"\",\"gif\":null,\"voice\":{\"url\":\"v1\",\"seconds\":7},\"created\":" + (now - 400000L) + "},"
+            + "{\"id\":4,\"mine\":false,\"text\":\"zbudowalem baze przy spawnie, a obok farme zelaza. chodz zobaczyc jak bedziesz mial chwile, jest naprawde duza\",\"gif\":null,\"voice\":null,\"created\":" + (now - 390000L) + "},"
+            + "{\"id\":5,\"mine\":true,\"text\":\"o kurde nice \\ud83d\\udd25\\ud83d\\udd25\",\"gif\":null,\"voice\":null,\"created\":" + (now - 60000L) + "}]}}";
+        if (request.contains("\"op\":\"emojiList\"")) return "{\"value\":{\"categories\":[{\"id\":\"s\",\"label\":\"Smileys\",\"items\":[{\"emoji\":\"\\ud83d\\ude00\"},{\"emoji\":\"\\ud83d\\ude0e\"},{\"emoji\":\"\\ud83d\\udd25\"}]}]}}";
+        if (request.contains("\"op\":\"emoji\"") || request.contains("\"op\":\"face\"")) return "{\"value\":{\"emoji\":{},\"png\":\"\"}}";
+        return "{\"value\":{\"ok\":true,\"gifs\":[]}}";
     }
 
     private static String value(String query, String name) {

@@ -90,6 +90,7 @@ public final class IcecoreMenuLayout {
     public static final int I_COMBAT = 14;
     public static final int I_SKIN = 15;
     public static final int I_CAPE = 16;
+    public static final int I_FRIENDS = 17;
     public static final int I_NONE = -1;
 
     public final float scale;
@@ -509,6 +510,15 @@ public final class IcecoreMenuLayout {
                 line(centerX - 4.0F * k, centerY + 3.8F * k, centerX + 4.0F * k, centerY + 3.8F * k, t, color);
                 line(centerX - 0.8F * k, centerY - 1.0F * k, centerX - 1.3F * k, centerY + 1.6F * k, t, color);
                 line(centerX + 0.8F * k, centerY - 1.0F * k, centerX + 1.3F * k, centerY + 1.6F * k, t, color);
+                break;
+            case I_FRIENDS:
+                ring(centerX - 1.6F * k, centerY - 2.0F * k, 1.9F * k, t, color);
+                line(centerX - 5.0F * k, centerY + 4.0F * k, centerX - 3.8F * k, centerY + 1.2F * k, t, color);
+                line(centerX - 3.8F * k, centerY + 1.2F * k, centerX + 0.6F * k, centerY + 1.2F * k, t, color);
+                line(centerX + 0.6F * k, centerY + 1.2F * k, centerX + 1.8F * k, centerY + 4.0F * k, t, color);
+                ring(centerX + 2.6F * k, centerY - 2.8F * k, 1.6F * k, t, color);
+                line(centerX + 3.0F * k, centerY - 0.3F * k, centerX + 4.4F * k, centerY - 0.3F * k, t, color);
+                line(centerX + 4.4F * k, centerY - 0.3F * k, centerX + 5.2F * k, centerY + 2.2F * k, t, color);
                 break;
             case I_COMBAT:
                 line(centerX - 3.8F * k, centerY + 3.8F * k, centerX + 3.6F * k, centerY - 3.6F * k, t, color);
