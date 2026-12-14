@@ -11,3 +11,4 @@ Fixed: Scrolling with the mouse over the dock is smooth again and moves the page
 Added: Host your world can run other server software: Vanilla, Paper, Purpur, Folia, Spigot, and Arclight, Mohist or Youer for mods and plugins together. Pick it under Server software; only what works with your version can be chosen
 Added: Plugins for hosted worlds. Search Modrinth and install with one click, add your own .jar files, turn plugins off or remove them
 Fixed: Players who asked to join a hosted world with the invite code are let in again
+Fixed: The island's eyes no longer sit on top of a message for a moment when it starts to speak

@@ -291,7 +291,15 @@ const eyes = document.createElement('span');
 eyes.className = 'soul-eyes';
 eyes.setAttribute('aria-hidden', 'true');
 eyes.innerHTML = '<i><b></b></i><i><b></b></i>';
-function showEyes(on: boolean) {
+function showEyes(on: boolean, now = false) {
+  // A message is about to show: the eyes go at once, so they never sit on top of its first letters.
+  if (now && !on) {
+    eyesOn = false;
+    eyes.remove();
+    eyes.classList.remove('leaving', 'blink', 'nod');
+    islandNode().classList.remove('soul-eyed');
+    return;
+  }
   if (on === eyesOn) return;
   eyesOn = on;
   const idle = islandNode().querySelector('.island-idle');
@@ -871,6 +879,7 @@ export function startIslandSoul(tools: SoulTools) {
   eggListener = tools.onEgg;
   noticeReturn();
   islandHooks.flavour = flavour;
+  islandHooks.before = () => showEyes(false, true);
   islandHooks.voice = (notes) => soul.voice === 'off' ? () => undefined : playIslandVoice(notes, soul.voice);
   islandHooks.hold = () => soul.quietInGame && gameRunning() && !document.hasFocus();
   islandHooks.click = () => {

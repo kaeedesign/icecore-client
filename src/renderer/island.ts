@@ -17,6 +17,8 @@ export const islandHooks = {
   click: (): boolean => false,
   hold: (): boolean => false,
   flavour: (event: IslandEvent): IslandEvent => event,
+  /** Right before any message shows. */
+  before: (): void => undefined,
 };
 export const islandNode = () => island;
 export const islandBusy = () => busy || queue.length > 0;
@@ -302,6 +304,7 @@ async function drain() {
     const next = queue.shift()!;
     // A passing state that already has something after it is over.
     if (next.status && queue.some((waiting) => waiting.status || waiting.asked)) continue;
+    islandHooks.before();
     const event = next.status || next.asked ? next : islandHooks.flavour(next);
     if (QUIET.includes(event.kind) && isDoNotDisturb() && !event.status && !event.asked) continue;
     lastSpoke = Date.now();
