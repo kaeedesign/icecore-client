@@ -538,7 +538,7 @@ function onPageOpened() {
     return;
   }
   setTimeout(() => {
-    if (currentPage() !== page || tipped.has(page) || busy || queue.length || !looking() || isDoNotDisturb()) return;
+    if (currentPage() !== page || tipped.has(page) || busy || asleep || queue.length || !looking() || isDoNotDisturb()) return;
     if (Date.now() - lastSpoke < 45_000 || Math.random() > .55) return;
     const tip = pageTip();
     if (!tip) return;
@@ -623,8 +623,9 @@ function checkCovered() {
   const left = window.innerWidth / 2 - width / 2;
   const top = island.offsetTop - 6;
   const bottom = island.offsetTop + 30 + 6;
-  let covered = false;
-  for (const element of document.querySelectorAll<HTMLElement>(COVERS)) {
+  // On the Settings page it sleeps the whole time: its tabs scroll past under it, and waking up in between looked broken.
+  let covered = currentPage() === 'settings';
+  if (!covered) for (const element of document.querySelectorAll<HTMLElement>(COVERS)) {
     if (!element.offsetParent && getComputedStyle(element).position !== 'fixed') continue;
     const box = element.getBoundingClientRect();
     if (!box.width || !box.height) continue;
