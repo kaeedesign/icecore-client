@@ -32,6 +32,9 @@ let context: AudioContext | undefined;
 let level = 0;
 /** The loudest it has been since the feed started (exactly 0 means a silent, virtual or muted device). */
 let loudest = 0;
+/** When the microphone last sent sound: a feed that went quiet at the source is started again. */
+let lastSound = 0;
+let restarting = false;
 /** The last two seconds of sound, so a question said right after "hey <name>" keeps its first words. */
 let recent: Float32Array[] = [];
 const taps = new Set<(samples: Float32Array) => void>();
@@ -66,6 +69,7 @@ async function startFeed() {
       pcm[index] = sample * 0x7fff;
       sum += sample * sample;
     }
+    lastSound = performance.now();
     level = Math.min(1, Math.sqrt(sum / samples.length) * 6);
     loudest = Math.max(loudest, level);
     window.launcher.voiceSound(new Uint8Array(pcm.buffer));
@@ -75,6 +79,15 @@ async function startFeed() {
     for (const tap of taps) tap(copy);
   };
   loudest = 0;
+  lastSound = performance.now();
+  // Discord, OBS or a headset switching to its call mode can take the microphone away or swap the device under it;
+  // then this stream ends or goes silent for good, and the island would stop hearing until the launcher restarts.
+  for (const track of stream.getAudioTracks()) {
+    track.addEventListener('ended', () => restartFeed());
+    track.addEventListener('mute', () => setTimeout(() => { if (track.muted) restartFeed(); }, 1_500));
+  }
+  // Windows can suspend the sound of a hidden window or one that lost its device.
+  context.addEventListener('statechange', () => { if (context && context.state !== 'running' && context.state !== 'closed') void context.resume().catch(() => undefined); });
   source.connect(processor);
   setTimeout(() => void rescueSilence(), 4_000);
   // A silent output keeps the processor running without playing the microphone back.
@@ -123,6 +136,22 @@ async function listenTo(id: string) {
   }
 }
 
+/** Opens the microphone again, once at a time. */
+function restartFeed() {
+  if (!feeding || restarting) return;
+  restarting = true;
+  stopFeed();
+  feeding = true;
+  setTimeout(() => { restarting = false; void startFeed(); }, 600);
+}
+
+/** The feed is healthy when sound keeps arriving (even silence arrives as samples). */
+function watchFeed() {
+  if (!stream || restarting) return;
+  const track = stream.getAudioTracks()[0];
+  if (!track || track.readyState === 'ended' || performance.now() - lastSound > 3_000) restartFeed();
+}
+
 function stopFeed() {
   feeding = false;
   stream?.getTracks().forEach((track) => track.stop());
@@ -143,6 +172,9 @@ async function sync() {
 export function startMic() {
   window.launcher.onVoiceMic(() => { stopFeed(); void startFeed(); });
   void sync();
+  // A new device (a headset plugged in or switched to its call mode by Discord) can be the one Windows now uses.
+  navigator.mediaDevices.addEventListener('devicechange', () => { if (stream) restartFeed(); });
+  setInterval(watchFeed, 2_000);
   // The listener starts and stops with the settings; a cheap check now and then keeps the two together.
   setInterval(() => void sync(), 5_000);
 }

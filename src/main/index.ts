@@ -617,6 +617,8 @@ function createWindow() {
       sandbox: true,
       // The island listens after "hey <name>" without a click first, also while the game is in front.
       autoplayPolicy: 'no-user-gesture-required',
+      // It keeps hearing "hey <name>" while hidden behind the game or a stream: no slowed timers in the background.
+      backgroundThrottling: false,
     },
   });
   mainWindow.removeMenu();
