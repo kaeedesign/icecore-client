@@ -1,7 +1,7 @@
 // "Host your world!": runs one of the player's worlds as a real server (same loader and mods), with a live console,
 // Start / Stop / Reload, an invite code and a Join button for friends. Friends connect straight to this computer.
-import { Check, Copy, Cpu, Eye, EyeOff, FolderOpen, Gauge, Globe, Play, RotateCw, Router, Send, Server, Square, Terminal, UserX, Users, createElement, type IconNode } from 'lucide';
-import type { HostState, HostPlayer } from '../shared/types';
+import { Check, Copy, Cpu, Download, Eye, EyeOff, FolderOpen, Gauge, Globe, Play, Plus, Puzzle, RotateCw, Router, Search, Send, Server, Square, Terminal, Trash2, UserX, Users, createElement, type IconNode } from 'lucide';
+import type { EngineChoice, HostState, HostPlayer, PluginFile, ServerEngine } from '../shared/types';
 
 type Instance = { id: string; name: string; version: string; loader: 'fabric' | 'forge' | 'neoforge' };
 type Account = { uuid?: string; minecraftName?: string; displayName: string };
@@ -17,7 +17,7 @@ export type HostTools = {
 type JoinInfo = { host: { uuid: string; name: string }; hostname: string | null; address: string; port: number; version: string; loader: Instance['loader']; world: string; packCode: string | null };
 
 const SETTINGS_KEY = 'hostSettings';
-type Saved = { instance?: string; world?: string; memoryGb: number; view: number; players: number; port: number; boost: boolean; upnp: boolean; share: boolean; eula: boolean };
+type Saved = { instance?: string; world?: string; engines?: Record<string, ServerEngine>; memoryGb: number; view: number; players: number; port: number; boost: boolean; upnp: boolean; share: boolean; eula: boolean };
 const defaults: Saved = { memoryGb: 4, view: 10, players: 10, port: 25565, boost: true, upnp: true, share: true, eula: false };
 const loadSaved = (): Saved => { try { return { ...defaults, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}') as Partial<Saved> }; } catch { return { ...defaults }; } };
 const save = (value: Saved) => localStorage.setItem(SETTINGS_KEY, JSON.stringify(value));
@@ -132,7 +132,9 @@ export async function joinHostedWorld(target: { host?: string; code?: string }, 
       }
     }
     instance ??= instances.find((entry) => entry.id === joinTools.selectedId() && entry.version === info.version && entry.loader === info.loader)
-      ?? instances.find((entry) => entry.version === info.version && entry.loader === info.loader);
+      ?? instances.find((entry) => entry.version === info.version && entry.loader === info.loader)
+      // Plugin servers take any client of the right version.
+      ?? (info.packCode ? undefined : instances.find((entry) => entry.version === info.version));
     if (!instance) {
       joinTools.toast(`${info.host.name} plays ${LOADERS[info.loader]} ${info.version}. Make an instance with that version first.`);
       return;
@@ -206,6 +208,10 @@ export async function renderHostPage(root: HTMLElement, next: HostTools) {
   const upnp = toggle('Open the port automatically', 'Asks your router (UPnP). Nothing goes through other servers.', saved.upnp, (on) => { saved.upnp = on; save(saved); });
   const share = toggle('Share my mods with friends', 'Friends get your modpack with one click when they join.', saved.share, (on) => { saved.share = on; save(saved); });
   const eula = toggle('I accept the Minecraft EULA', 'Needed to run a Minecraft server (aka.ms/MinecraftEULA).', saved.eula, (on) => { saved.eula = on; save(saved); });
+  const engineSelect = make('select', 'host-select');
+  const engineHint = make('small', '', '');
+  const engineField = field('Server software', engineSelect);
+  engineField.append(engineHint);
   const nameBox = make('div', 'host-name');
   const nameInput = make('input', 'host-input host-name-input');
   nameInput.maxLength = 24;
@@ -218,7 +224,7 @@ export async function renderHostPage(root: HTMLElement, next: HostTools) {
   nameSave.append(icon(Check));
   nameBox.append(nameInput, nameDomain, nameSave);
   const nameField = field('Address', nameBox, 'Friends type this in Multiplayer. Leave the made-up one or pick your own.');
-  setup.append(field('Instance', instanceSelect, 'The server uses its loader, mods and settings.'), field('World', worldSelect), nameField, field('Memory', memoryBox, 'More for big modpacks; leave some for your own game.'), field('View distance', viewBox), small, boost.box, upnp.box, share.box, eula.box);
+  setup.append(field('Instance', instanceSelect, 'The server uses its version, and its mods when the software runs mods.'), field('World', worldSelect), engineField, nameField, field('Memory', memoryBox, 'More for big modpacks; leave some for your own game.'), field('View distance', viewBox), small, boost.box, upnp.box, share.box, eula.box);
 
   // Right: the server itself.
   const panel = make('section', 'content-panel host-main');
@@ -301,7 +307,27 @@ export async function renderHostPage(root: HTMLElement, next: HostTools) {
   joinButton.type = 'submit';
   joinBox.append(make('span', 'host-join-label', 'Join a friend\'s world'), joinInput, joinButton);
 
-  panel.append(head, tiles, invite, playerList, consoleBox, joinBox);
+  const plugins = make('div', 'host-plugins');
+  const pluginsHead = make('div', 'host-plugins-head');
+  const pluginsTitle = make('span', 'host-plugins-title');
+  const pluginAdd = button('Add file', Plus, 'host-button');
+  pluginAdd.title = 'Add plugin .jar files from your computer';
+  const pluginFolder = make('button', 'host-icon-button');
+  pluginFolder.type = 'button'; pluginFolder.title = 'Open the plugins folder'; pluginFolder.append(icon(FolderOpen));
+  pluginsHead.append(icon(Puzzle, 15), pluginsTitle, pluginAdd, pluginFolder);
+  const pluginNote = make('p', 'host-note', '');
+  const installedList = make('div', 'host-plugin-list');
+  const searchForm = make('form', 'host-plugin-search');
+  const searchInput = make('input', 'host-input');
+  searchInput.placeholder = 'Search plugins on Modrinth (EssentialsX, LuckPerms, WorldEdit…)';
+  searchInput.spellcheck = false;
+  const searchButton = make('button', 'host-icon-button');
+  searchButton.type = 'submit'; searchButton.title = 'Search'; searchButton.append(icon(Search));
+  searchForm.append(searchInput, searchButton);
+  const results = make('div', 'host-plugin-results');
+  plugins.append(pluginsHead, pluginNote, installedList, searchForm, results);
+
+  panel.append(head, tiles, invite, playerList, consoleBox, plugins, joinBox);
   const layout = make('div', 'host-layout');
   layout.append(setup, panel);
   root.replaceChildren(layout);
@@ -340,7 +366,110 @@ export async function renderHostPage(root: HTMLElement, next: HostTools) {
     const wanted = state.world ?? saved.world;
     if (wanted && worlds.some((world) => world.folder === wanted)) worldSelect.value = wanted;
   };
-  instanceSelect.addEventListener('change', () => { saved.instance = instanceSelect.value; save(saved); void fillWorlds(); });
+  let engines: EngineChoice[] = [];
+  let installed: PluginFile[] = [];
+  const place = () => { const instance = chosenInstance(); return instance ? { version: instance.version, loader: instance.loader, instanceId: instance.id } : undefined; };
+  const chosenEngine = (): ServerEngine => (engineSelect.value || 'mods') as ServerEngine;
+  const engineOf = (id: ServerEngine) => engines.find((entry) => entry.id === id);
+  const fillEngines = async () => {
+    const where = place();
+    engineSelect.replaceChildren(make('option', '', 'Checking what can run…'));
+    engines = [];
+    if (!where) return;
+    const list = await window.launcher.hostEngines(where).catch(() => [] as EngineChoice[]);
+    if (place()?.instanceId !== where.instanceId) return;
+    engines = list.length ? list : [{ id: 'mods', label: 'Same as the instance', plugins: false, mods: true, available: true, about: '' }];
+    const loader = LOADERS[where.loader];
+    const groups: Array<[string, (entry: EngineChoice) => boolean]> = [['Mods', (entry) => entry.mods && !entry.plugins], ['Plugins', (entry) => entry.plugins && !entry.mods], ['Mods and plugins', (entry) => entry.mods && entry.plugins], ['Plain', (entry) => !entry.mods && !entry.plugins]];
+    engineSelect.replaceChildren(...groups.map(([name, test]) => {
+      const group = make('optgroup');
+      group.label = name;
+      group.append(...engines.filter(test).map((entry) => {
+        const option = make('option', '', entry.id === 'mods' ? `${loader} (same as the instance)` : entry.available ? entry.label : `${entry.label} · not available`);
+        option.value = entry.id;
+        option.disabled = !entry.available;
+        return option;
+      }));
+      return group;
+    }).filter((group) => group.childElementCount));
+    const wanted = (state.profileId === where.instanceId && state.engine) || saved.engines?.[where.instanceId] || 'mods';
+    engineSelect.value = engineOf(wanted)?.available ? wanted : 'mods';
+    await loadPlugins();
+    draw();
+  };
+  const loadPlugins = async () => {
+    const where = place();
+    installed = where && engineOf(chosenEngine())?.plugins ? await window.launcher.hostPlugins(where).catch(() => []) : [];
+    drawPlugins();
+  };
+  const fmtSize = (bytes: number) => (bytes > 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
+  const fmtCount = (count: number) => (count >= 1e6 ? `${(count / 1e6).toFixed(1)}M` : count >= 1e3 ? `${Math.round(count / 1e3)}k` : String(count));
+  function drawPlugins() {
+    const choice = engineOf(chosenEngine());
+    plugins.hidden = !choice?.plugins;
+    if (plugins.hidden) return;
+    pluginsTitle.textContent = `Plugins · ${installed.filter((item) => item.enabled).length}`;
+    pluginNote.textContent = live() ? 'Changes to plugins start working after Reload.' : `Plugins for ${choice?.label ?? ''} ${chosenInstance()?.version ?? ''}. Players do not need them.`;
+    if (!installed.length) { installedList.replaceChildren(make('div', 'host-plugin-empty', 'No plugins yet. Search below or add a .jar file.')); return; }
+    installedList.replaceChildren(...installed.map((item) => {
+      const row = make('div', `host-plugin${item.enabled ? '' : ' off'}`);
+      const toggleBox = make('input');
+      toggleBox.type = 'checkbox'; toggleBox.checked = item.enabled; toggleBox.title = item.enabled ? 'Turn off' : 'Turn on';
+      toggleBox.addEventListener('change', async () => { const where = place(); if (!where) return; installed = await window.launcher.toggleHostPlugin(where, item.file, toggleBox.checked).catch((error) => { tools.toast(tools.errorText(error)); return installed; }); drawPlugins(); });
+      const text = make('div', 'host-plugin-text');
+      text.append(make('b', '', item.name), make('small', '', fmtSize(item.size)));
+      const remove = make('button', 'host-icon-button');
+      remove.type = 'button'; remove.title = `Remove ${item.name}`; remove.append(icon(Trash2, 14));
+      remove.addEventListener('click', async () => { const where = place(); if (!where) return; installed = await window.launcher.removeHostPlugin(where, item.file).catch((error) => { tools.toast(tools.errorText(error)); return installed; }); drawPlugins(); });
+      row.append(toggleBox, text, remove);
+      return row;
+    }));
+  }
+  const runSearch = async () => {
+    const instance = chosenInstance();
+    if (!instance) return;
+    results.replaceChildren(make('div', 'host-plugin-empty', 'Searching…'));
+    try {
+      const hits = await window.launcher.searchHostPlugins(searchInput.value, instance.version, chosenEngine());
+      if (!hits.length) { results.replaceChildren(make('div', 'host-plugin-empty', `Nothing for ${engineOf(chosenEngine())?.label} ${instance.version}.`)); return; }
+      results.replaceChildren(...hits.map((hit) => {
+        const row = make('div', 'host-plugin hit');
+        const picture = make('img', 'host-plugin-icon');
+        picture.alt = ''; picture.loading = 'lazy';
+        if (hit.icon) picture.src = hit.icon; else picture.style.visibility = 'hidden';
+        const text = make('div', 'host-plugin-text');
+        text.append(make('b', '', hit.title), make('small', '', `${hit.author} · ${fmtCount(hit.downloads)} downloads · ${hit.description}`));
+        const have = installed.some((item) => item.name.toLowerCase().startsWith(hit.title.toLowerCase().replace(/\s+/g, '').slice(0, 6)));
+        const get = button(have ? 'Again' : 'Install', Download, 'host-button');
+        get.addEventListener('click', async () => {
+          const where = place();
+          if (!where) return;
+          get.disabled = true;
+          try {
+            const done = await window.launcher.installHostPlugin(where, hit.id, chosenEngine());
+            installed = done.plugins;
+            drawPlugins();
+            tools.toast(`${hit.title} installed.${live() ? ' Press Reload to start it.' : ''}`);
+          } catch (error) { tools.toast(tools.errorText(error)); } finally { get.disabled = false; }
+        });
+        row.append(picture, text, get);
+        return row;
+      }));
+    } catch (error) {
+      results.replaceChildren(make('div', 'host-plugin-empty', tools.errorText(error)));
+    }
+  };
+  searchForm.addEventListener('submit', (event) => { event.preventDefault(); void runSearch(); });
+  pluginAdd.addEventListener('click', async () => { const where = place(); if (!where) return; installed = await window.launcher.addHostPlugins(where).catch((error) => { tools.toast(tools.errorText(error)); return installed; }); drawPlugins(); });
+  pluginFolder.addEventListener('click', () => { const where = place(); if (where) void window.launcher.openHostPluginsFolder(where); });
+  engineSelect.addEventListener('change', () => {
+    const instance = chosenInstance();
+    if (instance) { saved.engines = { ...saved.engines, [instance.id]: chosenEngine() }; save(saved); }
+    results.replaceChildren();
+    void loadPlugins();
+    draw();
+  });
+  instanceSelect.addEventListener('change', () => { saved.instance = instanceSelect.value; save(saved); results.replaceChildren(); void fillWorlds(); void fillEngines(); });
   worldSelect.addEventListener('change', () => { saved.world = worldSelect.value; save(saved); });
   memory.addEventListener('input', () => { saved.memoryGb = Number(memory.value); save(saved); draw(); });
   view.addEventListener('input', () => { saved.view = Number(view.value); save(saved); draw(); });
@@ -386,7 +515,7 @@ export async function renderHostPage(root: HTMLElement, next: HostTools) {
       allowed = new Set(friends.map((friend) => friend.uuid));
       packCode = null;
       hostname = '';
-      if (saved.share) {
+      if (saved.share && engineOf(chosenEngine())?.mods !== false) {
         try {
           packCode = (await window.launcher.shareIcepackCode(instance.version, instance.loader, instance.id)).code;
         } catch {
@@ -398,7 +527,7 @@ export async function renderHostPage(root: HTMLElement, next: HostTools) {
       await window.launcher.startHosting({
         version: instance.version, loader: instance.loader, profileId: instance.id, world: worldSelect.value,
         port: saved.port, memoryMb: saved.memoryGb * 1024, viewDistance: saved.view, maxPlayers: saved.players,
-        boost: saved.boost, upnp: saved.upnp, host, allowed: friends, eulaAccepted: true,
+        boost: saved.boost, upnp: saved.upnp, host, allowed: friends, eulaAccepted: true, engine: chosenEngine(),
       });
     } catch (error) {
       tools.toast(tools.errorText(error));
@@ -459,12 +588,18 @@ export async function renderHostPage(root: HTMLElement, next: HostTools) {
     const busy = live();
     memoryValue.textContent = `${memory.value} GB`;
     viewValue.textContent = `${view.value} chunks`;
-    for (const control of [instanceSelect, worldSelect, memory, view, players, port, boost.input, upnp.input, share.input]) control.disabled = busy;
+    for (const control of [instanceSelect, worldSelect, engineSelect, memory, view, players, port, boost.input, upnp.input, share.input]) control.disabled = busy;
     statusPill.className = `host-status ${state.status}`;
     statusPill.replaceChildren(make('span', 'host-status-dot'), make('span', '', state.step && state.status !== 'running' ? `${state.step}…` : STATUS_TEXT[state.status]));
     const instance = instanceList().find((entry) => entry.id === (state.profileId ?? instanceSelect.value));
     titleName.textContent = state.world ?? (worldSelect.selectedOptions[0]?.textContent || 'No world picked');
-    titleMeta.textContent = instance ? `${LOADERS[instance.loader]} ${instance.version} · ${instance.name}` : '';
+    const engineNow = engineOf((busy && state.engine) || chosenEngine());
+    titleMeta.textContent = instance ? `${engineNow && engineNow.id !== 'mods' ? engineNow.label : LOADERS[instance.loader]} ${instance.version} · ${instance.name}` : '';
+    const about = engineOf(chosenEngine());
+    engineHint.textContent = about ? (about.id === 'mods' ? 'Fabric, Forge or NeoForge with this instance\'s mods.' : about.about) : '';
+    boost.box.hidden = chosenEngine() !== 'mods';
+    share.box.hidden = !(about?.mods ?? true);
+    drawPlugins();
     start.hidden = busy;
     stop.hidden = !busy;
     stop.disabled = state.status === 'stopping';
@@ -500,6 +635,7 @@ export async function renderHostPage(root: HTMLElement, next: HostTools) {
 
   mounted = { draw, log: appendLines };
   fillInstances();
+  void fillEngines();
   await fillWorlds();
   appendLines(current.log, true);
   if (!current.log.length) output.append(make('div', 'host-line muted', 'The server console shows up here when you press Start.'));

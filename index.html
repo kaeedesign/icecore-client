@@ -2645,6 +2645,23 @@
     .host-join { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 4px; }
     .host-join-label { flex: 1; min-width: 160px; color: #9fb4c8; font: 700 12px/1 var(--sans); }
     .host-join .host-input { width: 160px; text-transform: uppercase; letter-spacing: .1em; font-family: Consolas, monospace; }
+    .host-toggle[hidden], .host-plugins[hidden] { display: none; }
+    .host-plugins { display: grid; gap: 10px; padding: 12px; border: 1px solid #ffffff12; border-radius: 14px; background: #ffffff05; }
+    .host-plugins-head { display: flex; align-items: center; gap: 8px; color: #9fb4c8; }
+    .host-plugins-title { flex: 1; color: #9fb4c8; font: 700 11px/1 var(--sans); letter-spacing: .04em; }
+    .host-plugins-head button.host-button { height: 32px; padding: 0 12px !important; }
+    .host-plugin-list, .host-plugin-results { display: grid; gap: 6px; max-height: 260px; overflow-y: auto; scrollbar-width: thin; }
+    .host-plugin { display: flex; align-items: center; gap: 10px; padding: 7px 8px 7px 10px; border: 1px solid #ffffff0f; border-radius: 11px; background: #ffffff06; }
+    .host-plugin.off { opacity: .5; }
+    .host-plugin input[type="checkbox"] { accent-color: var(--accent); cursor: pointer; }
+    .host-plugin-icon { width: 32px; height: 32px; flex: 0 0 auto; border-radius: 8px; object-fit: cover; background: #ffffff0d; }
+    .host-plugin-text { display: grid; flex: 1; gap: 3px; min-width: 0; }
+    .host-plugin-text b { overflow: hidden; font: 600 12.5px/1.2 var(--sans); text-overflow: ellipsis; white-space: nowrap; }
+    .host-plugin-text small { overflow: hidden; color: var(--muted); font: 500 10.5px/1.3 var(--sans); text-overflow: ellipsis; white-space: nowrap; }
+    .host-plugin button.host-button { height: 30px; padding: 0 11px !important; }
+    .host-plugin-empty { padding: 10px; color: var(--muted); font: 500 11.5px/1.4 var(--sans); }
+    .host-plugin-search { display: flex; gap: 8px; }
+    .host-plugin-results:empty { display: none; }
     @media (max-width: 1100px) { .host-layout { grid-template-columns: 1fr; } .host-tiles { grid-template-columns: repeat(2, 1fr); } }
 
     /* Friends: Join a hosted world. */

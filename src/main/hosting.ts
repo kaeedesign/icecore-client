@@ -11,20 +11,21 @@ import { MojangAPI } from './mojang-api';
 import { compoundAt, readNbt, writeNbt } from './nbt';
 import { closePort, isPrivateAddress, openPort } from './upnp';
 import type { LauncherSettings } from './state';
+import { engineInfo, isEngine, linkDimensions, prepareEngine, unlinkDimensions, type Engine } from './server-engines';
 
 type Loader = LauncherSettings['loader'];
 export type HostPlayer = { uuid?: string; name: string };
 export type HostOptions = {
   version: string; loader: Loader; profileId?: string; world: string;
   port?: number; memoryMb?: number; viewDistance?: number; maxPlayers?: number; boost?: boolean; upnp?: boolean;
-  host: HostPlayer; allowed: HostPlayer[]; eulaAccepted: boolean; motd?: string;
+  host: HostPlayer; allowed: HostPlayer[]; eulaAccepted: boolean; motd?: string; engine?: Engine;
 };
 export type HostState = {
   status: 'stopped' | 'preparing' | 'starting' | 'running' | 'stopping' | 'crashed';
   step?: string; world?: string; version?: string; loader?: Loader; profileId?: string; port?: number;
   startedAt?: number; readyAt?: number; players: string[];
   router?: { ok: boolean; external?: string; local?: string; problem?: string; cgnat?: boolean };
-  memoryMb?: number; error?: string;
+  memoryMb?: number; error?: string; engine?: Engine;
 };
 
 const MAX_LOG = 3000;
@@ -99,7 +100,7 @@ async function javaFor(version: string) {
   throw new Error(`Java ${needed} is missing. Play Minecraft ${version} once, so the launcher downloads it, then host again.`);
 }
 
-const run = (java: string, args: string[], cwd: string) => new Promise<void>((done, fail) => {
+const run = (java: string, args: string[], cwd: string): Promise<void> => new Promise<void>((done, fail) => {
   const process_ = spawn(java, args, { cwd, windowsHide: true });
   process_.stdout.on('data', (chunk: Buffer) => { for (const line of chunk.toString().split('\n')) write(line); });
   process_.stderr.on('data', (chunk: Buffer) => { for (const line of chunk.toString().split('\n')) write(line); });
@@ -253,7 +254,7 @@ async function syncMods(folder: string, options: HostOptions) {
     if (existsSync(join(instance, part))) await cp(join(instance, part), join(folder, part), { recursive: true, force: true }).catch(() => undefined);
   }
   for (const name of jars) ids.add(name.toLowerCase().replace(/[-_ ].*$/, ''));
-  const boosted = options.boost === false ? [] : await boostMods(folder, options.version, options.loader, ids);
+  const boosted = options.boost === false || (options.engine ?? 'mods') !== 'mods' ? [] : await boostMods(folder, options.version, options.loader, ids);
   note(`Mods: ${copied} on the server${skipped.length ? `, ${skipped.length} left out because they only work on the screen (${skipped.slice(0, 6).join(', ')}${skipped.length > 6 ? '…' : ''})` : ''}.`);
   if (boosted.length) note(`Speed-ups added for the server only: ${boosted.join(', ')}. Players do not need them.`);
 }
@@ -408,18 +409,26 @@ export async function startHosting(options: HostOptions) {
   lastOptions = { ...options, port };
   log = [];
   const memoryMb = Math.max(1024, Math.min(32768, Math.round(options.memoryMb ?? 4096)));
-  update({ status: 'preparing', step: 'Getting the server ready', world: options.world, version: options.version, loader: options.loader, profileId: options.profileId, port, startedAt: Date.now(), readyAt: undefined, players: [], router: undefined, memoryMb, error: undefined });
+  const engine: Engine = isEngine(options.engine) ? options.engine : 'mods';
+  lastOptions.engine = engine;
+  update({ engine, status: 'preparing', step: 'Getting the server ready', world: options.world, version: options.version, loader: options.loader, profileId: options.profileId, port, startedAt: Date.now(), readyAt: undefined, players: [], router: undefined, memoryMb, error: undefined });
   try {
     const folder = serverFolder(options);
     await mkdir(folder, { recursive: true });
     const java = await javaFor(options.version);
     update({ step: 'Installing the server' });
-    const launch = await prepareServer(folder, java, options.version, options.loader);
-    update({ step: 'Copying mods' });
-    await syncMods(folder, options);
+    const launch = engine === 'mods'
+      ? await prepareServer(folder, java, options.version, options.loader)
+      : await prepareEngine(engine, folder, java, options.version, options.loader, { note, download, run, cacheRoot: join(hostingHelpers.gameRoot(), 'hosting', '.engines') });
+    if (engineInfo(engine).mods) {
+      update({ step: 'Copying mods' });
+      await syncMods(folder, { ...options, engine });
+    } else await rm(join(folder, 'mods'), { recursive: true, force: true });
     update({ step: 'Preparing the world' });
     await hostIntoServer(world, options.host);
     await linkWorld(folder, world);
+    if (engineInfo(engine).plugins) await linkDimensions(folder, world);
+    else await unlinkDimensions(folder);
     await writeProperties(folder, world, { ...options, port });
     await writeFile(join(folder, 'eula.txt'), `# Accepted in ICECORE Client on ${new Date().toISOString()}\neula=true\n`);
     await writeWhitelist(folder, [options.host, ...options.allowed]);
@@ -429,7 +438,7 @@ export async function startHosting(options: HostOptions) {
       await routerOpen(port);
     } else update({ router: { ok: false, problem: 'UPnP is off: forward the port in the router by hand.' } });
     update({ status: 'starting', step: 'Starting Minecraft server' });
-    note(`Starting ${options.loader} server for Minecraft ${options.version} with ${Math.round(memoryMb / 102.4) / 10} GB…`);
+    note(`Starting ${engine === 'mods' ? options.loader : engineInfo(engine).label} server for Minecraft ${options.version} with ${Math.round(memoryMb / 102.4) / 10} GB…`);
     const args = [...jvmArgs(memoryMb), ...launch];
     child = spawn(java, args, { cwd: folder, windowsHide: true });
     child.stdout.on('data', (chunk: Buffer) => { for (const line of chunk.toString('utf8').split('\n')) write(line); });
@@ -469,6 +478,7 @@ async function exited(code: number | null, world: string, host: HostPlayer) {
   const folder = lastOptions ? serverFolder(lastOptions) : undefined;
   const link = folder ? join(folder, 'world') : undefined;
   if (link && (await lstat(link).catch(() => undefined))?.isSymbolicLink()) await rm(link).catch(() => undefined);
+  if (folder) await unlinkDimensions(folder).catch(() => undefined);
   await hostBackToWorld(world, host);
   const clean = state.status === 'stopping' || code === 0;
   note(clean ? 'The server stopped and the world is saved.' : `The server stopped unexpectedly (code ${code}). The console above shows why.`);
@@ -531,3 +541,4 @@ export async function shutdownHosting() {
 }
 
 export const serverFolderFor = serverFolder;
+export const hostingDownload = download;

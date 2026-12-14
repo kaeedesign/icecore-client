@@ -9,7 +9,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setLauncherPresence, setMinecraftPresence, startDiscordPresence, stopDiscordPresence } from './discord-presence';
 import { gameActivity, setGamePlaying } from './game-activity';
-import { allowPlayers, hostingCommand, hostingLog, hostingState, kickPlayer, restartHosting, serverFolderFor, setHostingHandlers, shutdownHosting, startHosting, stopHosting, type HostOptions, type HostPlayer } from './hosting';
+import { addPluginFiles, engineChoices, installPlugin, isEngine, listPlugins, removePlugin, searchPlugins, togglePlugin } from './server-engines';
+import { allowPlayers, hostingDownload, hostingCommand, hostingLog, hostingState, kickPlayer, restartHosting, serverFolderFor, setHostingHandlers, shutdownHosting, startHosting, stopHosting, type HostOptions, type HostPlayer } from './hosting';
 import {
   getAccounts,
   getSkinLibrary, syncCurrentSkin,
@@ -314,12 +315,39 @@ function registerHandlers() {
   ipcMain.handle('hosting:stop', () => stopHosting());
   ipcMain.handle('hosting:restart', () => restartHosting());
   ipcMain.handle('hosting:command', (_event, text: string) => hostingCommand(text));
-  ipcMain.handle('hosting:allow', (_event, players: HostPlayer[]) => allowPlayers(Array.isArray(players) ? players.filter((player) => player && typeof player.name === 'string' && /^w{1,16}$/.test(player.name) && (player.uuid === undefined || /^[0-9a-f-]{32,36}$/i.test(player.uuid))) : []));
+  ipcMain.handle('hosting:allow', (_event, players: HostPlayer[]) => allowPlayers(Array.isArray(players) ? players.filter((player) => player && typeof player.name === 'string' && /^\w{1,16}$/.test(player.name) && (player.uuid === undefined || /^[0-9a-f-]{32,36}$/i.test(player.uuid))) : []));
   ipcMain.handle('hosting:kick', (_event, name: string) => kickPlayer(name));
   ipcMain.handle('hosting:folder', async () => {
     const state = hostingState();
     if (!state.version || !state.loader) return;
     await shell.openPath(serverFolderFor({ version: state.version, loader: state.loader, profileId: state.profileId }));
+  });
+  // Server software and plugins for "Host your world". A place names the instance whose server folder is meant.
+  const hostPlace = (place: InstancePlace) => {
+    if (!place || typeof place.version !== 'string' || !['fabric', 'forge', 'neoforge'].includes(place.loader)) throw new Error('Pick an instance first.');
+    return serverFolderFor({ version: place.version, loader: place.loader, profileId: place.instanceId });
+  };
+  const engineOf = (engine: unknown) => { if (!isEngine(engine)) throw new Error('Unknown server software.'); return engine; };
+  ipcMain.handle('hosting:engines', (_event, place: InstancePlace) => engineChoices(place.version, place.loader));
+  ipcMain.handle('hosting:plugins', (_event, place: InstancePlace) => listPlugins(hostPlace(place)));
+  ipcMain.handle('hosting:plugins:add', async (_event, place: InstancePlace) => {
+    const folder = hostPlace(place);
+    const result = await dialog.showOpenDialog({ title: 'Add server plugins', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Plugin files', extensions: ['jar'] }] });
+    if (!result.canceled) await addPluginFiles(folder, result.filePaths);
+    return listPlugins(folder);
+  });
+  ipcMain.handle('hosting:plugins:remove', async (_event, place: InstancePlace, file: string) => { await removePlugin(hostPlace(place), String(file)); return listPlugins(hostPlace(place)); });
+  ipcMain.handle('hosting:plugins:toggle', async (_event, place: InstancePlace, file: string, enabled: boolean) => { await togglePlugin(hostPlace(place), String(file), enabled === true); return listPlugins(hostPlace(place)); });
+  ipcMain.handle('hosting:plugins:search', (_event, query: string, version: string, engine: string) => searchPlugins(String(query ?? ''), String(version), engineOf(engine)));
+  ipcMain.handle('hosting:plugins:install', async (_event, place: InstancePlace, projectId: string, engine: string) => {
+    const folder = hostPlace(place);
+    const file = await installPlugin(folder, String(projectId), place.version, engineOf(engine), hostingDownload);
+    return { file, plugins: await listPlugins(folder) };
+  });
+  ipcMain.handle('hosting:plugins:folder', async (_event, place: InstancePlace) => {
+    const folder = join(hostPlace(place), 'plugins');
+    await mkdir(folder, { recursive: true });
+    await shell.openPath(folder);
   });
   ipcMain.handle('map:worlds', (_event, place: InstancePlace) => listMapWorlds(folderOf(place)));
   ipcMain.handle('map:tile', (_event, place: InstancePlace, world: string, dimension: string, x: number, z: number) => mapTile(folderOf(place), world, dimension, x, z));

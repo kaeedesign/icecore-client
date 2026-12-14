@@ -237,6 +237,14 @@ export interface LauncherBridge {
   allowHostPlayers(players: HostPlayer[]): Promise<void>;
   kickHostPlayer(name: string): Promise<void>;
   openHostingFolder(): Promise<void>;
+  hostEngines(place: InstancePlace): Promise<EngineChoice[]>;
+  hostPlugins(place: InstancePlace): Promise<PluginFile[]>;
+  addHostPlugins(place: InstancePlace): Promise<PluginFile[]>;
+  removeHostPlugin(place: InstancePlace, file: string): Promise<PluginFile[]>;
+  toggleHostPlugin(place: InstancePlace, file: string, enabled: boolean): Promise<PluginFile[]>;
+  searchHostPlugins(query: string, version: string, engine: ServerEngine): Promise<PluginHit[]>;
+  installHostPlugin(place: InstancePlace, projectId: string, engine: ServerEngine): Promise<{ file: string; plugins: PluginFile[] }>;
+  openHostPluginsFolder(place: InstancePlace): Promise<void>;
   onHostingLog(listener: (lines: string[]) => void): () => void;
   onHostingState(listener: (state: HostState) => void): () => void;
   onGameExit(listener: (code: number | null) => void): () => void;
@@ -255,15 +263,19 @@ export type HostPlayer = { uuid?: string; name: string };
 export type HostOptions = {
   version: string; loader: 'fabric' | 'forge' | 'neoforge'; profileId?: string; world: string;
   port?: number; memoryMb?: number; viewDistance?: number; maxPlayers?: number; boost?: boolean; upnp?: boolean;
-  host: HostPlayer; allowed: HostPlayer[]; eulaAccepted: boolean; motd?: string;
+  host: HostPlayer; allowed: HostPlayer[]; eulaAccepted: boolean; motd?: string; engine?: ServerEngine;
 };
 export type HostState = {
   status: 'stopped' | 'preparing' | 'starting' | 'running' | 'stopping' | 'crashed';
   step?: string; world?: string; version?: string; loader?: 'fabric' | 'forge' | 'neoforge'; profileId?: string; port?: number;
   startedAt?: number; readyAt?: number; players: string[];
   router?: { ok: boolean; external?: string; local?: string; problem?: string; cgnat?: boolean };
-  memoryMb?: number; error?: string;
+  memoryMb?: number; error?: string; engine?: ServerEngine;
 };
+export type ServerEngine = 'mods' | 'vanilla' | 'paper' | 'purpur' | 'folia' | 'spigot' | 'arclight' | 'mohist' | 'youer';
+export type EngineChoice = { id: ServerEngine; label: string; plugins: boolean; mods: boolean; available: boolean; about: string; why?: string };
+export type PluginFile = { file: string; name: string; enabled: boolean; size: number };
+export type PluginHit = { id: string; title: string; description: string; icon: string | null; downloads: number; author: string };
 
 /** Something changed on the Community server: a friend wrote, a chat room got a message, or new invites. */
 export type CommunityPoke = { kind: 'dm'; from: string; deleted?: string } | { kind: 'room'; channel: string } | { kind: 'inbox' };

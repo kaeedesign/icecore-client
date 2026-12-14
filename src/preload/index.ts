@@ -235,6 +235,14 @@ const launcher: LauncherBridge = {
   allowHostPlayers: (players) => ipcRenderer.invoke('hosting:allow', players),
   kickHostPlayer: (name) => ipcRenderer.invoke('hosting:kick', name),
   openHostingFolder: () => ipcRenderer.invoke('hosting:folder'),
+  hostEngines: (place) => ipcRenderer.invoke('hosting:engines', place),
+  hostPlugins: (place) => ipcRenderer.invoke('hosting:plugins', place),
+  addHostPlugins: (place) => ipcRenderer.invoke('hosting:plugins:add', place),
+  removeHostPlugin: (place, file) => ipcRenderer.invoke('hosting:plugins:remove', place, file),
+  toggleHostPlugin: (place, file, enabled) => ipcRenderer.invoke('hosting:plugins:toggle', place, file, enabled),
+  searchHostPlugins: (query, version, engine) => ipcRenderer.invoke('hosting:plugins:search', query, version, engine),
+  installHostPlugin: (place, projectId, engine) => ipcRenderer.invoke('hosting:plugins:install', place, projectId, engine),
+  openHostPluginsFolder: (place) => ipcRenderer.invoke('hosting:plugins:folder', place),
   onHostingLog: (listener) => {
     const handler = (_event: IpcRendererEvent, lines: string[]) => listener(lines);
     ipcRenderer.on('hosting:log', handler);
