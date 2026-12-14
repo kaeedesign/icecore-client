@@ -174,11 +174,61 @@ public final class IcecoreBadge {
 
         @Override
         public TextRenderable.Styled createGlyph(float x, float y, int color, int shadowColor, Style style, float boldOffset, float shadowOffset) {
-            return new LogoInstance(x, y, color, style, variant);
+            // Sit on the letters of the font actually in use: resource packs with their own (TrueType) fonts put the
+            // letters lower or make them taller than the built-in one, and a fixed box then floats above the name.
+            float top = y - 1.0F, size = 8.0F;
+            TextRenderable letter = referenceLetter(x, y, color, style);
+            if (letter != null) {
+                float height = letter.bottom() - letter.top();
+                if (height > 2.0F && height < 40.0F) {
+                    size = Math.max(8.0F, Math.min(height + 1.0F, 12.0F));
+                    top = (letter.top() + letter.bottom()) / 2.0F - size / 2.0F;
+                }
+            }
+            return new LogoInstance(x, y, color, style, variant, top, size);
         }
     }
 
-    private record LogoInstance(float x, float y, int color, Style style, int variant) implements PlainTextRenderable {
+    private static java.lang.reflect.Field providerField;
+    private static boolean providerMissing;
+
+    /** A capital H of the font the name is written in, placed where the logo goes. */
+    private static TextRenderable referenceLetter(float x, float y, int color, Style style) {
+        if (providerMissing) return null;
+        try {
+            Font font = Minecraft.getInstance().font;
+            if (providerField == null) {
+                for (java.lang.reflect.Field field : Font.class.getDeclaredFields()) {
+                    if (field.getType() == Font.Provider.class) { field.setAccessible(true); providerField = field; break; }
+                }
+                if (providerField == null) { providerMissing = true; return null; }
+            }
+            Font.Provider provider = (Font.Provider) providerField.get(font);
+            FontDescription description = style.getFont() instanceof FontDescription.Resource resource ? resource : FontDescription.DEFAULT;
+            BakedGlyph glyph = provider.glyphs(description).getGlyph('H');
+            return glyph == null ? null : glyph.createGlyph(x, y, color, 0, Style.EMPTY.withFont(description), 0.0F, 0.0F);
+        } catch (ReflectiveOperationException | RuntimeException error) {
+            providerMissing = true;
+            return null;
+        }
+    }
+
+    private record LogoInstance(float x, float y, int color, Style style, int variant, float boxTop, float size) implements PlainTextRenderable {
+        @Override
+        public float width() {
+            return size;
+        }
+
+        @Override
+        public float top() {
+            return boxTop;
+        }
+
+        @Override
+        public float bottom() {
+            return boxTop + size;
+        }
+
         @Override
         public int shadowColor() {
             return 0;

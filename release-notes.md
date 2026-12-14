@@ -12,3 +12,5 @@ Added: Host your world can run other server software: Vanilla, Paper, Purpur, Fo
 Added: Plugins for hosted worlds. Search Modrinth and install with one click, add your own .jar files, turn plugins off or remove them
 Fixed: Players who asked to join a hosted world with the invite code are let in again
 Fixed: The island's eyes no longer sit on top of a message for a moment when it starts to speak
+Fixed: The ICECORE logo before player names sits level with the name again, also with resource-pack fonts
+Fixed: The map shows the real top of bookshelves, beds, carved pumpkins, dispensers, droppers, beehives and cut sandstone instead of their side

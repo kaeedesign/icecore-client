@@ -107,7 +107,11 @@ public final class IcecoreMapKinds {
         String plain = sprite.endsWith("_side") ? sprite.substring(0, sprite.length() - 5) : sprite;
         boolean grass = name.endsWith(":grass") || name.endsWith(":grass_block") || name.endsWith(":mycelium") || name.endsWith(":podzol");
         // In 1.8.9 one block has many looks, so only its texture tells them apart.
-        int[] top = kind.fluid ? read(sprite) : old && !grass ? read(plain + "_top", sprite) : read(block + "_top", block, plain + "_top", sprite);
+        String id = name.substring(colon + 1);
+        String ownTop = old ? null : ownTop(id), ownSide = old ? null : ownSide(id);
+        String space = name.substring(0, colon + 1) + "block/";
+        int[] top = kind.fluid ? read(sprite) : old && !grass ? read(plain + "_top", sprite)
+            : ownTop != null ? read(space + ownTop, sprite) : read(block + "_top", block, plain + "_top", sprite);
         if (top == null) return;
         kind.sparse = !kind.fluid && !name.endsWith("leaves") && !name.endsWith("leaves2") && holes(top) > 128;
         long red = 0, green = 0, blue = 0, count = 0;
@@ -121,9 +125,31 @@ public final class IcecoreMapKinds {
         if (count == 0) return;
         kind.average = (int) (red / count) << 16 | (int) (green / count) << 8 | (int) (blue / count);
         kind.top = levels(top, kind.average);
-        int[] side = kind.fluid ? null : old && !grass ? read(sprite) : read(block + "_side", block, sprite);
+        int[] side = kind.fluid ? null : old && !grass ? read(sprite) : ownSide != null ? read(space + ownSide, block + "_side", block, sprite) : read(block + "_side", block, sprite);
         kind.raw = side != null && grass;
         kind.side = side == null ? kind.top : levels(side, kind.raw ? 0x808080 : kind.average);
+    }
+
+    /**
+     * Blocks whose top is not "name_top" and whose "name" texture is a side (or a face): guessing by name would put
+     * books on top of a bookshelf, a face on top of a carved pumpkin and planks on a bed.
+     */
+    private static String ownTop(String id) {
+        if (id.equals("bookshelf")) return "oak_planks";
+        if (id.equals("dispenser") || id.equals("dropper")) return "furnace_top";
+        if (id.equals("carved_pumpkin") || id.equals("jack_o_lantern")) return "pumpkin_top";
+        if (id.equals("beehive")) return "beehive_end";
+        if (id.equals("cut_sandstone") || id.equals("chiseled_sandstone")) return "sandstone_top";
+        if (id.equals("cut_red_sandstone") || id.equals("chiseled_red_sandstone")) return "red_sandstone_top";
+        if (id.endsWith("_bed")) return id.substring(0, id.length() - 4) + "_wool";
+        return null;
+    }
+
+    private static String ownSide(String id) {
+        if (id.equals("dispenser") || id.equals("dropper")) return "furnace_side";
+        if (id.equals("carved_pumpkin") || id.equals("jack_o_lantern")) return "pumpkin_side";
+        if (id.endsWith("_bed")) return id.substring(0, id.length() - 4) + "_wool";
+        return null;
     }
 
     private static int[] read(String... names) {
