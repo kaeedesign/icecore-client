@@ -5,3 +5,4 @@ Improved: The island in the game is smooth now: it paints about ten times faster
 Improved: Closing the launcher while you play only hides it: the island, voice commands, clips and music keep working in the game, and the launcher closes together with the game
 Improved: The island moves into the game as soon as the game starts, and does not say hello again when you open the launcher during the game
 Fixed: The island hears you again after Discord, OBS or a headset takes over or switches the microphone, for example during a call or a stream
+Fixed: The island never switches your microphone on its own, even when it hears nothing; it uses the one you picked in Settings

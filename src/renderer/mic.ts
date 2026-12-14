@@ -1,6 +1,5 @@
 // The microphone the island listens with: the one the player picked in Settings (Windows' default otherwise). While
 // "Talk to it" is on, its sound goes to the launcher's listener for "hey <name>"; nothing is sent anywhere else.
-import { showIsland } from './island';
 
 const KEY = 'islandMic';
 const RATE = 16_000;
@@ -89,51 +88,11 @@ async function startFeed() {
   // Windows can suspend the sound of a hidden window or one that lost its device.
   context.addEventListener('statechange', () => { if (context && context.state !== 'running' && context.state !== 'closed') void context.resume().catch(() => undefined); });
   source.connect(processor);
-  setTimeout(() => void rescueSilence(), 4_000);
   // A silent output keeps the processor running without playing the microphone back.
   const mute = context.createGain();
   mute.gain.value = 0;
   processor.connect(mute);
   mute.connect(context.destination);
-}
-
-/** Total silence (a virtual device like a mixer with nothing routed): use a microphone that really hears something. */
-async function rescueSilence() {
-  if (!stream || loudest > 0) return;
-  let best: { id: string; label: string; level: number } | undefined;
-  for (const mic of await microphones().catch(() => [])) {
-    // Never a virtual mixer: those carry the computer's own sound (games, music), not the player's voice.
-    if (mic.id === chosenMic() || !mic.hardware) continue;
-    const heard = await listenTo(mic.id);
-    const score = heard <= 0.0005 ? 0 : heard;
-    if (score && (!best || score > best.level)) best = { id: mic.id, label: mic.label, level: score };
-  }
-  if (!best || !stream || loudest > 0) return;
-  chooseMic(best.id);
-  showIsland({ kind: 'info', title: 'Microphone changed', text: 'I couldn’t hear the old one, so I’m listening with ' + best.label + ' now.' });
-}
-/** How loud a microphone is for a moment, without its own noise filters. */
-async function listenTo(id: string) {
-  try {
-    const probe = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: { exact: id }, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-    const probeContext = new AudioContext();
-    const analyser = probeContext.createAnalyser();
-    probeContext.createMediaStreamSource(probe).connect(analyser);
-    const samples = new Float32Array(2048);
-    let most = 0;
-    for (let index = 0; index < 8; index++) {
-      await new Promise((done) => setTimeout(done, 80));
-      analyser.getFloatTimeDomainData(samples);
-      let sum = 0;
-      for (const sample of samples) sum += sample * sample;
-      most = Math.max(most, Math.sqrt(sum / samples.length));
-    }
-    probe.getTracks().forEach((track) => track.stop());
-    void probeContext.close();
-    return most;
-  } catch {
-    return 0;
-  }
 }
 
 /** Opens the microphone again, once at a time. */
