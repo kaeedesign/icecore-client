@@ -1,5 +1,107 @@
 [
   {
+    "version": "1.1.26",
+    "date": "2026-12-14",
+    "notes": [
+      {
+        "kind": "changed",
+        "text": "The installer has a new look. Pick the folder, choose whether you want a desktop shortcut, and install, all in one window"
+      },
+      {
+        "kind": "changed",
+        "text": "The launcher is now written ICECORE Client everywhere: the window title, the Start menu, the installer and Discord"
+      },
+      {
+        "kind": "added",
+        "text": "The menu can now be a dock at the bottom of the window. It is round, dark glass, its icons grow under the mouse and you can drag them into any order. Turn it on in Settings → Look → Menu"
+      },
+      {
+        "kind": "fixed",
+        "text": "The tabs in Settings no longer lie on top of the settings when you scroll"
+      },
+      {
+        "kind": "removed",
+        "text": "The menu can no longer be put on the right side"
+      },
+      {
+        "kind": "changed",
+        "text": "The top of the Play page shows tilted panes of glass in the colours of your theme"
+      },
+      {
+        "kind": "changed",
+        "text": "New sounds for starting the game and when something is done"
+      },
+      {
+        "kind": "added",
+        "text": "You can turn off sharing your game status, in the installer or in Settings → General. It covers Discord, friends, badges and group tags"
+      },
+      {
+        "kind": "improved",
+        "text": "The fonts come with the launcher now, so it looks right without internet and loads nothing from Google"
+      },
+      {
+        "kind": "fixed",
+        "text": "Scrolling with the mouse over the dock is smooth again and moves the page under it"
+      },
+      {
+        "kind": "added",
+        "text": "Host your world can run other server software: Vanilla, Paper, Purpur, Folia, Spigot, and Arclight, Mohist or Youer for mods and plugins together. Pick it under Server software; only what works with your version can be chosen"
+      },
+      {
+        "kind": "added",
+        "text": "Plugins for hosted worlds. Search Modrinth and install with one click, add your own .jar files, turn plugins off or remove them"
+      },
+      {
+        "kind": "fixed",
+        "text": "Players who asked to join a hosted world with the invite code are let in again"
+      },
+      {
+        "kind": "fixed",
+        "text": "The island's eyes no longer sit on top of a message for a moment when it starts to speak"
+      },
+      {
+        "kind": "fixed",
+        "text": "The ICECORE logo before player names sits level with the name again, also with resource-pack fonts"
+      },
+      {
+        "kind": "fixed",
+        "text": "The map shows the real top of bookshelves, beds, carved pumpkins, dispensers, droppers, beehives and cut sandstone instead of their side"
+      },
+      {
+        "kind": "added",
+        "text": "Mod settings are split into sections, and the mods list has a new Visual category"
+      },
+      {
+        "kind": "added",
+        "text": "More look options for every HUD element: background colour and opacity, rounded corners, space around, text opacity and alignment"
+      },
+      {
+        "kind": "added",
+        "text": "The Lyrics & Music page looks like the rest of the settings and scrolls, with many new options: lyrics opacity and colours, height of on-screen lyrics, card look (card, compact, text only, cover only or just a music icon), width, opacity, background, border, corners, colours and what the card shows"
+      },
+      {
+        "kind": "added",
+        "text": "The now-playing card can sit anywhere: drag it in Edit HUD"
+      },
+      {
+        "kind": "changed",
+        "text": "The \"just a music icon\" card look is now four small bars in your accent colour that dance to the music and rest when it pauses"
+      },
+      {
+        "kind": "added",
+        "text": "Edit HUD marks the middle of the screen. While you drag a mod, the map or the music card, guide lines appear, and it locks onto the middle when it comes close"
+      },
+      {
+        "kind": "changed",
+        "text": "Copy link for Discord no longer saves another clip when you edited the clip. It shares the edited version and just copies the link, and copying the same clip again reuses its link"
+      },
+      {
+        "kind": "changed",
+        "text": "Clip links for Discord are short now (icecore.app/c/...). The embed shows who made the clip and how long it is, and the clip page has a new look with Copy link and Download"
+      }
+    ]
+  },
+  {
     "version": "1.1.25",
     "date": "2026-12-12",
     "notes": [
