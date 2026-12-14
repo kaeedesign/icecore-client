@@ -104,6 +104,9 @@ export async function startTray(getMain: () => BrowserWindow | undefined, iconPa
   app.on('before-quit', () => { quitting = true; });
 }
 
+/** True when closing the window only hides it to the tray. */
+export const keptInTray = () => Boolean(tray) && (settings.closeToTray || startedHidden());
+
 /** The main window's close button: hidden to the tray when the player chose that, closed otherwise. */
 export function watchMainWindow(main: BrowserWindow) {
   main.on('close', (event) => {

@@ -328,7 +328,7 @@ public final class IcecoreMenuTheme {
         float em = size * scale;
         float baseline = y + ASCENT[font] * em;
         float total = Math.max(0.01F, measure(text, em, font));
-        target.setFont(font(text, font).deriveFont(em));
+        target.setFont(sized(font(text, font), em));
         float cursor = x;
         int run = 0;
         float runX = x;
@@ -366,7 +366,7 @@ public final class IcecoreMenuTheme {
         int font = fontIndex(weight);
         float em = size * scale;
         float baseline = y + ASCENT[font] * em;
-        target.setFont(font(text, font).deriveFont(em));
+        target.setFont(sized(font(text, font), em));
         target.setPaint(color(color));
         if (letterSpacing == 0.0F) {
             target.drawString(text, x, baseline);
@@ -404,6 +404,20 @@ public final class IcecoreMenuTheme {
             WIDTHS[font].put(text, width);
         }
         return width * em;
+    }
+
+    private static final java.util.concurrent.ConcurrentHashMap<Long, Font> SIZED = new java.util.concurrent.ConcurrentHashMap<Long, Font>();
+
+    /** The font at this size, made once: making it again for every word was slow. */
+    private static Font sized(Font font, float em) {
+        long key = (long) System.identityHashCode(font) << 32 | Float.floatToIntBits(em) & 0xFFFFFFFFL;
+        Font made = SIZED.get(key);
+        if (made == null) {
+            if (SIZED.size() > 512) SIZED.clear();
+            made = font.deriveFont(em);
+            SIZED.put(key, made);
+        }
+        return made;
     }
 
     /** DM Sans, or a system font when the text has letters it lacks (Cyrillic, Japanese...). */

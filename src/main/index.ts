@@ -116,7 +116,7 @@ import { addSavedServer, cleanAddress, listSavedServers, pingServer, removeSaved
 import { getVersionArt } from './version-art';
 import { getUpdateState, installUpdate, requireNewestVersion, startUpdates } from './updates';
 import { forgetIslandGame, islandInGame, setCommunityTagHandler, setIslandLook, setIslandMirror, setMenuHandlers, setScreenshotHandlers } from './icecore-client';
-import { startTray, startedHidden, watchMainWindow } from './tray';
+import { keptInTray, startTray, startedHidden, watchMainWindow } from './tray';
 import { javaFix, javaReport } from './java-doctor';
 import { watchSeen } from './clip-helpers';
 import { clipsGameStarted, clipsGameStopped, closeClips, registerClipScheme, startClips } from './clips';
@@ -128,6 +128,12 @@ import { registerPageStorage, savedLook } from './page-storage';
 
 const currentDirectory = dirname(fileURLToPath(import.meta.url));
 let mainWindow: BrowserWindow | undefined;
+/** The game runs now (started by this launcher). */
+let gameRunning = false;
+/** The window was closed while the game ran: it only hid, and the launcher closes when the game does. */
+let hiddenForGame = false;
+let appQuitting = false;
+app.on('before-quit', () => { appQuitting = true; });
 
 app.setName('ICECORE Client');
 // The network runs inside the main process instead of a process of its own: one fewer program in the background.
@@ -166,13 +172,18 @@ function launchMinecraft() {
   return launchSelectedVersion(
     owner,
     (message) => sendToRenderer('game:progress', message),
-    (code) => { forgetIslandGame(); stopServerWatch(); setLauncherPresence(); setGamePlaying(undefined); clipsGameStopped(); launcherYields(false); sendToRenderer('game:exit', code); },
+    (code) => {
+      gameRunning = false;
+      // Closed during the game: now that the game is closed too, so is the launcher.
+      if (hiddenForGame && mainWindow && !mainWindow.isDestroyed() && !mainWindow.isVisible()) setTimeout(() => app.quit(), 1500);
+      forgetIslandGame(); stopServerWatch(); setLauncherPresence(); setGamePlaying(undefined); clipsGameStopped(); launcherYields(false); sendToRenderer('game:exit', code); },
     (message) => sendToRenderer('game:error', message),
     (version, loader, instanceId, elapsedMs) => sendToRenderer('game:playtime', { version, loader, instanceId, elapsedMs }),
     (version, loader) => {
       const settings = getSettings();
       const profileId = settings.instanceId ?? instanceProfileId(settings.version, settings.loader);
       const profile = getInstanceProfiles().find((entry) => entry.id === profileId && entry.version === version && entry.loader === loader);
+      gameRunning = true;
       setMinecraftPresence(profile?.name ?? `Minecraft ${version}`, version, loader, profile?.discordAvatarUrl);
       launcherYields(true);
       try {
@@ -612,6 +623,15 @@ function createWindow() {
   // The hidden clip recorder must not keep the launcher running after its window is closed.
   mainWindow.on('closed', () => closeClips());
   watchMainWindow(mainWindow);
+  // While the game runs, closing the window only hides it: the island (in the game), clips, voice commands, music and
+  // the game's link to the launcher keep working. The launcher closes by itself when the game does.
+  mainWindow.on('close', (event) => {
+    if (appQuitting || !gameRunning || keptInTray()) return;
+    event.preventDefault();
+    mainWindow?.hide();
+    hiddenForGame = true;
+  });
+  mainWindow.on('show', () => { hiddenForGame = false; });
   // Whether the window can be seen on any screen: the page keeps its animations only then (also without focus).
   const stopSeen = watchSeen(mainWindow, (seen) => { windowSeen = seen; sendToRenderer('window:seen', seen); });
   mainWindow.on('closed', stopSeen);

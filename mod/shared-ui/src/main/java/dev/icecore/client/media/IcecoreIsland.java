@@ -66,6 +66,18 @@ public final class IcecoreIsland {
         }
     }
 
+    /** Only versions that can draw the island take it over from the launcher (not 1.8.9 and older yet). */
+    private static final boolean DRAWN = drawn();
+
+    private static boolean drawn() {
+        try {
+            Class.forName("dev.icecore.client.modern.IcecoreIslandRenderer", false, IcecoreIsland.class.getClassLoader());
+            return true;
+        } catch (Throwable missing) {
+            return false;
+        }
+    }
+
     private static volatile Message current;
     /** The launcher's colours and the island's name, also between messages. */
     public static volatile int light = 0xFF8BE4FF, deep = 0xFF55B8F5;
@@ -99,7 +111,7 @@ public final class IcecoreIsland {
 
     /** Asks the launcher what the island shows; called every frame while the island is on. */
     public static void tick() {
-        if (BASE_URL.isEmpty() || TOKEN.isEmpty()) return;
+        if (BASE_URL.isEmpty() || TOKEN.isEmpty() || !DRAWN || !dev.icecore.client.mods.IcecoreMods.ISLAND.active()) return;
         long now = System.currentTimeMillis();
         if (polling || now - lastPoll < POLL_MS) return;
         polling = true;

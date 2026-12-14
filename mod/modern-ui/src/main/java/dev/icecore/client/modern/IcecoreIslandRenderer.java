@@ -284,26 +284,42 @@ public final class IcecoreIslandRenderer {
 
     // ---- Painting
 
-    /** Pictures of the content, one for each amount of blur, painted sharp and blurred together at the end. */
+    /** Pictures kept between frames, so painting does not make new ones all the time. */
+    private static final java.util.Map<String, BufferedImage> POOL = new java.util.HashMap<String, BufferedImage>();
+
+    private static BufferedImage pooled(String slot, int width, int height) {
+        BufferedImage image = POOL.get(slot);
+        if (image == null || image.getWidth() != width || image.getHeight() != height) {
+            image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB_PRE);
+            POOL.put(slot, image);
+        } else {
+            java.util.Arrays.fill(((DataBufferInt) image.getRaster().getDataBuffer()).getData(), 0);
+        }
+        return image;
+    }
+
+    /**
+     * Pictures of the content, one for each amount of blur, blurred and put together at the end. A blurred one is
+     * painted smaller (it is soft anyway), which keeps the blur cheap enough for every frame.
+     */
     private static final class Layers {
         static final float[] SIGMAS = {0.0F, 0.75F, 1.5F, 2.25F, 3.0F, 4.0F, 5.0F, 6.0F, 7.5F, 9.0F, 13.0F, 17.0F};
+        final String name;
         final BufferedImage[] images = new BufferedImage[SIGMAS.length];
         final Graphics2D[] graphics = new Graphics2D[SIGMAS.length];
+        final float[] shrink = new float[SIGMAS.length];
+        final int[] lefts = new int[SIGMAS.length], tops = new int[SIGMAS.length];
         final AffineTransform base;
-        final int left, top, width, height;
+        final Rectangle2D box;
         final float device;
         final RenderingHints hints;
 
-        Layers(AffineTransform base, Rectangle2D area, RenderingHints hints) {
+        Layers(String name, AffineTransform base, Rectangle2D area, RenderingHints hints) {
+            this.name = name;
             this.base = base;
             this.hints = hints;
             device = (float) Math.sqrt(Math.abs(base.getDeterminant()));
-            Rectangle2D box = base.createTransformedShape(area).getBounds2D();
-            int pad = (int) Math.ceil(17.0F * 3.0F * device);
-            left = (int) Math.floor(box.getX()) - pad;
-            top = (int) Math.floor(box.getY()) - pad;
-            width = Math.max(1, Math.min(4096, (int) Math.ceil(box.getWidth()) + pad * 2));
-            height = Math.max(1, Math.min(4096, (int) Math.ceil(box.getHeight()) + pad * 2));
+            box = base.createTransformedShape(area).getBounds2D();
         }
 
         /** The picture for this much blur (in launcher pixels), already placed like the island. */
@@ -311,9 +327,20 @@ public final class IcecoreIslandRenderer {
             int best = 0;
             for (int index = 1; index < SIGMAS.length; index++) if (Math.abs(SIGMAS[index] - sigma) < Math.abs(SIGMAS[best] - sigma)) best = index;
             if (graphics[best] == null) {
-                images[best] = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB_PRE);
+                float blur = SIGMAS[best] * device;
+                // About two pixels of blur in the small picture; never smaller than an eighth.
+                float factor = blur <= 1.5F ? 1.0F : Math.max(0.125F, 1.5F / blur);
+                int pad = (int) Math.ceil(blur * 3.0F);
+                int left = (int) Math.floor(box.getX()) - pad, top = (int) Math.floor(box.getY()) - pad;
+                int width = Math.max(1, Math.min(4096, (int) Math.ceil((box.getWidth() + pad * 2 + 2) * factor)));
+                int height = Math.max(1, Math.min(4096, (int) Math.ceil((box.getHeight() + pad * 2 + 2) * factor)));
+                images[best] = pooled(name + best, width, height);
+                shrink[best] = factor;
+                lefts[best] = left;
+                tops[best] = top;
                 Graphics2D made = images[best].createGraphics();
                 made.setRenderingHints(hints);
+                made.scale(factor, factor);
                 made.translate(-left, -top);
                 made.transform(base);
                 graphics[best] = made;
@@ -326,41 +353,69 @@ public final class IcecoreIslandRenderer {
             Shape before = target.getClip();
             if (clip != null) target.clip(clip);
             target.setTransform(new AffineTransform());
-            for (int index = 0; index < images.length; index++) {
+            Object smoothing = target.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
+            target.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            // The most blurred first, the sharp one last on top.
+            for (int index = images.length - 1; index >= 0; index--) {
                 if (images[index] == null) continue;
                 graphics[index].dispose();
-                int radius = Math.round(SIGMAS[index] * device);
-                if (radius > 0) blur(((DataBufferInt) images[index].getRaster().getDataBuffer()).getData(), width, height, radius);
-                target.drawImage(images[index], left, top, null);
+                BufferedImage image = images[index];
+                int radius = Math.round(SIGMAS[index] * device * shrink[index]);
+                if (radius > 0) blur(((DataBufferInt) image.getRaster().getDataBuffer()).getData(), image.getWidth(), image.getHeight(), radius);
+                if (shrink[index] == 1.0F) target.drawImage(image, lefts[index], tops[index], null);
+                else target.drawImage(image, lefts[index], tops[index], Math.round(image.getWidth() / shrink[index]), Math.round(image.getHeight() / shrink[index]), null);
             }
+            if (smoothing != null) target.setRenderingHint(RenderingHints.KEY_INTERPOLATION, smoothing);
             target.setTransform(place);
             target.setClip(before);
         }
     }
 
-    /** Close to a Gaussian blur with this standard deviation: three box blurs each way. */
+    private static int[] scratch = new int[0];
+
+    /** Close to a Gaussian blur with this standard deviation: three box blurs each way, only where something is drawn. */
     private static void blur(int[] pixels, int width, int height, int radius) {
-        int[] other = new int[pixels.length];
+        // The part that has anything in it, grown by how far the blur reaches.
+        int minX = width, minY = height, maxX = -1, maxY = -1;
+        for (int y = 0; y < height; y++) {
+            int row = y * width;
+            for (int x = 0; x < width; x++) {
+                if (pixels[row + x] == 0) continue;
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                maxY = y;
+            }
+        }
+        if (maxX < 0) return;
+        int reach = radius * 3 + 1;
+        minX = Math.max(0, minX - reach);
+        minY = Math.max(0, minY - reach);
+        maxX = Math.min(width - 1, maxX + reach);
+        maxY = Math.min(height - 1, maxY + reach);
+        if (scratch.length < pixels.length) scratch = new int[pixels.length];
+        int[] other = scratch;
         for (int pass = 0; pass < 3; pass++) {
-            box(pixels, other, width, height, radius, true);
-            box(other, pixels, width, height, radius, false);
+            box(pixels, other, width, minX, minY, maxX, maxY, radius, true);
+            box(other, pixels, width, minX, minY, maxX, maxY, radius, false);
         }
     }
 
-    private static void box(int[] from, int[] to, int width, int height, int radius, boolean across) {
-        int lines = across ? height : width, length = across ? width : height;
+    private static void box(int[] from, int[] to, int width, int minX, int minY, int maxX, int maxY, int radius, boolean across) {
+        int firstLine = across ? minY : minX, lastLine = across ? maxY : maxX;
+        int start0 = across ? minX : minY, length = (across ? maxX - minX : maxY - minY) + 1;
         int step = across ? 1 : width;
-        int window = radius * 2 + 1;
-        for (int line = 0; line < lines; line++) {
-            int start = across ? line * width : line;
-            long a = 0, r = 0, g = 0, b = 0;
-            for (int index = -radius; index <= radius; index++) {
-                if (index < 0 || index >= length) continue;
+        // Dividing by the window is multiplying by its inverse, in 16.16 fixed point.
+        int inverse = (1 << 16) / (radius * 2 + 1);
+        for (int line = firstLine; line <= lastLine; line++) {
+            int start = across ? line * width + start0 : start0 * width + line;
+            int a = 0, r = 0, g = 0, b = 0;
+            for (int index = 0; index <= radius && index < length; index++) {
                 int pixel = from[start + index * step];
                 a += pixel >>> 24; r += pixel >> 16 & 255; g += pixel >> 8 & 255; b += pixel & 255;
             }
             for (int index = 0; index < length; index++) {
-                to[start + index * step] = (int) (a / window) << 24 | (int) (r / window) << 16 | (int) (g / window) << 8 | (int) (b / window);
+                to[start + index * step] = (a * inverse >>> 16) << 24 | (r * inverse >>> 16) << 16 | (g * inverse >>> 16) << 8 | (b * inverse >>> 16);
                 int out = index - radius, in = index + radius + 1;
                 if (out >= 0) {
                     int pixel = from[start + out * step];
@@ -422,7 +477,7 @@ public final class IcecoreIslandRenderer {
         RenderingHints hints = target.getRenderingHints();
 
         // Shadow under it (0 10px 34px #000a) and the glow of an answer around it.
-        Layers outside = new Layers(target.getTransform(), new Rectangle2D.Float(left - 40, top - 40, w + 80, h + 90), hints);
+        Layers outside = new Layers("out", target.getTransform(), new Rectangle2D.Float(left, top, w, h + 10.0F), hints);
         Graphics2D shadow = outside.at(17.0F);
         shadow.setColor(new Color(0, 0, 0, 170));
         shadow.fill(new RoundRectangle2D.Float(left, top + 10.0F, w, h, h, h));
@@ -440,7 +495,7 @@ public final class IcecoreIslandRenderer {
         target.fill(pill);
 
         // What is inside, cut to the pill.
-        Layers inside = new Layers(target.getTransform(), new Rectangle2D.Float(left, top, w, h), hints);
+        Layers inside = new Layers("in", target.getTransform(), new Rectangle2D.Float(left, top, w, h), hints);
         float middleX = AREA_W / 2.0F, middleY = top + h / 2.0F;
         if (message.thinking) {
             long showAt = message.at + 60L, hideAt = message.at + 60L + (message.calm ? 100L : 800L);
@@ -488,7 +543,7 @@ public final class IcecoreIslandRenderer {
         Composite before = target.getComposite();
         target.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
         RenderingHints hints = target.getRenderingHints();
-        Layers outside = new Layers(target.getTransform(), new Rectangle2D.Float(left - 40, top - 40, w + 80, h + 90), hints);
+        Layers outside = new Layers("out", target.getTransform(), new Rectangle2D.Float(left, top, w, h + 10.0F), hints);
         Graphics2D shadow = outside.at(17.0F);
         shadow.setColor(new Color(0, 0, 0, 170));
         shadow.fill(new RoundRectangle2D.Float(left, top + 10.0F, w, h, h, h));
@@ -496,7 +551,7 @@ public final class IcecoreIslandRenderer {
         target.setColor(Color.BLACK);
         target.fill(pill);
         // Inside: the small sparkle, 8px, then the line that slowly stretches and fades (island-idle-glide).
-        Layers inside = new Layers(target.getTransform(), new Rectangle2D.Float(left, top, w, h), hints);
+        Layers inside = new Layers("in", target.getTransform(), new Rectangle2D.Float(left, top, w, h), hints);
         float[] still = {1.0F, 0.0F, 1.0F, 0.0F};
         float middleX = AREA_W / 2.0F, middleY = top + h / 2.0F;
         float startX = middleX - (16.0F + 8.0F + 34.0F) / 2.0F;
@@ -536,7 +591,7 @@ public final class IcecoreIslandRenderer {
             } else {
                 double x = kind == PathIterator.SEG_CLOSE ? firstX : point[0], y = kind == PathIterator.SEG_CLOSE ? firstY : point[1];
                 // Long straight sides in small pieces, so the light fades smoothly along them.
-                int pieces = Math.max(1, (int) Math.ceil(Math.hypot(x - lastX, y - lastY) / 1.5));
+                int pieces = Math.max(1, (int) Math.ceil(Math.hypot(x - lastX, y - lastY) / 3.0));
                 for (int piece = 0; piece < pieces; piece++) {
                     double fromX = lastX + (x - lastX) * piece / pieces, fromY = lastY + (y - lastY) * piece / pieces;
                     double toX = lastX + (x - lastX) * (piece + 1) / pieces, toY = lastY + (y - lastY) * (piece + 1) / pieces;
@@ -613,10 +668,15 @@ public final class IcecoreIslandRenderer {
                 text(layers, state, middleX, middleY, line, line.text, x, y, 1.0F, 0.0F);
                 continue;
             }
-            float cursor = x;
-            for (int index = 0; index < line.text.length(); index++) {
+            // Letters that have finished coming up are drawn together, which is much cheaper than one by one.
+            int done = 0;
+            while (done < line.text.length() && now - typingAt - line.delay - done * line.gap >= 420.0F) done++;
+            if (done > 0) text(layers, state, middleX, middleY, line, line.text.substring(0, done), x, y, 1.0F, 0.0F);
+            float cursor = done == 0 ? x : x + measure(line.text.substring(0, done), line.size, line.weight, 0.0F);
+            for (int index = done; index < line.text.length(); index++) {
                 String letter = line.text.substring(index, index + 1);
                 float t = (now - typingAt - line.delay - index * line.gap) / 420.0F;
+                if (t <= 0.0F) break;
                 if (t > 0.0F) {
                     float opacity = t < 0.4F ? 0.7F * bezier(0.25F, 0.7F, 0.25F, 1.0F, t / 0.4F) : 0.7F + 0.3F * bezier(0.25F, 0.7F, 0.25F, 1.0F, (t - 0.4F) / 0.6F);
                     float blur = 5.0F * (1.0F - bezier(0.25F, 0.7F, 0.25F, 1.0F, t));

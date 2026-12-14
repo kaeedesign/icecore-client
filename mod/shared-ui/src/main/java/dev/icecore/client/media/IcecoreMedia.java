@@ -59,6 +59,8 @@ public final class IcecoreMedia {
     }
 
     public static void tick() {
+        // The island tells the launcher it lives in the game from the start, also in the menus.
+        IcecoreIsland.tick();
         long now = System.currentTimeMillis();
         if (!available()) {
             log("no connection details from the launcher");

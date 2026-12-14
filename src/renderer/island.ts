@@ -718,7 +718,8 @@ export function startIsland(name?: () => string | undefined) {
   markSeen();
   setInterval(markSeen, 60_000);
   setTimeout(() => {
-    if (isDoNotDisturb()) return;
+    // The island already lives in the game (the launcher was opened again during the game): it does not say hello twice.
+    if (isDoNotDisturb() || islandAway()) return;
     // First the usual hello, always the same…
     const own = islandName();
     const hour = new Date().getHours();
