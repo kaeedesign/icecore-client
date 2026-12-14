@@ -399,6 +399,9 @@ public final class IcecoreIslandRenderer {
         return new float[] {-(height + TOP + 40.0F) * (1.0F - down), clamp(shown)};
     }
 
+    /** How wide the pill was when it was last painted, in launcher pixels. */
+    public static volatile float shownWidth = IDLE_W;
+
     /** Paints the island as it is at this moment; the HUD layer has scaled launcher pixels to the game already. */
     public static void paint(IcecoreIsland.Message message) {
         Graphics2D target = IcecoreMenuTheme.graphics();
@@ -407,6 +410,7 @@ public final class IcecoreIslandRenderer {
         Layout row = layout(message);
         float[] size = sizeAt(message, row, now);
         float w = size[0], h = size[1];
+        shownWidth = w;
         float[] slide = slide(message, now, h);
         float alpha = slide[1];
         if (alpha <= 0.003F) return;
@@ -473,6 +477,7 @@ public final class IcecoreIslandRenderer {
         long since = age - 250L;
         if (since < 0L) return;
         float w = IDLE_W, h = IDLE_H;
+        shownWidth = w;
         float down = spring(since / 720.0F);
         float up = bezier(0.55F, 0.0F, 0.8F, 0.2F, (since - 1900L) / 480.0F);
         float alpha = clamp(since / 350.0F) * (1.0F - clamp((since - 2000L) / 350.0F));
@@ -530,13 +535,18 @@ public final class IcecoreIslandRenderer {
                 lastY = firstY = point[1];
             } else {
                 double x = kind == PathIterator.SEG_CLOSE ? firstX : point[0], y = kind == PathIterator.SEG_CLOSE ? firstY : point[1];
-                double midX = (x + lastX) / 2.0, midY = (y + lastY) / 2.0;
-                double angle = Math.toDegrees(Math.atan2(midX - cx, -(midY - cy)));
-                double part = (((angle - spin) % 360.0) + 360.0) % 360.0 / 360.0;
-                float shine = part < 0.7 ? 0.0F : part < 0.85 ? (float) ((part - 0.7) / 0.15) : (float) ((1.0 - part) / 0.15);
-                if (shine > 0.01F) {
-                    target.setColor(color(light, 0.8F * shine * strength));
-                    target.draw(new Line2D.Double(lastX, lastY, x, y));
+                // Long straight sides in small pieces, so the light fades smoothly along them.
+                int pieces = Math.max(1, (int) Math.ceil(Math.hypot(x - lastX, y - lastY) / 1.5));
+                for (int piece = 0; piece < pieces; piece++) {
+                    double fromX = lastX + (x - lastX) * piece / pieces, fromY = lastY + (y - lastY) * piece / pieces;
+                    double toX = lastX + (x - lastX) * (piece + 1) / pieces, toY = lastY + (y - lastY) * (piece + 1) / pieces;
+                    double angle = Math.toDegrees(Math.atan2((fromX + toX) / 2.0 - cx, -((fromY + toY) / 2.0 - cy)));
+                    double part = (((angle - spin) % 360.0) + 360.0) % 360.0 / 360.0;
+                    float shine = part < 0.7 ? 0.0F : part < 0.85 ? (float) ((part - 0.7) / 0.15) : (float) ((1.0 - part) / 0.15);
+                    if (shine > 0.01F) {
+                        target.setColor(color(light, 0.8F * shine * strength));
+                        target.draw(new Line2D.Double(fromX, fromY, toX, toY));
+                    }
                 }
                 lastX = x;
                 lastY = y;

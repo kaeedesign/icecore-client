@@ -125,6 +125,11 @@ public final class IcecoreHud {
         return game == null ? null : game.mapTexture(name);
     }
 
+    /** True while this key (by its name, like "TAB") is held. */
+    public static boolean keyDown(String name) {
+        return game != null && game.keyDown(name);
+    }
+
     public static boolean mouseDown(int button) {
         return game != null && game.keyDown("MOUSE" + button);
     }

@@ -520,7 +520,8 @@ public final class IcecoreMods {
     public static final Mod ISLAND = new Mod("island", "Island", HUD, "The launcher's island: slides down from the top when it has something to say, then hides", -1.0F, -1.0F)
         .choice("size", "Size", "100%", "60%", "80%", "100%", "120%", "150%", "200%")
         .choice("top", "Distance from the top", "8 px", "0 px", "4 px", "8 px", "12 px", "20 px", "32 px", "48 px")
-        .toggle("menus", "Also over menus and chat", true).modern();
+        .toggle("menus", "Also over menus and chat", true)
+        .choice("tab", "While the player list (Tab) is open", "See-through", "See-through", "Move aside", "Hide", "Stay as it is").modern();
 
     public static final Mod CHAT = new Mod("smoothchat", "Smooth Chat", VISUAL, "New chat messages slide in smoothly", -1.0F, -1.0F)
         .choice("speed", "Duration", "180 ms", "100 ms", "140 ms", "180 ms", "250 ms", "350 ms", "500 ms")

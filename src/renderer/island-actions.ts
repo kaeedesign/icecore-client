@@ -36,6 +36,9 @@ const HOW = /\b(how (do|can|to|should)|why)\b|\bjak (mam|mog[ęe]|to|si[ęe])|dl
 /** "Clip that", "make a clip", "zaklipuj to", "nagraj to": a clip of the last moments in the game. */
 const CLIP = /\bclip (that|it|this)\b|\b(make|take|save|grab) (a |that |this )?clip\b|zaklip|sklip|klipnij|klipuj|nagraj (to|klip|ostatni|t[ęe])|zr[óo]b (z tego |mi )?klip|zapisz (to|klip|t[ęe])/;
 
+/** The same requests with the spaces taken out. */
+const CLIP_SQUASHED = /zaklipuj|klipuj|sklipuj|klipnij|zaklipowa[cć]|cliptha[td]|clipit|clipthis|makeaclip|takeaclip|nagrajto|zr[óo]bklip/;
+
 /** Takes a clip and says how it went, in the player's language. */
 export async function islandClip(polish: boolean): Promise<string> {
   const result = await window.launcher.takeClip('island').catch(() => 'off' as const);
@@ -58,7 +61,9 @@ export async function islandAction(said: string, polish: boolean, working?: (tex
   const text = said.toLowerCase().replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ').trim();
   const words = text.split(' ').length;
   // Before the question check: "can you clip that?" / "czy możesz to zaklipować?" is a request too.
-  if (text && words <= 10 && CLIP.test(text) && !/\b(how|jak)\b/.test(text)) return islandClip(polish);
+  // Heard with the words split wrong ("klip ujto", "zak lipuj") it is still a clip.
+  const squashed = text.replace(/ /g, '');
+  if (text && words <= 10 && (CLIP.test(text) || CLIP_SQUASHED.test(squashed)) && !/\b(how|jak)\b/.test(text)) return islandClip(polish);
   // Asked to fix something, or told the game or mods do not work: it tries by itself and says what it did.
   const broken = BROKEN.test(text) && ABOUT_GAME.test(text);
   const wantsFix = (FIX.test(text) || ASK_FIX.test(text)) && (FIX_WHAT.test(text) || ABOUT_GAME.test(text));

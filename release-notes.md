@@ -1,1 +1,3 @@
 Added: The island moves into the game: while you play it flies out of the launcher and drops into the top of the game screen, with the same colours, name, sounds and animations. When it has something to say (like "Clipped!" after "clip that") it slides down, then hides; it is invisible the rest of the time, and flies back into the launcher when the game closes. Find it under ICECORE menu → Mods → Island (size, distance from the top, over menus). Minecraft 1.16.5 and newer
+Added: The island in the game steps back while the player list (Tab) is open: it turns see-through, moves aside or hides (ICECORE menu → Mods → Island)
+Improved: The island understands spoken commands better, also when the words come out split ("klip ujto" still makes a clip)

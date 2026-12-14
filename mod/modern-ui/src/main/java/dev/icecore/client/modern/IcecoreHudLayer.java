@@ -47,6 +47,9 @@ public final class IcecoreHudLayer {
     }
 
     private static IcecoreSurface islandSurface;
+    /** 1 while the player list (Tab) is open, eased in and out. */
+    private static float islandTab;
+    private static long islandTabAt;
 
     /** The launcher's island at the top in the middle: nothing at all until it has something to say. */
     private static void island(int width, float guiScale, boolean flat, Blitter blitter) {
@@ -70,7 +73,22 @@ public final class IcecoreHudLayer {
             else IcecoreIslandRenderer.paintArrival(System.currentTimeMillis() - arrivedAt, dev.icecore.client.media.IcecoreIsland.light, dev.icecore.client.media.IcecoreIsland.deep);
             IcecoreMenuTheme.pop();
         });
-        float left = Math.round((width - areaWidth) / 2.0F * guiScale) / guiScale;
+        // The player list sits at the top in the middle too: the island steps back while it is open.
+        long now = System.currentTimeMillis();
+        float step = Math.min(1.0F, (now - islandTabAt) / 110.0F);
+        islandTabAt = now;
+        boolean tab = flat && dev.icecore.client.mods.IcecoreHud.keyDown("TAB");
+        islandTab += ((tab ? 1.0F : 0.0F) - islandTab) * step;
+        float eased = islandTab * islandTab * (3.0F - 2.0F * islandTab);
+        int mode = mod.find("tab").index();
+        float shift = 0.0F;
+        islandSurface.opacity = mode == 0 ? 1.0F - 0.72F * eased : mode == 2 ? 1.0F - eased : 1.0F;
+        if (mode == 1) {
+            // To the right edge of the screen, out of the way of the list.
+            float pill = IcecoreIslandRenderer.shownWidth * unit;
+            shift = eased * (width / 2.0F - pill / 2.0F - 6.0F);
+        }
+        float left = Math.round(((width - areaWidth) / 2.0F + shift) * guiScale) / guiScale;
         float top = Math.round(mod.find("top").decimal() * guiScale) / guiScale;
         blitter.blit(islandSurface, left, top, islandSurface.width / guiScale, islandSurface.height / guiScale);
     }

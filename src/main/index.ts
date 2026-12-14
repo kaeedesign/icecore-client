@@ -283,11 +283,14 @@ function registerHandlers() {
   ipcMain.on('island:mirror', (_event, message: unknown) => setIslandMirror(message));
   ipcMain.on('island:look', (_event, look: unknown) => setIslandLook(look));
   // The island moves into the game while the game shows it, and comes back when it stops.
+  // Said again every second too, so a reloaded window learns where the island is.
   let islandAway = false;
+  let islandToldAt = 0;
   setInterval(() => {
     const away = islandInGame();
-    if (away === islandAway) return;
+    if (away === islandAway && Date.now() - islandToldAt < 1000) return;
     islandAway = away;
+    islandToldAt = Date.now();
     sendToRenderer('island:away', away);
   }, 250).unref();
   ipcMain.handle('community:upload', (_event, bytes: unknown) => uploadCommunityPicture(getMainWindow(), bytes));
