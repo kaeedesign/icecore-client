@@ -517,6 +517,11 @@ public final class IcecoreMods {
         .section("Fill").toggle("fill", "Fill the block", false).color("fillcolor", "Fill colour", "ff55b8f5").choice("fillopacity", "Fill opacity", "25%", "10%", "15%", "25%", "40%", "60%")
         .toggle("fillrainbow", "Rainbow fill", false);
 
+    public static final Mod ISLAND = new Mod("island", "Island", HUD, "The launcher's island: slides down from the top when it has something to say, then hides", -1.0F, -1.0F)
+        .choice("size", "Size", "100%", "60%", "80%", "100%", "120%", "150%", "200%")
+        .choice("top", "Distance from the top", "8 px", "0 px", "4 px", "8 px", "12 px", "20 px", "32 px", "48 px")
+        .toggle("menus", "Also over menus and chat", true).modern();
+
     public static final Mod CHAT = new Mod("smoothchat", "Smooth Chat", VISUAL, "New chat messages slide in smoothly", -1.0F, -1.0F)
         .choice("speed", "Duration", "180 ms", "100 ms", "140 ms", "180 ms", "250 ms", "350 ms", "500 ms")
         .choice("distance", "Slide distance", "9 px", "3 px", "6 px", "9 px", "14 px", "20 px")
@@ -572,12 +577,14 @@ public final class IcecoreMods {
         MINIMAP.range("headsize", 20.0F, 400.0F, true);
         WORLD_MAP.range("headsize", 20.0F, 400.0F, true);
         CHAT.range("speed", 20.0F, 2000.0F, true);
+        ISLAND.range("size", 30.0F, 300.0F, true);
+        ISLAND.range("top", 0.0F, 200.0F, true);
         CHAT.range("distance", 1.0F, 100.0F, true);
         for (Mod mod : ALL) {
             for (String key : new String[] {"bgopacity", "textopacity"}) if (mod.find(key) != null) mod.range(key, 0.0F, 100.0F, true);
             if (mod.find("padding") != null) mod.range("padding", 0.0F, 30.0F, true);
         }
-        for (Mod mod : new Mod[] {CHAT, WAYPOINTS, FPS, CPS, KEYS, PING, ARMOR, EFFECTS, SPRINT, GROUP_TAGS}) mod.enabled = true;
+        for (Mod mod : new Mod[] {ISLAND, CHAT, WAYPOINTS, FPS, CPS, KEYS, PING, ARMOR, EFFECTS, SPRINT, GROUP_TAGS}) mod.enabled = true;
     }
 
     private static File file;

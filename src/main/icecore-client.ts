@@ -207,6 +207,28 @@ function handleScreenshotBridge(request: IncomingMessage, response: ServerRespon
   return true;
 }
 
+// The island's newest message and when it ended, for the island in the game.
+let islandStart: unknown = null;
+let islandEnd: unknown = null;
+
+export function setIslandMirror(message: unknown) {
+  if (!message || typeof message !== 'object') return;
+  const phase = (message as { phase?: unknown }).phase;
+  if (phase === 'start') { islandStart = message; islandEnd = null; }
+  else if (phase === 'end') islandEnd = message;
+}
+
+/** The game asks a few times a second what the island shows. */
+function handleIslandBridge(request: IncomingMessage, response: ServerResponse, bridgeToken: string) {
+  if (request.url !== '/api/island') return false;
+  if (request.headers.authorization !== `Bearer ${bridgeToken}`) {
+    sendJson(response, 401, { error: 'ICECORE bridge authorization failed.' });
+    return true;
+  }
+  sendJson(response, 200, { start: islandStart, end: islandEnd });
+  return true;
+}
+
 let communityTagHandler: ((uuids: string[]) => Promise<Array<[string, string]>>) | undefined;
 
 export function setCommunityTagHandler(handler: (uuids: string[]) => Promise<Array<[string, string]>>) {
@@ -329,6 +351,7 @@ export async function prepareIcecoreForgeClient(loaderVersion: string, onSkinUpl
     if (handleScreenshotBridge(request, response, bridgeToken)) return;
     if (handleMenuBridge(request, response, bridgeToken)) return;
     if (handleCommunityBridge(request, response, bridgeToken)) return;
+    if (handleIslandBridge(request, response, bridgeToken)) return;
     if (request.url === '/api/skin') {
       if (request.method !== 'POST' || request.headers.authorization !== `Bearer ${bridgeToken}`) {
         sendJson(response, 401, { error: 'ICECORE skin bridge authorization failed.' });
@@ -435,6 +458,7 @@ export async function prepareIcecoreFabricClient(version: string, loaderVersion:
     if (handleScreenshotBridge(request, response, bridgeToken)) return;
     if (handleMenuBridge(request, response, bridgeToken)) return;
     if (handleCommunityBridge(request, response, bridgeToken)) return;
+    if (handleIslandBridge(request, response, bridgeToken)) return;
     if (handleSkinLibraryBridge(request, response, bridgeToken, skins)) return;
     if (request.method !== 'GET') {
       sendJson(response, 405, { error: 'Method not allowed.' });
@@ -527,6 +551,7 @@ export async function prepareIcecoreModernClient(
     if (handleScreenshotBridge(request, response, bridgeToken)) return;
     if (handleMenuBridge(request, response, bridgeToken)) return;
     if (handleCommunityBridge(request, response, bridgeToken)) return;
+    if (handleIslandBridge(request, response, bridgeToken)) return;
     if (handleSkinLibraryBridge(request, response, bridgeToken, skins)) return;
     if (manifest && request.method === 'GET') {
       if (request.url === '/manifest.json') {

@@ -2,7 +2,7 @@
 // the launcher: a dark pill with a breathing orb that grows into a message, "thinks" for a moment with three dots,
 // then types the words out. It brings messages, friends coming online, invites, quests and Xbox-style achievements,
 // and now and then it speaks up by itself with something useful. One thing at a time; the mouse on it keeps it open.
-import { Globe, ScrollText, Trophy, UserCheck, createElement, type IconNode } from 'lucide';
+import { Film, Globe, ScrollText, Trophy, UserCheck, createElement, type IconNode } from 'lucide';
 import { faceOf } from './community';
 import { isDoNotDisturb } from './friends';
 import { playConfetti, playIslandChime, playIslandHover, playIslandPop, playIslandTyping } from './island-sound';
@@ -198,9 +198,37 @@ async function typeOut(row: HTMLElement, still: () => boolean) {
   }
 }
 
+/** Any CSS colour as #rrggbb, for the game. */
+const swatch = document.createElement('canvas').getContext('2d');
+function hex(value: string, fallback: string) {
+  if (!swatch || !value.trim()) return fallback;
+  swatch.fillStyle = fallback;
+  swatch.fillStyle = value.trim();
+  return /^#[0-9a-f]{6}$/i.test(swatch.fillStyle) ? swatch.fillStyle : fallback;
+}
+let mirrorId = 0;
+/** The island in the game (the ICECORE mod) shows the same message, with the same timing. */
+function mirrorStart(event: IslandEvent) {
+  const style = getComputedStyle(island);
+  const light = hex(style.getPropertyValue('--island-light') || style.getPropertyValue('--accent-light'), '#8be4ff');
+  const deep = hex(style.getPropertyValue('--island-deep') || style.getPropertyValue('--accent'), '#55b8f5');
+  const icon = event.kind === 'achievement' ? 'trophy' : event.icon === Film ? 'film' : event.face ? 'face' : event.cat === 'puzzled' ? 'puzzled' : event.icon || KIND_ICON[event.kind] ? 'icon' : '';
+  try {
+    window.launcher.islandMirror({
+      phase: 'start', id: ++mirrorId, at: Date.now(), kind: event.kind, title: event.title, text: event.text ?? '',
+      name: (event.kind === 'ai' || event.kind === 'info') ? islandName() : '', mood: event.mood ?? '', icon,
+      thinking: (event.kind === 'ai' || event.kind === 'message') && !event.status, calm: calm(), light, deep,
+    });
+  } catch { /* An older preload without the mirror. */ }
+}
+function mirrorEnd() {
+  try { window.launcher.islandMirror({ phase: 'end', id: mirrorId, at: Date.now() }); } catch { /* Nothing to tell. */ }
+}
+
 let playing: IslandEvent | undefined;
 async function play(event: IslandEvent) {
   playing = event;
+  mirrorStart(event);
   const row = build(event);
   // Measured off-screen first, so the pill grows straight to the size of the whole text.
   const probe = make('div', 'island-probe');
@@ -270,6 +298,7 @@ async function play(event: IslandEvent) {
     if (!hovered) left -= 100;
   }
   island.onclick = null;
+  mirrorEnd();
   // Cut short (clicked, or something newer came): its chirping stops too.
   if (skipped) window.dispatchEvent(new Event('island-hush'));
   fit.disconnect();

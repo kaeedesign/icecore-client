@@ -36,12 +36,39 @@ public final class IcecoreHudLayer {
     public static void render(int width, int height, float guiScale, View view, boolean flat, Blitter blitter) {
         if (view != null && IcecoreLyricsRenderer.inWorld()) world(width, height, guiScale, view, blitter);
         // Like on 1.8.9, everything flat hides while a screen or the debug overlay is open.
-        if (!flat) return;
-        if (IcecoreLyricsRenderer.onScreen()) screen(width, height, guiScale, blitter);
-        if (IcecoreLyricsRenderer.widgetVisible()) {
-            float[] position = IcecoreLyricsRenderer.widgetPosition(width, height);
-            widget(position[0], position[1], guiScale, blitter);
+        if (flat) {
+            if (IcecoreLyricsRenderer.onScreen()) screen(width, height, guiScale, blitter);
+            if (IcecoreLyricsRenderer.widgetVisible()) {
+                float[] position = IcecoreLyricsRenderer.widgetPosition(width, height);
+                widget(position[0], position[1], guiScale, blitter);
+            }
         }
+        island(width, guiScale, flat, blitter);
+    }
+
+    private static IcecoreSurface islandSurface;
+
+    /** The launcher's island at the top in the middle: nothing at all until it has something to say. */
+    private static void island(int width, float guiScale, boolean flat, Blitter blitter) {
+        dev.icecore.client.mods.IcecoreMods.Mod mod = dev.icecore.client.mods.IcecoreMods.ISLAND;
+        if (!mod.active()) return;
+        if (!flat && !mod.find("menus").on()) return;
+        dev.icecore.client.media.IcecoreIsland.tick();
+        final dev.icecore.client.media.IcecoreIsland.Message message = dev.icecore.client.media.IcecoreIsland.current();
+        if (message == null) return;
+        // One launcher pixel is half a GUI pixel at 100 %.
+        final float unit = 0.5F * Math.max(0.3F, mod.find("size").decimal() / 100.0F);
+        float areaWidth = IcecoreIslandRenderer.AREA_W * unit, areaHeight = IcecoreIslandRenderer.AREA_H * unit;
+        if (islandSurface == null) islandSurface = new IcecoreSurface("island", true);
+        islandSurface.updateInBackground(0.0F, 0.0F, areaWidth, areaHeight, guiScale, 15L, message.id + ":" + unit, () -> {
+            IcecoreMenuTheme.push();
+            IcecoreMenuTheme.scale(unit, unit);
+            IcecoreIslandRenderer.paint(message);
+            IcecoreMenuTheme.pop();
+        });
+        float left = Math.round((width - areaWidth) / 2.0F * guiScale) / guiScale;
+        float top = Math.round(mod.find("top").decimal() * guiScale) / guiScale;
+        blitter.blit(islandSurface, left, top, islandSurface.width / guiScale, islandSurface.height / guiScale);
     }
 
     private static void world(int width, int height, float guiScale, View view, Blitter blitter) {

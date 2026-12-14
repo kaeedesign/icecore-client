@@ -1,0 +1,1 @@
+Added: The island in the game: when the launcher's island says something (like "Clipped!" after you say "clip that"), it slides down at the top of the game screen with the same animations, then hides. It is invisible the rest of the time. Find it under ICECORE menu → Mods → Island (size, distance from the top, over menus). Minecraft 1.16.5 and newer

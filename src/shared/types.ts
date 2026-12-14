@@ -94,6 +94,8 @@ export interface LauncherBridge {
   onClipNotice(listener: (message: string) => void): () => void;
   /** Sound from the chosen microphone for the listener (16 kHz, 16-bit mono). */
   voiceSound(bytes: Uint8Array): void;
+  /** What the island shows now, for the island in the game (the ICECORE mod draws the same). */
+  islandMirror(message: IslandMirror): void;
   /** Whether something listens for the island's name now. */
   voiceWanted(): Promise<boolean>;
   /** Free memory (RAM) in bytes, so the island does not load its brain when the computer is short of it. */
@@ -280,3 +282,8 @@ export type PluginHit = { id: string; title: string; description: string; icon: 
 
 /** Something changed on the Community server: a friend wrote, a chat room got a message, or new invites. */
 export type CommunityPoke = { kind: 'dm'; from: string; deleted?: string } | { kind: 'room'; channel: string } | { kind: 'inbox' };
+
+/** One message of the island, sent to the game so it shows the same one at the same moment. */
+export type IslandMirror =
+  | { phase: 'start'; id: number; at: number; kind: string; title: string; text: string; name: string; mood: string; icon: string; thinking: boolean; calm: boolean; light: string; deep: string }
+  | { phase: 'end'; id: number; at: number };

@@ -81,6 +81,22 @@ public final class IcecoreMenuTheme {
         MATRICES.clear();
     }
 
+    /** The picture being painted now, or null. */
+    public static Graphics2D graphics() {
+        return target;
+    }
+
+    /** Runs the painter with everything going into another picture, then goes back. */
+    public static void into(Graphics2D graphics, Runnable painter) {
+        Graphics2D outside = target;
+        target = graphics;
+        try {
+            painter.run();
+        } finally {
+            target = outside;
+        }
+    }
+
     public static void push() {
         if (target != null) MATRICES.push(target.getTransform());
     }

@@ -115,7 +115,7 @@ import { similarMods } from './similar-mods';
 import { addSavedServer, cleanAddress, listSavedServers, pingServer, removeSavedServer } from './servers';
 import { getVersionArt } from './version-art';
 import { getUpdateState, installUpdate, requireNewestVersion, startUpdates } from './updates';
-import { setCommunityTagHandler, setMenuHandlers, setScreenshotHandlers } from './icecore-client';
+import { setCommunityTagHandler, setIslandMirror, setMenuHandlers, setScreenshotHandlers } from './icecore-client';
 import { startTray, startedHidden, watchMainWindow } from './tray';
 import { javaFix, javaReport } from './java-doctor';
 import { watchSeen } from './clip-helpers';
@@ -280,6 +280,7 @@ function registerHandlers() {
   ipcMain.handle('community:voice-send', (_event, to: unknown, seconds: unknown, bytes: unknown) => sendVoiceMessage(getMainWindow(), to, seconds, bytes));
   ipcMain.handle('community:voice-read', (_event, path: unknown) => readVoiceMessage(path));
   ipcMain.handle('island:hear', (_event, bytes: unknown) => islandHear(getMainWindow(), bytes));
+  ipcMain.on('island:mirror', (_event, message: unknown) => setIslandMirror(message));
   ipcMain.handle('community:upload', (_event, bytes: unknown) => uploadCommunityPicture(getMainWindow(), bytes));
   ipcMain.handle('community:billing', (_event, kind: unknown) => openCommunityBilling(getMainWindow(), kind));
   ipcMain.handle('shop:upload', (_event, kind: unknown, bytes: unknown) => uploadShopFile(getMainWindow(), kind, bytes));
