@@ -40,14 +40,21 @@ public final class IcecoreHudLayer {
             if (IcecoreLyricsRenderer.onScreen()) screen(width, height, guiScale, blitter);
             if (IcecoreLyricsRenderer.widgetVisible()) {
                 float[] position = IcecoreLyricsRenderer.widgetPosition(width, height);
-                widget(position[0], position[1], guiScale, blitter);
                 float scale = IcecoreLyricsStyle.widgetScale;
-                musicBox = new float[] {position[0], position[1], IcecoreLyricsRenderer.widgetWidth() * scale, IcecoreLyricsRenderer.widgetHeight() * scale};
+                float cardW = IcecoreLyricsRenderer.widgetWidth() * scale, cardH = IcecoreLyricsRenderer.widgetHeight() * scale;
+                // Under the open player list the music card steps back like the island.
+                float[] list = dev.icecore.client.mods.IcecoreHud.underList(position[0], position[1], cardW, cardH, width, height);
+                widgetFade = list[1];
+                if (list[1] > 0.02F) widget(position[0] + list[0], position[1], guiScale, blitter);
+                widgetFade = 1.0F;
+                musicBox = list[1] > 0.02F ? new float[] {position[0] + list[0], position[1], cardW, cardH} : null;
             } else musicBox = null;
         } else musicBox = null;
         island(width, height, guiScale, flat, blitter);
     }
 
+    /** How visible the music card is drawn now (the player list fades it). */
+    private static float widgetFade = 1.0F;
     private static IcecoreSurface islandSurface;
     /** Where the now-playing card was drawn this frame (GUI pixels), or null. */
     private static float[] musicBox;
@@ -213,7 +220,7 @@ public final class IcecoreHudLayer {
         String key = IcecoreMedia.track() + '\u0000' + IcecoreMedia.artist() + IcecoreMedia.playing() + scale + "|" + IcecoreLyricsStyle.changes;
         widgetSurface.updateInBackground(-1.0F, -1.0F, IcecoreLyricsRenderer.widgetWidth() * scale + 2.0F, IcecoreLyricsRenderer.widgetHeight() * scale + 2.0F, guiScale,
             IcecoreSongFade.moving() || IcecoreLyricsStyle.look == dev.icecore.client.media.IcecoreMusicWidget.ICON && IcecoreMedia.playing() ? 16L : WIDGET_MS, key, () -> IcecoreLyricsRenderer.renderWidget(0.0F, 0.0F, scale, 1.0F));
-        widgetSurface.opacity = IcecoreSongFade.visible();
+        widgetSurface.opacity = IcecoreSongFade.visible() * widgetFade;
         // Start on a whole screen pixel so the text stays sharp.
         float left = Math.round((x - 1.0F) * guiScale) / guiScale;
         float top = Math.round((y - 1.0F) * guiScale) / guiScale;

@@ -584,6 +584,61 @@ public final class IcecoreHud {
     /** Where the HUD mods were drawn in the last frame, in GUI pixels {left, top, width, height}: the island keeps clear of them. */
     public static volatile float[][] occupied = new float[0][];
 
+    /** 1 while the player list (Tab) is open, eased in and out. */
+    private static float listOpen;
+    private static long listAt;
+
+    /** How far the player list is open now (0 to 1), eased; 0 when the HUD is told to stay as it is. */
+    public static float listShown() {
+        long now = System.currentTimeMillis();
+        if (now != listAt) {
+            float step = Math.min(1.0F, (now - listAt) / 110.0F);
+            listAt = now;
+            boolean open = IcecoreMods.PLAYER_LIST.active() && IcecoreMods.PLAYER_LIST.find("mode").index() != 3 && game != null && keyDown("TAB");
+            listOpen += ((open ? 1.0F : 0.0F) - listOpen) * step;
+            if (Math.abs(listOpen - (open ? 1.0F : 0.0F)) < 0.002F) listOpen = open ? 1.0F : 0.0F;
+        }
+        return listOpen * listOpen * (3.0F - 2.0F * listOpen);
+    }
+
+    /**
+     * For HUD drawn where the player list opens (the top in the middle): how far to move it sideways and how visible it
+     * stays, {dx, alpha}. Like the island: see-through, moved to the nearer side, or hidden.
+     */
+    public static float[] underList(float x, float y, float w, float h, int width, int height) {
+        float shown = listShown();
+        if (shown <= 0.0F) return new float[] {0.0F, 1.0F};
+        float half = Math.min(width * 0.36F, 165.0F), left = width / 2.0F - half, right = width / 2.0F + half;
+        if (x + w < left || x > right || y > height * 0.6F) return new float[] {0.0F, 1.0F};
+        int mode = IcecoreMods.PLAYER_LIST.find("mode").index();
+        if (mode == 1) {
+            float dx = x + w / 2.0F < width / 2.0F ? Math.max(-x, left - 4.0F - (x + w)) : Math.min(width - (x + w), right + 4.0F - x);
+            return new float[] {dx * shown, 1.0F};
+        }
+        return new float[] {0.0F, mode == 2 ? 1.0F - shown : 1.0F - 0.72F * shown};
+    }
+
+    /** A canvas that draws everything fainter (items and faces go once they would be half see-through). */
+    private static final class Faded implements Canvas {
+        Canvas inner;
+        float alpha;
+
+        private int fade(int color) {
+            return (int) ((color >>> 24) * alpha) << 24 | color & 0x00FFFFFF;
+        }
+
+        public void begin(float x, float y, float scale) { inner.begin(x, y, scale); }
+        public void end() { inner.end(); }
+        public void rect(int left, int top, int right, int bottom, int color) { inner.rect(left, top, right, bottom, fade(color)); }
+        public void text(String text, int x, int y, int color, boolean shadow) { inner.text(text, x, y, fade(color), shadow && alpha > 0.6F); }
+        public int textWidth(String text) { return inner.textWidth(text); }
+        public void item(int slot, int x, int y) { if (alpha > 0.5F) inner.item(slot, x, y); }
+        public boolean head(String player, int x, int y, int size) { return alpha > 0.5F && inner.head(player, x, y, size); }
+        public void picture(IcecoreMap.Picture picture, float x, float y, float width, float height, float alpha) { inner.picture(picture, x, y, width, height, alpha * this.alpha); }
+    }
+
+    private static final Faded FADED = new Faded();
+
     public static void render(Canvas canvas, int width, int height) {
         if (!ready) return;
         DRAWN.clear();
@@ -600,10 +655,22 @@ public final class IcecoreHud {
     private static final List<float[]> DRAWN = new ArrayList<float[]>();
 
     private static void place(Canvas canvas, IcecoreMods.Mod mod, int width, int height, boolean sample) {
-        if (!sample && mod != IcecoreMods.ISLAND) DRAWN.add(new float[] {Math.round((width - size[0] * mod.scale) * mod.x), Math.round((height - size[1] * mod.scale) * mod.y), size[0] * mod.scale, size[1] * mod.scale});
-        canvas.begin(Math.round((width - size[0] * mod.scale) * mod.x), Math.round((height - size[1] * mod.scale) * mod.y), mod.scale);
-        paint(canvas, mod, sample);
-        canvas.end();
+        float x = Math.round((width - size[0] * mod.scale) * mod.x), y = Math.round((height - size[1] * mod.scale) * mod.y);
+        float w = size[0] * mod.scale, h = size[1] * mod.scale;
+        // Under the open player list it steps back like the island (not in the HUD editor).
+        float[] list = sample ? new float[] {0.0F, 1.0F} : underList(x, y, w, h, width, height);
+        if (list[1] <= 0.02F) return;
+        x = Math.round(x + list[0]);
+        if (!sample && mod != IcecoreMods.ISLAND) DRAWN.add(new float[] {x, y, w, h});
+        Canvas target = canvas;
+        if (list[1] < 0.999F) {
+            FADED.inner = canvas;
+            FADED.alpha = list[1];
+            target = FADED;
+        }
+        target.begin(x, y, mod.scale);
+        paint(target, mod, sample);
+        target.end();
     }
 
     public static void crosshair(Canvas canvas, int width, int height) {

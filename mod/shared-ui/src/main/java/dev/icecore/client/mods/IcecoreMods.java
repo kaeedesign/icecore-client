@@ -418,6 +418,8 @@ public final class IcecoreMods {
         .key("key", "Key", "C").choice("amount", "Zoom", "4x", "2x", "3x", "4x", "6x", "8x").toggle("animate", "Smooth zoom", true)
         .toggle("hand", "Hide hand", true).toggle("smooth", "Smooth mouse", false);
     public static final Mod FULLBRIGHT = new Mod("fullbright", "Fullbright", VISUAL, "See in the dark", -1.0F, -1.0F);
+    public static final Mod PLAYER_LIST = new Mod("playerlist", "Player List (Tab)", HUD, "What the HUD and the music card do while the player list is open, like the island", -1.0F, -1.0F)
+        .choice("mode", "HUD under the player list", "See-through", "See-through", "Move aside", "Hide", "Stay as it is");
     public static final Mod SCOREBOARD = new Mod("scoreboard", "Hide Scoreboard", HUD, "Hides the list on the right side", -1.0F, -1.0F);
     public static final Mod GROUP_TAGS = new Mod("grouptags", "Group Tags", UTILITY, "Shows the [TAG] of Community groups before player names", -1.0F, -1.0F);
 
@@ -585,7 +587,7 @@ public final class IcecoreMods {
             for (String key : new String[] {"bgopacity", "textopacity"}) if (mod.find(key) != null) mod.range(key, 0.0F, 100.0F, true);
             if (mod.find("padding") != null) mod.range("padding", 0.0F, 30.0F, true);
         }
-        for (Mod mod : new Mod[] {ISLAND, CHAT, WAYPOINTS, FPS, CPS, KEYS, PING, ARMOR, EFFECTS, SPRINT, GROUP_TAGS}) mod.enabled = true;
+        for (Mod mod : new Mod[] {ISLAND, PLAYER_LIST, CHAT, WAYPOINTS, FPS, CPS, KEYS, PING, ARMOR, EFFECTS, SPRINT, GROUP_TAGS}) mod.enabled = true;
     }
 
     private static File file;
