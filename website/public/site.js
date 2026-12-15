@@ -51,6 +51,7 @@ for (const h of $$('.chars')) {
     }
   };
   walk(h);
+  h.classList.add('split');
 }
 
 const seen = new IntersectionObserver((entries) => {
@@ -245,6 +246,8 @@ import('./sky.js').then(({ createSky }) => {
     const canvas = $('#sky');
     heroSky = createSky(canvas, THEMES[root.dataset.theme] || THEMES.ice);
     canvas.classList.add('ready');
+    // Once the drawn sky has faded in, the blurred CSS lights under it stop (they only cost frames on phones).
+    setTimeout(() => $('#hero')?.classList.add('sky-on'), 2000);
   } catch { /* no WebGL: the CSS sky still shows */ }
 }).catch(() => {});
 

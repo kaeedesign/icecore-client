@@ -93,6 +93,9 @@ main, .foot { position: relative; z-index: 1; }
 .rise.in { opacity: 1; transform: none; filter: none; }
 .chars .c { display: inline-block; opacity: 0; transform: translateY(.5em) rotateX(-80deg) scale(.9); filter: blur(10px); transform-origin: 50% 100%; transition: opacity .8s var(--out), transform 1s var(--out), filter .8s var(--out); transition-delay: calc(var(--i) * 34ms + .1s); }
 .chars.in .c { opacity: 1; transform: none; filter: none; }
+/* Until the script has split the title into letters it stays hidden: no plain title that vanishes and comes back. */
+.js .chars:not(.split) { visibility: hidden; }
+.hero.sky-on .aurora { display: none; }
 .chars .word { display: inline-block; white-space: nowrap; perspective: 600px; }
 
 /* ---------- Hero ---------- */
@@ -417,4 +420,12 @@ main, .foot { position: relative; z-index: 1; }
   .marquee-wrap { padding: 10px 0 30px; }
   .track img { width: 230px; }
   .themes { margin-top: 90px; }
+}
+
+/* Phones: blur on every letter and line makes the opening flicker and stutter, so things fade and slide without it. */
+@media (pointer: coarse), (max-width: 760px) {
+  .up, .rise, .chars .c { filter: none !important; }
+  @keyframes up { to { opacity: 1; transform: none; } }
+  @keyframes mark-in { from { opacity: 0; transform: scale(.3) translateY(30px); } }
+  .aurora { filter: blur(40px); }
 }
