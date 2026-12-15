@@ -581,18 +581,26 @@ public final class IcecoreHud {
 
     private static int[] size = new int[2];
 
+    /** Where the HUD mods were drawn in the last frame, in GUI pixels {left, top, width, height}: the island keeps clear of them. */
+    public static volatile float[][] occupied = new float[0][];
+
     public static void render(Canvas canvas, int width, int height) {
         if (!ready) return;
+        DRAWN.clear();
         for (int index = 0; index < IcecoreMods.ALL.size(); index++) {
             IcecoreMods.Mod mod = IcecoreMods.ALL.get(index);
             if (!mod.enabled || !mod.hud || !measure(canvas, mod, false)) continue;
             if (mod == IcecoreMods.SWING && !game.firstPerson()) continue;
             place(canvas, mod, width, height, false);
         }
+        occupied = DRAWN.toArray(new float[0][]);
         overlay(canvas, width, height);
     }
 
+    private static final List<float[]> DRAWN = new ArrayList<float[]>();
+
     private static void place(Canvas canvas, IcecoreMods.Mod mod, int width, int height, boolean sample) {
+        if (!sample && mod != IcecoreMods.ISLAND) DRAWN.add(new float[] {Math.round((width - size[0] * mod.scale) * mod.x), Math.round((height - size[1] * mod.scale) * mod.y), size[0] * mod.scale, size[1] * mod.scale});
         canvas.begin(Math.round((width - size[0] * mod.scale) * mod.x), Math.round((height - size[1] * mod.scale) * mod.y), mod.scale);
         paint(canvas, mod, sample);
         canvas.end();

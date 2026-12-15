@@ -456,6 +456,8 @@ public final class IcecoreIslandRenderer {
 
     /** How wide the pill was when it was last painted, in launcher pixels. */
     public static volatile float shownWidth = IDLE_W;
+    /** How tall, in launcher pixels. */
+    public static volatile float shownHeight = 40.0F;
 
     /** Paints the island as it is at this moment; the HUD layer has scaled launcher pixels to the game already. */
     public static void paint(IcecoreIsland.Message message) {
@@ -466,6 +468,7 @@ public final class IcecoreIslandRenderer {
         float[] size = sizeAt(message, row, now);
         float w = size[0], h = size[1];
         shownWidth = w;
+        shownHeight = h;
         float[] slide = slide(message, now, h);
         float alpha = slide[1];
         if (alpha <= 0.003F) return;

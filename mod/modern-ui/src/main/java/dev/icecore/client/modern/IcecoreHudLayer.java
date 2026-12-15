@@ -41,18 +41,24 @@ public final class IcecoreHudLayer {
             if (IcecoreLyricsRenderer.widgetVisible()) {
                 float[] position = IcecoreLyricsRenderer.widgetPosition(width, height);
                 widget(position[0], position[1], guiScale, blitter);
-            }
-        }
-        island(width, guiScale, flat, blitter);
+                float scale = IcecoreLyricsStyle.widgetScale;
+                musicBox = new float[] {position[0], position[1], IcecoreLyricsRenderer.widgetWidth() * scale, IcecoreLyricsRenderer.widgetHeight() * scale};
+            } else musicBox = null;
+        } else musicBox = null;
+        island(width, height, guiScale, flat, blitter);
     }
 
     private static IcecoreSurface islandSurface;
+    /** Where the now-playing card was drawn this frame (GUI pixels), or null. */
+    private static float[] musicBox;
+    /** How far the island has moved down to keep clear of other HUD, eased. */
+    private static float islandDrop;
     /** 1 while the player list (Tab) is open, eased in and out. */
     private static float islandTab;
     private static long islandTabAt;
 
     /** The launcher's island at the top in the middle: nothing at all until it has something to say. */
-    private static void island(int width, float guiScale, boolean flat, Blitter blitter) {
+    private static void island(int width, int height, float guiScale, boolean flat, Blitter blitter) {
         dev.icecore.client.mods.IcecoreMods.Mod mod = dev.icecore.client.mods.IcecoreMods.ISLAND;
         if (!mod.active()) return;
         if (!flat && !mod.find("menus").on()) return;
@@ -88,8 +94,29 @@ public final class IcecoreHudLayer {
             float pill = IcecoreIslandRenderer.shownWidth * unit;
             shift = eased * (width / 2.0F - pill / 2.0F - 6.0F);
         }
+        // Other HUD in the same place (the music card, FPS, any ICECORE mod): the island goes below it.
+        float pillWidth = IcecoreIslandRenderer.shownWidth * unit, pillHeight = IcecoreIslandRenderer.shownHeight * unit;
+        float pillLeft = width / 2.0F + shift - pillWidth / 2.0F, pillTop = mod.find("top").decimal() + 6.0F * unit;
+        float wanted = 0.0F;
+        java.util.List<float[]> boxes = new java.util.ArrayList<float[]>(java.util.Arrays.asList(dev.icecore.client.mods.IcecoreHud.occupied));
+        if (musicBox != null) boxes.add(musicBox);
+        for (int pass = 0; pass < 4; pass++) {
+            boolean moved = false;
+            for (float[] box : boxes) {
+                if (box[1] > height / 3.0F) continue;
+                boolean across = box[0] < pillLeft + pillWidth + 3.0F && box[0] + box[2] > pillLeft - 3.0F;
+                boolean down = box[1] < pillTop + wanted + pillHeight + 3.0F && box[1] + box[3] > pillTop + wanted - 3.0F;
+                if (across && down) {
+                    wanted = box[1] + box[3] + 4.0F - pillTop;
+                    moved = true;
+                }
+            }
+            if (!moved) break;
+        }
+        islandDrop += (wanted - islandDrop) * Math.min(1.0F, step * 1.6F);
+        if (Math.abs(wanted - islandDrop) < 0.05F) islandDrop = wanted;
         float left = Math.round(((width - areaWidth) / 2.0F + shift) * guiScale) / guiScale;
-        float top = Math.round(mod.find("top").decimal() * guiScale) / guiScale;
+        float top = Math.round((mod.find("top").decimal() + islandDrop) * guiScale) / guiScale;
         blitter.blit(islandSurface, left, top, islandSurface.width / guiScale, islandSurface.height / guiScale);
     }
 
