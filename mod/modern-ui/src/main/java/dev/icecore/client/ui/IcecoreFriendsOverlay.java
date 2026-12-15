@@ -128,8 +128,12 @@ public final class IcecoreFriendsOverlay {
     public boolean click(double mouseGuiX, double mouseGuiY, int button) {
         float x = (float) (mouseGuiX / layout.scale), y = (float) (mouseGuiY / layout.scale);
         // Clicks near the right edge go to the log, so a click that does nothing can be traced.
-        if (x > W - 430.0F) System.out.println("[ICECORE] Friends click at " + Math.round(x) + "," + Math.round(y) + " of " + Math.round(W) + "x" + Math.round(H) + ", " + hits.size() + " targets");
-        if (button != 0) return inside(x, y);
+        if (x > W - 430.0F) {
+            StringBuilder where = new StringBuilder();
+            for (Hit hit : hits) where.append(" [").append(Math.round(hit.x)).append(',').append(Math.round(hit.y)).append(' ').append(Math.round(hit.w)).append('x').append(Math.round(hit.h)).append(hit.action == BLOCK ? " block]" : "]");
+            System.out.println("[ICECORE] Friends click " + button + " at " + Math.round(x) + "," + Math.round(y) + " (gui " + Math.round(mouseGuiX) + "," + Math.round(mouseGuiY) + ", scale " + layout.scale + ") of " + Math.round(W) + "x" + Math.round(H) + ":" + where);
+        }
+        // Any mouse button works: some mice and Windows settings report the main button under another number.
         for (int index = hits.size() - 1; index >= 0; index--) {
             Hit hit = hits.get(index);
             if (x < hit.x || x > hit.x + hit.w || y < hit.y || y > hit.y + hit.h) continue;
