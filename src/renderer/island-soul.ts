@@ -863,15 +863,14 @@ function tidy(answer: string) {
 }
 async function thinkAbout(said: string, language: Language): Promise<string | undefined> {
   // Its own AI on this computer first: free, no limits. Short of memory (a big game running): its own words instead.
-  if (await brainReady()) {
-    if (!await brainRoom()) return undefined;
+  // In the game it is short of memory: then the server answers, not canned lines.
+  if (await brainReady() && await brainRoom()) {
     try {
       // Only the last exchange, and only when it was just now: a small model mixes old topics into new answers.
       const history = Date.now() - lastSpoken < 3 * MINUTE ? conversation.slice(-2) : [];
       const answer = tidy(await brainThink([{ role: 'system', content: islandPrompt(said, language) }, ...history, { role: 'user', content: said.slice(0, 300) }]));
       if (answer) return answer;
     } catch { /* The server below, or its own words. */ }
-    return undefined;
   }
   try {
     const answer = await Promise.race([
@@ -883,7 +882,7 @@ async function thinkAbout(said: string, language: Language): Promise<string | un
       }) as Promise<{ reply?: unknown }>,
       new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 12_000)),
     ]);
-    return typeof answer?.reply === 'string' && answer.reply.trim() ? human(answer.reply.trim()) : undefined;
+    return typeof answer?.reply === 'string' && answer.reply.trim() ? tidy(answer.reply.trim()) : undefined;
   } catch { return undefined; }
 }
 

@@ -15,3 +15,4 @@ Fixed: Taking back a message in a chat with a friend works again
 Improved: Achievements on the island no longer throw confetti; the island just lights up
 Added: Friends in the game menu (ICECORE menu → Friends): see who is online and what they play, chat with emoji, GIFs and voice messages, and invite them to your world
 Fixed: The island understands you as well in the game as in the launcher: Windows' late, garbled guess of what you said no longer arrives as a second question
+Fixed: The island in the game answers like a friend too: while the game takes the memory it asks the ICECORE server instead of falling back to stock English lines
