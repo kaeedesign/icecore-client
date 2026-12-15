@@ -3377,7 +3377,7 @@
     button.friends-tab::after { content: ""; position: absolute; inset: -1px; padding: 1px; border-radius: inherit; pointer-events: none;
       background: conic-gradient(from var(--tab-sweep), #fff 0deg, #ffffff66 26deg, transparent 60deg 290deg, #ffffff33 330deg, #fff 360deg);
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
-      opacity: 0; animation: tab-sweep 9s linear 2s infinite !important; }
+      opacity: 0; animation: tab-sweep 9s linear 2s 3 !important; }
     @keyframes tab-sweep { 0% { --tab-sweep: 0deg; opacity: 0; } 3% { opacity: 1; } 24% { opacity: 1; } 28% { --tab-sweep: 360deg; opacity: 0; } 100% { --tab-sweep: 360deg; opacity: 0; } }
     [data-still] button.friends-tab::after { animation: none !important; }
     /* A secret achievement not found yet: a dashed, mysterious card. */

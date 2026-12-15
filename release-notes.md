@@ -18,4 +18,5 @@ Fixed: The island understands you as well in the game as in the launcher: Window
 Fixed: The island in the game answers like a friend too: while the game takes the memory it asks the ICECORE server instead of falling back to stock English lines
 Improved: The island in the game moves below the music card and other HUD mods when they sit in the same place at the top
 Improved: The music card and every HUD mod now react to the player list (Tab) like the island: they turn see-through, move aside or hide while Tab is held (choose it in Mods → Player List (Tab))
+Improved: The launcher uses almost no CPU while you play or use other windows: the microphone meters stop when their settings are not on screen (they kept running forever before), snow, fireworks and the sky rest while another window is in front, and the Friends tab shine no longer loops forever
 Fixed: The island understands Polish (and every other language) in the game: it tells the speech model which language you speak instead of letting it guess over the game sound, and no longer adds commands you did not say

@@ -1190,8 +1190,11 @@ function buildSoulSettings(after: HTMLElement) {
   void fillMics();
   navigator.mediaDevices.addEventListener('devicechange', () => void fillMics());
   micPick.addEventListener('change', () => chooseMic(micPick.value));
+  // Moves only while it is on screen; once these settings are gone it stops for good (no loop left behind).
   const paintMeter = () => {
-    if (meter.isConnected && meter.offsetParent) (meter.firstElementChild as HTMLElement).style.width = Math.round(micLevel() * 100) + '%';
+    if (!meter.isConnected) return;
+    if (!meter.offsetParent || document.body.classList.contains('resting')) { setTimeout(paintMeter, 500); return; }
+    (meter.firstElementChild as HTMLElement).style.width = Math.round(micLevel() * 100) + '%';
     requestAnimationFrame(paintMeter);
   };
   requestAnimationFrame(paintMeter);

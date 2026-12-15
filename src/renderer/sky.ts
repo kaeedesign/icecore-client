@@ -78,7 +78,7 @@ export function startSky(canvas: HTMLCanvasElement) {
     }
     wasConnected = true;
     const box = canvas.getBoundingClientRect();
-    const resting = document.hidden || document.body.classList.contains('resting') || document.body.classList.contains('brain-busy') || document.documentElement.hasAttribute('data-still') || box.bottom < 0 || box.top > window.innerHeight || box.width === 0;
+    const resting = document.hidden || !document.hasFocus() || document.body.classList.contains('resting') || document.body.classList.contains('brain-busy') || document.documentElement.hasAttribute('data-still') || box.bottom < 0 || box.top > window.innerHeight || box.width === 0;
     const elapsed = Math.min(50, now - last);
     last = now;
     if (resting) {

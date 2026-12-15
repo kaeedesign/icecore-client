@@ -142,7 +142,7 @@ let rockets: Rocket[] = [];
 let floaters: Floater[] = [];
 let bats: Bat[] = [];
 let nextRocket = 0, nextBat = 0;
-let frame = 0, last = 0;
+let frame = 0, last = 0, cleared = false;
 
 const rand = (low: number, high: number) => low + Math.random() * (high - low);
 const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
@@ -208,8 +208,9 @@ function start(next: Backdrop | undefined) {
   if (!frame) frame = requestAnimationFrame(tick);
 }
 
+/** Snow and fireworks stand still while the launcher is hidden, or while you use another window (the game). */
 function resting() {
-  return document.hidden || document.body.classList.contains('resting') || document.documentElement.hasAttribute('data-still');
+  return document.hidden || !document.hasFocus() || document.body.classList.contains('resting') || document.documentElement.hasAttribute('data-still');
 }
 
 /** Everything that counts as "something on screen" (panels, cards, buttons, inputs, pictures, the island, text),
@@ -268,7 +269,14 @@ function cutOutPanels(now: number) {
 function tick(now: number) {
   frame = 0;
   if (!kind) return;
-  if (resting()) { last = now; frame = requestAnimationFrame(tick); return; }
+  if (resting()) {
+    // Looks again twice a second instead of every frame: nothing is drawn, nothing is used.
+    last = now;
+    if (!cleared) { context.clearRect(0, 0, width, height); cleared = true; }
+    frame = window.setTimeout(() => { frame = requestAnimationFrame(tick); }, 500);
+    return;
+  }
+  cleared = false;
   // About 30 frames a second is plenty for drifting things.
   if (now - last < 32) { frame = requestAnimationFrame(tick); return; }
   const step = Math.min(.1, (now - last) / 1000);

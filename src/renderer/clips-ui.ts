@@ -341,6 +341,7 @@ function microphoneControls() {
   const listen = async () => {
     stopListening();
     if (!holder.isConnected) return;
+    if (!holder.offsetParent || document.body.classList.contains('resting')) { setTimeout(() => void listen(), 1000); return; }
     const device = devices.find((item) => item.windows === select.value);
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { ...(device ? { deviceId: { exact: device.id } } : {}), echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
@@ -353,6 +354,8 @@ function microphoneControls() {
     let level = 0;
     const paint = () => {
       if (!holder.isConnected) { stopListening(); return; }
+      // Not on screen (another page, or the launcher hidden): let the microphone go and look again in a while.
+      if (!holder.offsetParent || document.body.classList.contains('resting')) { stopListening(); setTimeout(() => void listen(), 1000); return; }
       analyser.getFloatTimeDomainData(samples);
       let sum = 0;
       for (const value of samples) sum += value * value;
