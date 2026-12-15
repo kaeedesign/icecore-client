@@ -1,6 +1,6 @@
 {
   "name": "icecore-launcher",
-  "version": "1.1.31",
+  "version": "1.1.32",
   "description": "ICECORE is a Fabric-first Minecraft Java client for Windows",
   "main": "out/main/index.js",
   "scripts": {
