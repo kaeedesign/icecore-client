@@ -503,12 +503,15 @@ public final class IcecoreMap {
     }
 
     /** The lowest block of the run under the floor, when only empty space is below it (a floating island). */
+    private static final int CAVE = 6;
+
     private static int deep(Blocks blocks, int x, int floor, int z, int bottom) {
         int y = floor;
         while (y > bottom && floor - y < 128 && blocks.at(x, y - 1, z) != 0) y--;
         if (y <= bottom || floor - y >= 128) return UNKNOWN;
-        // A cave under the ground is not empty space below it.
-        for (int air = y - 1; air > bottom && y - air <= 24; air--) if (blocks.at(x, air, z) != 0) return UNKNOWN;
+        // A cave under the ground (a few blocks of air with more ground under them) is not empty space below it; a
+        // bigger gap is: an island over the ground or over other islands ends with its own lowest block.
+        for (int air = y - 1; air > bottom && y - air <= CAVE; air--) if (blocks.at(x, air, z) != 0) return UNKNOWN;
         return y;
     }
 
