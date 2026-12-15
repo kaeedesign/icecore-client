@@ -68,8 +68,17 @@ public final class IcecoreFriendsOverlay {
     // ---- What the pause screen asks ---------------------------------------------------------------------------------
 
     /** CSS pixels to GUI pixels: the launcher's window is about 1180 x 640 of them. */
+    /** The game's GUI scale, set before each frame (see IcecoreFriendsLayer); 0 when unknown. */
+    public static volatile float guiScale;
+
+    /**
+     * GUI pixels per launcher pixel. Like the launcher on a 1080p screen, one launcher pixel is about one real pixel
+     * (a bit more on bigger screens), and it never grows past what fits.
+     */
     public static float unit(int guiWidth, int guiHeight) {
-        return Math.max(0.25F, Math.min(3.0F, Math.min(guiWidth / 1180.0F, guiHeight / 640.0F)));
+        float fit = Math.min(guiWidth / 1180.0F, guiHeight / 640.0F);
+        float real = guiScale > 0.0F ? Math.max(0.85F, Math.min(2.0F, guiHeight * guiScale / 1080.0F)) / guiScale : fit * 0.62F;
+        return Math.max(0.25F, Math.min(3.0F, Math.min(fit, real)));
     }
 
     /** Where the picture goes, in GUI pixels: left, top, width, height. Only the right part of the screen is painted. */
@@ -133,11 +142,13 @@ public final class IcecoreFriendsOverlay {
             for (Hit hit : hits) where.append(" [").append(Math.round(hit.x)).append(',').append(Math.round(hit.y)).append(' ').append(Math.round(hit.w)).append('x').append(Math.round(hit.h)).append(hit.action == BLOCK ? " block]" : "]");
             System.out.println("[ICECORE] Friends click " + button + " at " + Math.round(x) + "," + Math.round(y) + " (gui " + Math.round(mouseGuiX) + "," + Math.round(mouseGuiY) + ", scale " + layout.scale + ") of " + Math.round(W) + "x" + Math.round(H) + ":" + where);
         }
-        // Any mouse button works: some mice and Windows settings report the main button under another number.
+        if (button == 1) return inside(x, y);
         for (int index = hits.size() - 1; index >= 0; index--) {
             Hit hit = hits.get(index);
             if (x < hit.x || x > hit.x + hit.w || y < hit.y || y > hit.y + hit.h) continue;
+            long before = IcecoreSocial.soundAt;
             hit.action.run();
+            if (IcecoreSocial.soundAt == before) IcecoreSocial.sound("click", false);
             return true;
         }
         // A click elsewhere leaves the text fields and closes the pickers.
@@ -268,6 +279,7 @@ public final class IcecoreFriendsOverlay {
         drawing.add(new Hit(x - 7.0F, y - 7.0F, width + 7.0F, h + 7.0F, BLOCK));
         drawing.add(new Hit(x, y, width, h, () -> {
             open = !open;
+            IcecoreSocial.sound("panel", open);
             if (open) friendsAt = 0L;
             else if (focus == SEARCH || focus == ADD) focus = NONE;
             System.out.println("[ICECORE] Friends panel " + (open ? "opened" : "closed"));
@@ -313,6 +325,7 @@ public final class IcecoreFriendsOverlay {
         glyph(Glyph.USER_PLUS, addX + 19.0F, tools + 19.0F - (overAdd ? 1.0F : 0.0F), 16.0F, alpha(0xFFFFFFFF, alpha));
         drawing.add(new Hit(addX, tools, 38.0F, 38.0F, () -> {
             adding = !adding;
+            IcecoreSocial.sound("add", adding);
             IcecoreSocial.addNote = "";
             focus = adding ? ADD : focus == ADD ? NONE : focus;
         }));

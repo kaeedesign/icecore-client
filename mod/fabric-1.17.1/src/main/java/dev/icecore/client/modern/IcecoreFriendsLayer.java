@@ -10,6 +10,7 @@ public final class IcecoreFriendsLayer {
     public static void draw(GuiGraphics graphics, int width, int height, int mouseX, int mouseY) {
         IcecoreFriendsOverlay overlay = IcecoreFriendsOverlay.INSTANCE;
         float guiScale = (float) Minecraft.getInstance().getWindow().getGuiScale();
+        IcecoreFriendsOverlay.guiScale = guiScale;
         float[] area = overlay.area(width, height);
         float left = (float) Math.floor(area[0] * guiScale) / guiScale;
         if (surface == null) surface = new IcecoreSurface("friends", false);

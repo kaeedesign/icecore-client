@@ -33,12 +33,12 @@ public abstract class PauseScreenMixin extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        return IcecoreFriendsOverlay.INSTANCE.click(event.x(), event.y(), event.button()) || super.mouseClicked(event, doubleClick);
+        return IcecoreFriendsOverlay.INSTANCE.click(event.x(), event.y(), IcecoreFriendsLayer.button(event.button())) || super.mouseClicked(event, doubleClick);
     }
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        return IcecoreFriendsOverlay.INSTANCE.key(event.key()) || super.keyPressed(event);
+        return IcecoreFriendsOverlay.INSTANCE.key(IcecoreFriendsLayer.key(event.key())) || super.keyPressed(event);
     }
 
     @Override

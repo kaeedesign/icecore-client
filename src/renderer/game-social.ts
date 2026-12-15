@@ -1,6 +1,7 @@
 // The Friends page in the game asks the launcher, and the launcher does it the way its own friends panel does: the
 // list, the chats, GIFs, emoji, voice messages and invites. The game draws everything itself; it never signs in.
 import { loadFace } from './community';
+import { playAddSynth, playPanelSwoosh, playUiClick } from './island-sound';
 import { emojiCategories } from './emojis';
 import { micConstraints } from './mic';
 
@@ -142,6 +143,14 @@ const OPS: Record<string, (args: Args) => unknown> = {
   friendAccept: (args) => request('POST', '/v1/friends/accept', { uuid: uuidOf(args.uuid) }),
   friendDecline: (args) => request('POST', '/v1/friends/decline', { uuid: uuidOf(args.uuid) }),
   friendRemove: (args) => request('POST', '/v1/friends/remove', { uuid: uuidOf(args.uuid) }),
+  // The launcher's own sounds for the friends panel, played by the launcher so they sound the same.
+  sound: (args) => {
+    const opening = Boolean(args.opening);
+    if (args.name === 'panel') playPanelSwoosh(opening);
+    else if (args.name === 'add') playAddSynth(opening);
+    else playUiClick();
+    return { ok: true };
+  },
 };
 
 export function startGameSocial() {

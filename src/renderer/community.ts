@@ -96,6 +96,8 @@ function loadFace(uuid: string) {
   if (!face) {
     face = window.launcher.getPlayerSkinUrl(uuid).then((url) => url ? new Promise<HTMLImageElement | undefined>((resolve) => {
       const image = new Image();
+      // Loaded as CORS so the face can also be copied out (the game asks for it as a PNG).
+      image.crossOrigin = 'anonymous';
       image.onload = () => resolve(image);
       image.onerror = () => resolve(undefined);
       image.src = url;

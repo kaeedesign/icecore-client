@@ -502,12 +502,38 @@ final class IcecoreSocial {
         });
     }
 
+    /** When the last sound was asked for. */
+    static volatile long soundAt;
+
+    /** Plays one of the launcher's friends sounds (the launcher plays it, so it sounds the same). */
+    static void sound(String name, boolean opening) {
+        soundAt = System.nanoTime();
+        background("sound", () -> {
+            try {
+                JsonObject args = new JsonObject();
+                args.addProperty("name", name);
+                args.addProperty("opening", opening);
+                ask("sound", args);
+            } catch (Throwable ignored) {
+                // Silent then.
+            }
+        });
+    }
+
+    private static final Map<String, Long> FACE_FAILED = new ConcurrentHashMap<>();
+
     // ---- Pictures --------------------------------------------------------------------------------------------------
 
     /** A friend's face, or 0 while it loads. */
     static int face(final String uuid) {
         Integer texture = FACES.get(uuid);
         if (texture != null) return texture;
+        // A face that did not come is asked for again after half a minute.
+        Long failed = FACE_FAILED.get(uuid);
+        if (failed != null && System.currentTimeMillis() - failed > 30000L) {
+            FACE_FAILED.remove(uuid);
+            ASKED.remove("face:" + uuid);
+        }
         if (ASKED.add("face:" + uuid)) {
             background("face:" + uuid, () -> {
                 try {
@@ -515,8 +541,10 @@ final class IcecoreSocial {
                     args.addProperty("uuid", uuid);
                     String png = text(ask("face", args).getAsJsonObject(), "png");
                     if (!png.isEmpty()) FACES.put(uuid, IcecoreMenuTheme.uploadImage(ImageIO.read(new ByteArrayInputStream(Base64.getDecoder().decode(png)))));
+                    else FACE_FAILED.put(uuid, System.currentTimeMillis());
                 } catch (Throwable ignored) {
-                    // The first letter stays.
+                    // The first letter stays for now.
+                    FACE_FAILED.put(uuid, System.currentTimeMillis());
                 }
             });
         }

@@ -35,12 +35,12 @@ public abstract class TitleScreenMixin extends Screen {
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void icecore$clickFriends(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> callback) {
-        if (IcecoreFriendsOverlay.INSTANCE.click(event.x(), event.y(), event.button())) callback.setReturnValue(true);
+        if (IcecoreFriendsOverlay.INSTANCE.click(event.x(), event.y(), IcecoreFriendsLayer.button(event.button()))) callback.setReturnValue(true);
     }
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        return IcecoreFriendsOverlay.INSTANCE.key(event.key()) || super.keyPressed(event);
+        return IcecoreFriendsOverlay.INSTANCE.key(IcecoreFriendsLayer.key(event.key())) || super.keyPressed(event);
     }
 
     @Override

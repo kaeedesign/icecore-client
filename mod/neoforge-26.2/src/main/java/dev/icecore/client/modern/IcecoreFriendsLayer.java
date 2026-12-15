@@ -11,6 +11,7 @@ public final class IcecoreFriendsLayer {
     public static void draw(GuiGraphicsExtractor graphics, int width, int height, int mouseX, int mouseY) {
         IcecoreFriendsOverlay overlay = IcecoreFriendsOverlay.INSTANCE;
         float guiScale = (float) Minecraft.getInstance().getWindow().getGuiScale();
+        IcecoreFriendsOverlay.guiScale = guiScale;
         float[] area = overlay.area(width, height);
         float left = (float) Math.floor(area[0] * guiScale) / guiScale;
         if (surface == null) surface = new IcecoreSurface("friends", false);
@@ -18,6 +19,21 @@ public final class IcecoreFriendsLayer {
         String key = mouseX >= left ? mouseX + "," + mouseY : "";
         surface.update(left, 0.0F, width - left, height, guiScale, overlay.busy() ? 16L : 500L, key, () -> overlay.paint(width, height, mouseX, mouseY));
         surface.draw(graphics, left, 0.0F, surface.width / guiScale, surface.height / guiScale, 1.0F);
+    }
+
+    /** Key codes to the ones the overlay knows (Escape 256, Enter 257, Backspace 259). */
+    public static int key(int code) {
+        if (code == com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE) return 256;
+        if (code == com.mojang.blaze3d.platform.InputConstants.KEY_RETURN || code == com.mojang.blaze3d.platform.InputConstants.KEY_NUMPADENTER) return 257;
+        if (code == com.mojang.blaze3d.platform.InputConstants.KEY_BACKSPACE) return 259;
+        return code == 256 || code == 257 || code == 259 || code == 335 ? -1 : code;
+    }
+
+    /** Mouse buttons to the usual numbers: left 0, right 1. */
+    public static int button(int code) {
+        if (code == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) return 0;
+        if (code == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT) return 1;
+        return 2;
     }
 
     /** The island on the main menu (see TitleScreenMixin). */
