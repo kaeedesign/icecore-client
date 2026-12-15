@@ -291,7 +291,7 @@ function registerHandlers() {
   ipcMain.handle('community:live', (_event, room: unknown) => liveListen(room));
   ipcMain.handle('community:voice-send', (_event, to: unknown, seconds: unknown, bytes: unknown) => sendVoiceMessage(getMainWindow(), to, seconds, bytes));
   ipcMain.handle('community:voice-read', (_event, path: unknown) => readVoiceMessage(path));
-  ipcMain.handle('island:hear', (_event, bytes: unknown) => islandHear(getMainWindow(), bytes));
+  ipcMain.handle('island:hear', (_event, bytes: unknown, language: unknown) => islandHear(getMainWindow(), bytes, language));
   ipcMain.on('island:mirror', (_event, message: unknown) => setIslandMirror(message));
   ipcMain.on('island:look', (_event, look: unknown) => setIslandLook(look));
   ipcMain.handle('island:away-now', () => islandInGame());

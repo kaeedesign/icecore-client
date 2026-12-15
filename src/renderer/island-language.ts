@@ -14,6 +14,15 @@ export function spokenLanguage(): Language {
   try { const saved = localStorage.getItem(KEY); if (saved && KNOWN.has(saved)) return saved as Language; } catch { /* English. */ }
   return 'en';
 }
+/** The language to tell Whisper before it listens: the player's pick, else the one they spoke last, else Windows'.
+ * Left to guess by itself, Whisper takes Polish said over game sound for English and writes nonsense. */
+export function hearingHint(): string | undefined {
+  const picked = hearingLanguage();
+  if (picked !== 'auto' && KNOWN.has(picked)) return picked;
+  try { const saved = localStorage.getItem(KEY); if (saved && KNOWN.has(saved)) return saved; } catch { /* Windows' language below. */ }
+  const system = (navigator.language || '').slice(0, 2).toLowerCase();
+  return KNOWN.has(system) ? system : undefined;
+}
 export function rememberLanguage(language: string) {
   if (!KNOWN.has(language)) return;
   try { localStorage.setItem(KEY, language); } catch { /* Not kept. */ }

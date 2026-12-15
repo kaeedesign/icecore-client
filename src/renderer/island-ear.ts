@@ -6,7 +6,7 @@ import { brainHear, brainReady, brainRoom, warmBrain } from './island-brain';
 import { micConstraints, micFeeding, micRecent, micTap } from './mic';
 import { talkToIsland } from './island-soul';
 import { fixHeard } from './island-actions';
-import { islandLine } from './island-language';
+import { hearingHint, islandLine } from './island-language';
 import { playListenEnd, playListenStart } from './island-sound';
 
 /** After an answer, the name alone (without "hey") carries the conversation on for this long. */
@@ -64,7 +64,7 @@ export async function listenForQuestion() {
     let language: string | undefined;
     // The server's large Whisper, told which words the island knows, hears far better than the small one on this
     // computer; that one is for when the server cannot be reached.
-    try { heard = cleanHeard((await window.launcher.islandHear(sound.wav)).trim()); } catch { heard = ''; }
+    try { heard = cleanHeard((await window.launcher.islandHear(sound.wav, hearingHint())).trim()); } catch { heard = ''; }
     if (!heard && local) { try { const result = await brainHear(sound.samples); heard = cleanHeard(result.text); language = heard ? result.language : undefined; } catch { heard = ''; } }
     // Nothing heard: what Windows heard, if anything.
     heard = fixHeard(withoutWake(heard));

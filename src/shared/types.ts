@@ -226,7 +226,7 @@ export interface LauncherBridge {
   sendVoiceMessage(to: string, seconds: number, bytes: Uint8Array): Promise<unknown>;
   readVoiceMessage(path: string): Promise<Uint8Array>;
   /** A spoken question to the island turned into text (any accent or language). */
-  islandHear(bytes: Uint8Array): Promise<string>;
+  islandHear(bytes: Uint8Array, language?: string): Promise<string>;
   communityRequest(method: 'GET' | 'POST', path: string, body?: unknown): Promise<unknown>;
   /** Live chat: listen for the player's news and for this chat room (undefined: no room on screen). */
   communityLive(room?: string): Promise<void>;

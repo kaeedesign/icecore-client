@@ -17,3 +17,4 @@ Added: Friends in the game, like in the launcher: press Escape and open the tab 
 Fixed: The island understands you as well in the game as in the launcher: Windows' late, garbled guess of what you said no longer arrives as a second question
 Fixed: The island in the game answers like a friend too: while the game takes the memory it asks the ICECORE server instead of falling back to stock English lines
 Improved: The island in the game moves below the music card and other HUD mods when they sit in the same place at the top
+Fixed: The island understands Polish (and every other language) in the game: it tells the speech model which language you speak instead of letting it guess over the game sound, and no longer adds commands you did not say

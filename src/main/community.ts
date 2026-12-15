@@ -261,10 +261,10 @@ export async function sendVoiceMessage(window: BrowserWindow, to: unknown, secon
 }
 
 /** A question said to the island (16 kHz WAV), turned into text on the server. */
-export async function islandHear(window: BrowserWindow, bytes: unknown) {
+export async function islandHear(window: BrowserWindow, bytes: unknown, language?: unknown) {
   if (!(bytes instanceof Uint8Array) || bytes.length < 3_000 || bytes.length > 600_000) throw new Error('That recording could not be used.');
   if (String.fromCharCode(...bytes.subarray(0, 4)) !== 'RIFF') throw new Error('That recording could not be used.');
-  const answer = await authorized(window, 'POST', '/v1/island/hear', bytes) as { heard?: unknown };
+  const answer = await authorized(window, 'POST', '/v1/island/hear' + (typeof language === 'string' && /^[a-z]{2}$/.test(language) ? '?language=' + language : ''), bytes) as { heard?: unknown };
   return typeof answer.heard === 'string' ? answer.heard.slice(0, 300) : '';
 }
 
