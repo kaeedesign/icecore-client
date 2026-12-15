@@ -1,4 +1,4 @@
-# Builds the installer from the public source. SignPath only signs what comes out of this build.
+# Builds the installer from the public source.
 name: Build
 on:
   workflow_dispatch:
@@ -40,19 +40,6 @@ jobs:
           path: release/ICECORE-Setup-*.exe
           if-no-files-found: error
 
-      # Runs once the project has been accepted by SignPath and its settings are in the repository.
-      - name: Sign the installer
-        if: vars.SIGNPATH_ORGANIZATION_ID != '' && startsWith(github.ref, 'refs/tags/v')
-        uses: signpath/github-action-submit-signing-request@v3
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: icecore-client
-          signing-policy-slug: release-signing
-          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
-          wait-for-completion: true
-          wait-for-completion-timeout-in-seconds: 7200
-          output-artifact-directory: release
 
       - name: Add the installer to the release
         if: startsWith(github.ref, 'refs/tags/v')
@@ -63,6 +50,6 @@ jobs:
           $version = $env:GITHUB_REF_NAME.Substring(1)
           $entry = (Get-Content devlog.json -Raw | ConvertFrom-Json) | Where-Object version -eq $version
           $notes = ($entry.notes | ForEach-Object { "- **$((Get-Culture).TextInfo.ToTitleCase($_.kind))**: $($_.text)" }) -join "`n"
-          "$notes`n`n[Code signing policy](https://github.com/kaeedesign/icecore-client/blob/main/CODE_SIGNING.md) · [Privacy](https://github.com/kaeedesign/icecore-client/blob/main/PRIVACY.md)" | Set-Content notes.md
+          "$notes`n`n[Privacy](https://github.com/kaeedesign/icecore-client/blob/main/PRIVACY.md)" | Set-Content notes.md
           gh release create $env:GITHUB_REF_NAME "release/ICECORE-Setup-$version.exe" --title "ICECORE Client $version" --notes-file notes.md
           if ($LASTEXITCODE) { exit 1 }

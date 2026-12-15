@@ -44,9 +44,9 @@ To remove it, open **Settings → Apps → Installed apps** in Windows and choos
 
 Found a bug or have an idea? [Open an issue](https://github.com/kaeedesign/icecore-client/issues). To run the launcher from source, see [Building from source](docs/building.md).
 
-## Code signing policy
+## Privacy
 
-Read the [code signing policy](CODE_SIGNING.md) and the [privacy policy](PRIVACY.md).
+Read the [privacy policy](PRIVACY.md).
 
 ## License
 
