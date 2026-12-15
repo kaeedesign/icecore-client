@@ -13,7 +13,7 @@ Improved: The island talks more like a friend and less like an AI, and sounds di
 Added: Ask the island about a friend and to invite them ("czy Jey gra w coś? Jak nie to go zaproś"): it checks what they play and invites them to your world, or tells them which server you are on
 Fixed: Taking back a message in a chat with a friend works again
 Improved: Achievements on the island no longer throw confetti; the island just lights up
-Added: Friends in the game menu (ICECORE menu → Friends): see who is online and what they play, chat with emoji, GIFs and voice messages, and invite them to your world
+Added: Friends in the game, like in the launcher: press Escape and open the tab at the right edge to see who is online and what they play, accept and send friend requests, chat with emoji, GIFs and voice messages, and invite friends to your world
 Fixed: The island understands you as well in the game as in the launcher: Windows' late, garbled guess of what you said no longer arrives as a second question
 Fixed: The island in the game answers like a friend too: while the game takes the memory it asks the ICECORE server instead of falling back to stock English lines
 Improved: The island in the game moves below the music card and other HUD mods when they sit in the same place at the top

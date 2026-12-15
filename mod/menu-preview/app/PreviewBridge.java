@@ -66,7 +66,7 @@ final class PreviewBridge {
     /** Made-up friends and a chat, so the Friends page can be looked at. */
     private static String social(String request) {
         long now = System.currentTimeMillis();
-        if (request.contains("\"op\":\"friends\"")) return "{\"value\":{\"me\":{\"uuid\":\"00000000000000000000000000000001\",\"name\":\"Kae\"},\"hosting\":true,\"incoming\":1,\"friends\":["
+        if (request.contains("\"op\":\"friends\"")) return "{\"value\":{\"me\":{\"uuid\":\"00000000000000000000000000000001\",\"name\":\"Kae\"},\"hosting\":true,\"incoming\":1,\"requests\":[{\"uuid\":\"0000000000000000000000000000000e\",\"name\":\"Creeperka\"}],\"sent\":[{\"uuid\":\"0000000000000000000000000000000f\",\"name\":\"Notch\"}],\"friends\":["
             + "{\"uuid\":\"0000000000000000000000000000000a\",\"name\":\"Jeyie_\",\"online\":true,\"status\":\"online\",\"lastSeen\":null,\"activity\":{\"version\":\"1.21.1\",\"server\":\"hypixel.net\"},\"hosting\":null},"
             + "{\"uuid\":\"0000000000000000000000000000000b\",\"name\":\"Szymon\",\"online\":true,\"status\":\"away\",\"lastSeen\":null,\"activity\":null,\"hosting\":null},"
             + "{\"uuid\":\"0000000000000000000000000000000c\",\"name\":\"BlockQueen\",\"online\":true,\"status\":\"online\",\"lastSeen\":null,\"activity\":null,\"hosting\":{\"world\":\"Wyspa\",\"version\":\"1.21.4\"}},"

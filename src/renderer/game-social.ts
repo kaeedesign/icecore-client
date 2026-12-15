@@ -14,10 +14,12 @@ type Friend = { uuid: string; name: string; online: boolean; status: string; las
 /** Friends, who is playing what, and whether the player hosts a world (then friends can be invited). */
 async function friends() {
   me ??= await request<{ uuid: string; name: string }>('GET', '/v1/me').then((answer) => ({ uuid: answer.uuid, name: answer.name })).catch(() => undefined);
-  const data = await request<{ friends: Friend[]; incoming: Array<{ uuid: string; name: string }> }>('GET', '/v1/friends');
+  const data = await request<{ friends: Friend[]; incoming: Array<{ uuid: string; name: string }>; outgoing?: Array<{ uuid: string; name: string }> }>('GET', '/v1/friends');
   const hosting = await window.launcher.hostingState().then((value) => value.state.status === 'running').catch(() => false);
   return {
     me: me ?? null, hosting, incoming: data.incoming.length,
+    requests: data.incoming.map((person) => ({ uuid: person.uuid, name: person.name })),
+    sent: (data.outgoing ?? []).map((person) => ({ uuid: person.uuid, name: person.name })),
     friends: data.friends.map((friend) => ({ uuid: friend.uuid, name: friend.name, online: friend.online, status: friend.status, lastSeen: friend.lastSeen, activity: friend.activity ?? null, hosting: friend.hosting ?? null })),
   };
 }
@@ -135,6 +137,11 @@ const OPS: Record<string, (args: Args) => unknown> = {
   unsend: (args) => request('POST', `/v1/dm/${Math.max(0, Number(args.id) || 0)}/delete`),
   emojiList: () => ({ categories: emojiCategories() }),
   voiceStart, voiceStop, voicePlay,
+  // The same requests as the launcher's friends panel.
+  friendAdd: (args) => request('POST', '/v1/friends/add', { name: String(args.name ?? '').trim().slice(0, 16) }),
+  friendAccept: (args) => request('POST', '/v1/friends/accept', { uuid: uuidOf(args.uuid) }),
+  friendDecline: (args) => request('POST', '/v1/friends/decline', { uuid: uuidOf(args.uuid) }),
+  friendRemove: (args) => request('POST', '/v1/friends/remove', { uuid: uuidOf(args.uuid) }),
 };
 
 export function startGameSocial() {

@@ -108,6 +108,14 @@ public final class IcecoreMenuLayout {
         top = Math.round((screenHeight - height * scale) / 2.0F);
     }
 
+    /** Plain pixels from the screen's corner, {@code scale} GUI pixels each (the friends panel, laid out like the launcher's CSS). */
+    public IcecoreMenuLayout(float scale) {
+        this.scale = Math.max(0.05F, scale);
+        left = 0.0F;
+        top = 0.0F;
+        height = HEIGHT;
+    }
+
     public float x(float design) {
         return left + design * scale;
     }

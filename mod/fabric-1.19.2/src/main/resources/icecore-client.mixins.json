@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "icecore-client-refmap.json",
   "client": [
+    "PauseScreenMixin",
     "WindowMixin",
     "AbstractClientPlayerMixin",
     "CameraMixin",

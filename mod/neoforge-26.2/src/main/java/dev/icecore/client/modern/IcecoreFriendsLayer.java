@@ -1,0 +1,25 @@
+package dev.icecore.client.modern;
+
+import dev.icecore.client.ui.IcecoreFriendsOverlay;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.Minecraft;
+
+/** Draws the launcher's friends tab and panel over the pause menu (see PauseScreenMixin). */
+public final class IcecoreFriendsLayer {
+    private static IcecoreSurface surface;
+
+    public static void draw(GuiGraphicsExtractor graphics, int width, int height, int mouseX, int mouseY) {
+        IcecoreFriendsOverlay overlay = IcecoreFriendsOverlay.INSTANCE;
+        float guiScale = (float) Minecraft.getInstance().getWindow().getGuiScale();
+        float[] area = overlay.area(width, height);
+        float left = (float) Math.floor(area[0] * guiScale) / guiScale;
+        if (surface == null) surface = new IcecoreSurface("friends", false);
+        // Painted every frame while something moves; otherwise only when the mouse moves over it.
+        String key = mouseX >= left ? mouseX + "," + mouseY : "";
+        surface.update(left, 0.0F, width - left, height, guiScale, overlay.busy() ? 16L : 500L, key, () -> overlay.paint(width, height, mouseX, mouseY));
+        surface.draw(graphics, left, 0.0F, surface.width / guiScale, surface.height / guiScale, 1.0F);
+    }
+
+    private IcecoreFriendsLayer() {
+    }
+}

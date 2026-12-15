@@ -63,18 +63,16 @@ public final class IcecoreMenu {
     }
     private static final String[] CATEGORIES = {"All", "Combat", "HUD", "Utility & QoL", "Visual"};
     private static final int[] CATEGORY_ICONS = {I_NONE, I_COMBAT, I_HUD, I_PREFERENCES, I_THEMES};
-    private static final String[] NAV_LABELS = {"Edit HUD", "Global Search", "Mods", "Your Mods", "Waypoints", "Lyrics & Music", "Profiles", "Skins", "Themes", "Preferences", "Friends"};
-    private static final int[] NAV_ICONS = {I_HUD, I_SEARCH, I_MODS, I_KEYBINDS, I_MOVE, I_MUSIC, I_PROFILES, I_SKIN, I_THEMES, I_PREFERENCES, I_FRIENDS};
-    private static final int[] NAV_PAGES = {-2, -1, 0, 11, 12, 1, 5, 8, 14, 3, 15};
-    private static final float[] NAV_Y = {47.0F, 68.0F, 108.0F, 129.5F, 151.0F, 172.5F, 194.0F, 234.5F, 256.0F, 277.5F, 299.0F};
+    private static final String[] NAV_LABELS = {"Edit HUD", "Global Search", "Mods", "Your Mods", "Waypoints", "Lyrics & Music", "Profiles", "Skins", "Themes", "Preferences"};
+    private static final int[] NAV_ICONS = {I_HUD, I_SEARCH, I_MODS, I_KEYBINDS, I_MOVE, I_MUSIC, I_PROFILES, I_SKIN, I_THEMES, I_PREFERENCES};
+    private static final int[] NAV_PAGES = {-2, -1, 0, 11, 12, 1, 5, 8, 14, 3};
+    private static final float[] NAV_Y = {47.0F, 68.0F, 108.0F, 129.5F, 151.0F, 172.5F, 194.0F, 234.5F, 256.0F, 277.5F};
     private static final int SKINS_PAGE = 8;
     private static final int FREELOOK_PAGE = 9;
     private static final int HANDS_PAGE = 10;
     private static final int YOUR_MODS_PAGE = 11;
     private static final int WAYPOINTS_PAGE = 12;
     private static final int THEMES_PAGE = 14;
-    private static final int FRIENDS_PAGE = 15;
-    private final dev.icecore.client.ui.IcecoreFriendsPage friendsPage = new dev.icecore.client.ui.IcecoreFriendsPage();
     private final IcecoreLyricsPage lyricsPage = new IcecoreLyricsPage();
     private final IcecoreHandsPage handsPage = new IcecoreHandsPage();
     private final IcecoreYourModsPage yourModsPage = new IcecoreYourModsPage();
@@ -187,7 +185,7 @@ public final class IcecoreMenu {
     }
 
     private IcecorePage current() {
-        return page == YOUR_MODS_PAGE ? yourModsPage : page == WAYPOINTS_PAGE ? waypointsPage : page == 5 ? profilesPage : page == SKINS_PAGE ? skinsPage : page == THEMES_PAGE ? themesPage : page == FRIENDS_PAGE ? friendsPage : null;
+        return page == YOUR_MODS_PAGE ? yourModsPage : page == WAYPOINTS_PAGE ? waypointsPage : page == 5 ? profilesPage : page == SKINS_PAGE ? skinsPage : page == THEMES_PAGE ? themesPage : null;
     }
 
     public void closed() {

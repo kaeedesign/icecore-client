@@ -108,6 +108,16 @@ final class IcecoreSocial {
         }
     }
 
+    /** A player in a friend request: someone who asked, or someone the player asked. */
+    static final class Person {
+        final String uuid, name;
+
+        Person(JsonObject json) {
+            uuid = text(json, "uuid");
+            name = text(json, "name");
+        }
+    }
+
     static final class Category {
         final String label;
         final List<String> emoji;
@@ -121,6 +131,12 @@ final class IcecoreSocial {
     static volatile List<Friend> friends = Collections.emptyList();
     static volatile boolean hosting;
     static volatile int incoming;
+    static volatile List<Person> requests = Collections.emptyList();
+    static volatile List<Person> sent = Collections.emptyList();
+    /** What happened after "Add player": good or bad. */
+    static volatile String addNote = "";
+    static volatile boolean addGood;
+    static volatile boolean adding;
     static volatile boolean loaded;
     static volatile String problem = "";
     static volatile List<Message> messages = Collections.emptyList();
@@ -236,6 +252,8 @@ final class IcecoreSocial {
                 });
                 hosting = value.has("hosting") && value.get("hosting").getAsBoolean();
                 incoming = value.has("incoming") ? value.get("incoming").getAsInt() : 0;
+                requests = people(value, "requests");
+                sent = people(value, "sent");
                 friends = list;
                 problem = "";
             } catch (Throwable error) {
@@ -243,6 +261,67 @@ final class IcecoreSocial {
             } finally {
                 loaded = true;
             }
+        });
+    }
+
+    private static List<Person> people(JsonObject value, String key) {
+        List<Person> list = new ArrayList<>();
+        JsonElement array = value.get(key);
+        if (array != null && array.isJsonArray()) for (JsonElement entry : array.getAsJsonArray()) list.add(new Person(entry.getAsJsonObject()));
+        return list;
+    }
+
+    /** "Add player": sends a friend request by Minecraft name. */
+    static void add(final String name) {
+        if (name.trim().isEmpty() || adding) return;
+        adding = true;
+        background("add", () -> {
+            try {
+                JsonObject args = new JsonObject();
+                args.addProperty("name", name.trim());
+                JsonElement value = ask("friendAdd", args);
+                JsonObject answer = value != null && value.isJsonObject() ? value.getAsJsonObject() : new JsonObject();
+                String who = text(answer, "name").isEmpty() ? name.trim() : text(answer, "name");
+                addNote = "accepted".equals(text(answer, "state")) ? "You and " + who + " are friends now." : "Request sent to " + who;
+                addGood = true;
+            } catch (Throwable error) {
+                addNote = error.getMessage() == null ? "That did not work." : error.getMessage();
+                addGood = false;
+            } finally {
+                adding = false;
+            }
+            RUNNING.remove("list");
+            refreshFriends();
+        });
+    }
+
+    /** Accept, decline, remove or take back a request: friendAccept, friendDecline, friendRemove. */
+    static void act(final String op, final String uuid, final String done) {
+        background(op + uuid, () -> {
+            try {
+                JsonObject args = new JsonObject();
+                args.addProperty("uuid", uuid);
+                ask(op, args);
+                if (!done.isEmpty()) say(done);
+            } catch (Throwable error) {
+                say(error.getMessage());
+            }
+            RUNNING.remove("list");
+            refreshFriends();
+        });
+    }
+
+    static void unsend(final long id) {
+        background("unsend" + id, () -> {
+            try {
+                JsonObject args = new JsonObject();
+                args.addProperty("id", id);
+                ask("unsend", args);
+            } catch (Throwable error) {
+                say(error.getMessage());
+            }
+            RUNNING.remove("chat");
+            refreshChat();
         });
     }
 

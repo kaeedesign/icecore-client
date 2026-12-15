@@ -4,6 +4,7 @@
   "package": "dev.icecore.client.modern.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "PauseScreenMixin",
     "AbstractClientPlayerMixin",
     "CameraMixin",
     "ClientPacketListenerMixin",
