@@ -24,10 +24,15 @@ const NO_SPEECH = 5_000;
 
 let listening = false;
 let localGuess: string | undefined;
+/** When the last question was heard with Whisper: Windows' own (much worse) guess of it may come in later. */
+let questionAt = 0;
 
 /** Called with what Windows heard after the wake word; kept in case the server cannot hear. */
 export function heardLocally(text: string) {
   if (listening) { localGuess = text; return; }
+  // Late (a busy computer during a game): Whisper already heard this question, and Windows' English guess of Polish
+  // would only be a garbled second question.
+  if (Date.now() - questionAt < 30_000) return;
   void talkToIsland(fixHeard(text));
 }
 
@@ -35,6 +40,7 @@ export function heardLocally(text: string) {
 export async function listenForQuestion() {
   if (listening) return;
   listening = true;
+  questionAt = Date.now();
   localGuess = undefined;
   // Heard also while the game is in front: now it listens.
   playListenStart();
@@ -67,6 +73,7 @@ export async function listenForQuestion() {
     await talkToIsland(heard, language);
     lastAnswer = Date.now();
   } finally {
+    questionAt = Date.now();
     listening = false;
   }
 }
