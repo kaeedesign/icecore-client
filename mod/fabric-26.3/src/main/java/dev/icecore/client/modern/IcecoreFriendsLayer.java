@@ -35,7 +35,13 @@ public final class IcecoreFriendsLayer {
         if (code == com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE) return 256;
         if (code == com.mojang.blaze3d.platform.InputConstants.KEY_RETURN || code == com.mojang.blaze3d.platform.InputConstants.KEY_NUMPADENTER) return 257;
         if (code == com.mojang.blaze3d.platform.InputConstants.KEY_BACKSPACE) return 259;
-        return code == 256 || code == 257 || code == 259 || code == 335 ? -1 : code;
+        if (code == com.mojang.blaze3d.platform.InputConstants.KEY_A) return 65;
+        if (code == com.mojang.blaze3d.platform.InputConstants.KEY_C) return 67;
+        if (code == com.mojang.blaze3d.platform.InputConstants.KEY_V) return 86;
+        if (code == com.mojang.blaze3d.platform.InputConstants.KEY_X) return 88;
+        if (code == com.mojang.blaze3d.platform.InputConstants.KEY_Y) return 89;
+        if (code == com.mojang.blaze3d.platform.InputConstants.KEY_Z) return 90;
+        return code == 256 || code == 257 || code == 259 || code == 335 || code >= 65 && code <= 90 ? -1 : code;
     }
 
     /** SDL mouse buttons to the usual numbers: left 0, right 1. */

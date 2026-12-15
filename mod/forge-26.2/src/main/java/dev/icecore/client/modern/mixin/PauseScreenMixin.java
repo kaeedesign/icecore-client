@@ -38,7 +38,7 @@ public abstract class PauseScreenMixin extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        return IcecoreFriendsOverlay.INSTANCE.key(IcecoreFriendsLayer.key(event.key())) || super.keyPressed(event);
+        return IcecoreFriendsOverlay.INSTANCE.key(IcecoreFriendsLayer.key(event.key()), event.hasControlDownWithQuirk()) || super.keyPressed(event);
     }
 
     @Override

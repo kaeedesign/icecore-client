@@ -47,8 +47,17 @@ public final class IcecoreFriendsOverlay {
     private long lastFrame, friendsAt, chatAt;
 
     private boolean open;
+    /** The launcher's CSS transitions: where the panel, tab, chat window and pickers are, as time goes by. */
+    private final Move panelMove = new Move(), panelFade = new Move(), tabMove = new Move(), tabHoverMove = new Move();
+    private final Move dmIn = new Move(), dmFade = new Move(), dmOut = new Move();
     private float openness, tabHover, dmShown;
     private IcecoreSocial.Friend chat;
+    /** The chat window being drawn: the open chat, or the one sliding away after it closed. */
+    private IcecoreSocial.Friend dmFriend;
+    private long pickerAt;
+    /** When each message was first seen; those there when the chat loaded count as old (0). */
+    private final java.util.Map<Long, Long> bornAt = new java.util.HashMap<>();
+    private String seededFor = "";
     private int focus = NONE;
     private String search = "", addName = "", draft = "", gifQuery = "";
     private boolean adding;
@@ -90,7 +99,8 @@ public final class IcecoreFriendsOverlay {
 
     /** True while something moves, so the picture is painted every frame; otherwise a few times a second is enough. */
     public boolean busy() {
-        return open || chat != null || openness > 0.001F || dmShown > 0.001F || tabHover > 0.001F && tabHover < 0.999F || IcecoreSocial.recording;
+        long now = System.currentTimeMillis();
+        return open || chat != null || dmFriend != null || openness > 0.001F || panelMove.moving(now) || tabMove.moving(now) || tabHoverMove.moving(now) || IcecoreSocial.recording;
     }
 
     /** True while a text field has the keyboard. */
@@ -114,10 +124,11 @@ public final class IcecoreFriendsOverlay {
         float seconds = lastFrame == 0L ? 0.016F : Math.min(0.1F, (now - lastFrame) / 1000.0F);
         lastFrame = now;
         float ease = 1.0F - (float) Math.exp(-seconds * 16.0F);
-        openness += ((open ? 1.0F : 0.0F) - openness) * ease;
-        if (Math.abs(openness - (open ? 1.0F : 0.0F)) < 0.002F) openness = open ? 1.0F : 0.0F;
-        dmShown += ((chat != null ? 1.0F : 0.0F) - dmShown) * ease;
-        if (Math.abs(dmShown - (chat != null ? 1.0F : 0.0F)) < 0.002F) dmShown = chat != null ? 1.0F : 0.0F;
+        openness = panelMove.value(now);
+        if (!open && openness <= 0.0F) panelFade.jump(0.0F);
+        tabHover = tabHoverMove.value(now);
+        if (dmFriend != null && chat == null && !dmOut.moving(now)) dmFriend = null;
+        dmShown = dmFriend == null ? 0.0F : 1.0F;
         if (now - friendsAt > (open || chat != null ? 5000L : 20000L)) {
             friendsAt = now;
             IcecoreSocial.refreshFriends();
@@ -128,9 +139,17 @@ public final class IcecoreFriendsOverlay {
         }
         if (!armed.isEmpty() && now - armedAt > 3000L) armed = "";
         drawing = new ArrayList<>();
-        if (openness > 0.002F) drawPanel(now);
-        drawTab(ease);
-        if (dmShown > 0.002F && chat != null) drawChat(now);
+        if (openness > 0.0F) {
+            int before = drawing.size();
+            drawPanel(now);
+            if (!open) drawing.subList(before, drawing.size()).clear();
+        }
+        drawTab(now);
+        if (dmFriend != null) {
+            int before = drawing.size();
+            drawChat(now);
+            if (chat == null) drawing.subList(before, drawing.size()).clear();
+        }
         hits = drawing;
     }
 
@@ -178,6 +197,11 @@ public final class IcecoreFriendsOverlay {
 
     /** GLFW key codes: Escape 256, Enter 257/335, Backspace 259. */
     public boolean key(int code) {
+        return key(code, false);
+    }
+
+    /** A key with Ctrl (Cmd on a Mac) held or not; letters come as GLFW codes (A = 65). */
+    public boolean key(int code, boolean control) {
         if (code == 256) {
             if (picker != NO_PICKER) {
                 closePicker();
@@ -193,12 +217,35 @@ public final class IcecoreFriendsOverlay {
                 return true;
             }
             if (open) {
-                open = false;
+                setOpen(false);
+                IcecoreSocial.sound("panel", false);
                 return true;
             }
             return false;
         }
         if (focus == NONE) return false;
+        if (selected && selectedField != focus) selected = false;
+        if (control && (code >= 65 && code <= 90 || code == 259)) {
+            String value = field();
+            if (code == 65) {
+                selected = !value.isEmpty();
+                selectedField = focus;
+            } else if (code == 67 || code == 88) {
+                if (selected && !value.isEmpty()) {
+                    IcecoreClipboard.set(value);
+                    if (code == 88) edit("", false);
+                }
+            } else if (code == 86) {
+                String pasted = IcecoreClipboard.get().replace("\r", "").replace('\n', ' ').replace('\t', ' ');
+                StringBuilder clean = new StringBuilder();
+                for (int i = 0; i < pasted.length(); i++) if (pasted.charAt(i) >= 32 && pasted.charAt(i) != 127) clean.append(pasted.charAt(i));
+                String result = (selected ? "" : value) + clean;
+                edit(result.length() > limit() ? result.substring(0, limit()) : result, false);
+            } else if (code == 90) undo(true);
+            else if (code == 89) undo(false);
+            else if (code == 259) edit(selected ? "" : dropWord(value), false);
+            return true;
+        }
         if (code == 257 || code == 335) {
             if (focus == ADD) IcecoreSocial.add(addName);
             else if (focus == CHAT && chat != null) sendTyped();
@@ -210,7 +257,7 @@ public final class IcecoreFriendsOverlay {
             return true;
         }
         if (code == 259) {
-            setField(backspace(field()));
+            edit(selected ? "" : backspace(field()), true);
             return true;
         }
         // Other keys (letters, the menu key) belong to the text field while it is open.
@@ -219,10 +266,62 @@ public final class IcecoreFriendsOverlay {
 
     public boolean typed(char character) {
         if (focus == NONE || character < 32 || character == 127) return false;
-        String value = field();
-        int limit = focus == ADD ? 16 : focus == CHAT ? 500 : 100;
-        if (value.length() < limit) setField(value + character);
+        boolean replacing = selected && selectedField == focus;
+        String value = replacing ? "" : field();
+        if (value.length() < limit()) edit(value + character, !replacing);
         return true;
+    }
+
+    private int limit() {
+        return focus == ADD ? 16 : focus == CHAT ? 500 : 100;
+    }
+
+    // ---- Editing: Ctrl+A selects the whole field, Ctrl+Z / Ctrl+Y undo and redo ----------------------------------
+
+    private boolean selected;
+    private int selectedField = NONE;
+    private final java.util.Map<Integer, java.util.ArrayDeque<String>> undos = new java.util.HashMap<>(), redos = new java.util.HashMap<>();
+    private long editAt;
+    private int editField = NONE;
+
+    private java.util.ArrayDeque<String> stack(java.util.Map<Integer, java.util.ArrayDeque<String>> stacks) {
+        java.util.ArrayDeque<String> stack = stacks.get(focus);
+        if (stack == null) stacks.put(focus, stack = new java.util.ArrayDeque<>());
+        return stack;
+    }
+
+    /** Changes the focused field, remembering what it was; typing in one go is undone together. */
+    private void edit(String value, boolean typing) {
+        String old = field();
+        selected = false;
+        if (value.equals(old)) return;
+        long now = System.currentTimeMillis();
+        if (!typing || now - editAt > 900L || editField != focus || stack(undos).isEmpty()) {
+            java.util.ArrayDeque<String> undo = stack(undos);
+            undo.push(old);
+            while (undo.size() > 100) undo.removeLast();
+        }
+        editAt = typing ? now : 0L;
+        editField = focus;
+        stack(redos).clear();
+        setField(value);
+    }
+
+    private void undo(boolean back) {
+        java.util.ArrayDeque<String> from = stack(back ? undos : redos), to = stack(back ? redos : undos);
+        if (from.isEmpty()) return;
+        to.push(field());
+        setField(from.pop());
+        selected = false;
+        editAt = 0L;
+    }
+
+    /** Ctrl+Backspace: the last word and the spaces after it. */
+    private static String dropWord(String text) {
+        int end = text.length();
+        while (end > 0 && Character.isWhitespace(text.charAt(end - 1))) end--;
+        while (end > 0 && !Character.isWhitespace(text.charAt(end - 1))) end--;
+        return text.substring(0, end);
     }
 
     private String field() {
@@ -247,22 +346,24 @@ public final class IcecoreFriendsOverlay {
 
     // ---- The tab ----------------------------------------------------------------------------------------------------
 
-    private void drawTab(float ease) {
-        float right = 14.0F + 348.0F * smooth(openness);
+    private void drawTab(long now) {
+        float moved = tabMove.value(now);
+        float right = 14.0F + 348.0F * moved;
         float width = 26.0F + 4.0F * tabHover;
         float x = W - right - width, y = H / 2.0F - 33.0F, h = 66.0F;
         boolean over = over(x, y, width, h);
-        tabHover += ((over ? 1.0F : 0.0F) - tabHover) * ease;
+        // .friends-tab: width .18s ease, right .28s cubic-bezier(.2,.8,.2,1).
+        if (tabHoverMove.target() != (over ? 1.0F : 0.0F)) tabHoverMove.go(over ? 1.0F : 0.0F, now, 180, 0.25F, 0.1F, 0.25F, 1.0F);
         // Its shadow to the left, then glass over dark blue.
         for (int ring = 1; ring <= 4; ring++) layout.rect(x - ring * 2.0F, y + 2.0F - ring, width + ring * 2.0F, h + ring * 2.0F, 14.0F + ring * 2.0F, 0x0A000000);
-        layout.rect(x, y, width, h, 14.0F, mix(0xD90B1520, 0xE60B1520, tabHover));
+        layout.rect(x, y, width, h, 14.0F, mix(tone(0.03F, 0.08F, 0xD9), tone(0.03F, 0.08F, 0xE6), tabHover));
         IcecoreMenuTheme.gradientRect(layout.x(x), layout.y(y), layout.x(x + width), layout.y(y + h), layout.s(14.0F),
             mix(0x1CFFFFFF, see(ICE_DEEP, 0x4D), tabHover), 0x08FFFFFF, true);
         IcecoreMenuTheme.outline(layout.x(x), layout.y(y), layout.x(x + width), layout.y(y + h), layout.s(14.0F), layout.s(1.0F), 0x1FFFFFFF, 0x1FFFFFFF);
         layout.rect(x + 3.0F, y + 1.0F, width - 6.0F, 1.0F, 0.5F, 0x14FFFFFF);
         // The chevron points left, and right while the panel is open.
         int ink = mix(0xFFDFEFFF, 0xFFFFFFFF, tabHover);
-        float cx = x + width / 2.0F, cy = y + h / 2.0F, turn = 1.0F - 2.0F * smooth(openness);
+        float cx = x + width / 2.0F, cy = y + h / 2.0F, turn = 1.0F - 2.0F * moved;
         line(cx + 2.0F * turn, cy - 4.0F, cx - 2.0F * turn, cy, 1.4F, ink);
         line(cx - 2.0F * turn, cy, cx + 2.0F * turn, cy + 4.0F, 1.4F, ink);
         // How many are online, or red with the number of friend requests.
@@ -272,27 +373,25 @@ public final class IcecoreFriendsOverlay {
         String count = waiting > 0 ? String.valueOf(waiting) : online > 0 ? String.valueOf(online) : "";
         if (!count.isEmpty()) {
             float bw = Math.max(18.0F, layout.textWidth(count, 9.5F, IcecoreMenuTheme.FONT_SEMIBOLD) + 10.0F);
-            layout.rect(x - 7.0F, y - 7.0F, bw, 18.0F, 9.0F, 0xFF0B1520);
+            layout.rect(x - 7.0F, y - 7.0F, bw, 18.0F, 9.0F, tone(0.03F, 0.08F, 0xFF));
             layout.rect(x - 5.0F, y - 5.0F, bw - 4.0F, 14.0F, 7.0F, waiting > 0 ? DND : ONLINE);
             layout.centeredText(count, x - 7.0F + bw / 2.0F, y + 2.0F, 9.5F, IcecoreMenuTheme.FONT_SEMIBOLD, waiting > 0 ? 0xFFFFFFFF : 0xFF04130A);
         }
         drawing.add(new Hit(x - 7.0F, y - 7.0F, width + 7.0F, h + 7.0F, BLOCK));
         drawing.add(new Hit(x, y, width, h, () -> {
-            open = !open;
+            setOpen(!open);
             IcecoreSocial.sound("panel", open);
-            if (open) friendsAt = 0L;
-            else if (focus == SEARCH || focus == ADD) focus = NONE;
-            System.out.println("[ICECORE] Friends panel " + (open ? "opened" : "closed"));
         }));
     }
 
     // ---- The panel --------------------------------------------------------------------------------------------------
 
     private void drawPanel(long now) {
-        float shown = smooth(openness);
-        int alpha = (int) (255 * Math.min(1.0F, openness * 1.6F));
+        // .friends-panel: transform .3s cubic-bezier(.2,.8,.2,1), opacity .2s; it slides away without fading.
+        float shown = openness;
+        int alpha = (int) (255 * clamp(panelFade.value(System.currentTimeMillis()), 0.0F, 1.0F));
         float x = W - 14.0F - PANEL_W + (PANEL_W + 30.0F) * (1.0F - shown), y = 18.0F, h = H - 36.0F;
-        layout.rect(x, y, PANEL_W, h, 18.0F, alpha(0xF0090F17, alpha));
+        layout.rect(x, y, PANEL_W, h, 18.0F, alpha(tone(0.02F, 0.06F, 0xF0), alpha));
         IcecoreMenuTheme.gradientRect(layout.x(x), layout.y(y), layout.x(x + PANEL_W), layout.y(y + h * 0.5F), layout.s(18.0F), alpha(0x10FFFFFF, alpha), alpha(0x03FFFFFF, alpha), true);
         IcecoreMenuTheme.outline(layout.x(x), layout.y(y), layout.x(x + PANEL_W), layout.y(y + h), layout.s(18.0F), layout.s(1.0F), alpha(0x1AFFFFFF, alpha), alpha(0x1AFFFFFF, alpha));
         layout.rect(x + 8.0F, y + 1.0F, PANEL_W - 16.0F, 1.0F, 0.5F, alpha(0x14FFFFFF, alpha));
@@ -304,7 +403,10 @@ public final class IcecoreFriendsOverlay {
         for (IcecoreSocial.Friend friend : friends) if (friend.online) online++;
         layout.text("Friends", x + 18.0F, y + 28.5F, 19.0F, IcecoreMenuTheme.FONT_SEMIBOLD, alpha(INK_TEXT, alpha));
         if (IcecoreSocial.loaded) layout.text(online + " online", x + 18.0F, y + 48.0F, 10.5F, IcecoreMenuTheme.FONT_SEMIBOLD, alpha(GREEN_TEXT, alpha));
-        iconButton(x + PANEL_W - 16.0F - 30.0F, y + 21.0F, 0, alpha, () -> open = false, Glyph.CLOSE);
+        iconButton(x + PANEL_W - 16.0F - 30.0F, y + 21.0F, 0, alpha, () -> {
+            setOpen(false);
+            IcecoreSocial.sound("panel", false);
+        }, Glyph.CLOSE);
 
         // Search and "Add player".
         float tools = y + 68.6F;
@@ -341,7 +443,7 @@ public final class IcecoreFriendsOverlay {
             drawing.add(new Hit(x + 16.0F, rowY, inputW, 36.0F, () -> focus = ADD));
             float sendX = x + 16.0F + inputW + 6.0F;
             boolean busy = IcecoreSocial.adding;
-            layout.rect(sendX, rowY, sendW, 36.0F, 10.0F, alpha(mix(ICE_DEEP, 0xFF0B1520, 0.3F), busy ? alpha * 6 / 10 : alpha));
+            layout.rect(sendX, rowY, sendW, 36.0F, 10.0F, alpha(mix(ICE_DEEP, tone(0.03F, 0.08F, 0xFF), 0.3F), busy ? alpha * 6 / 10 : alpha));
             layout.centeredText("Send", sendX + sendW / 2.0F, rowY + 18.0F, 11.5F, IcecoreMenuTheme.FONT_SEMIBOLD, alpha(0xFFFFFFFF, alpha));
             drawing.add(new Hit(sendX, rowY, sendW, 36.0F, () -> IcecoreSocial.add(addName)));
             listTop = rowY + 36.0F + 2.0F;
@@ -459,7 +561,7 @@ public final class IcecoreFriendsOverlay {
         boolean offline = friend != null && !friend.online;
         int faded = offline ? alpha * 55 / 100 : alpha;
         face(uuid, name, left + 8.0F, y + 7.0F, 34.0F, 10.0F, faded);
-        if (friend != null) badge(friend, left + 8.0F + 34.0F + 4.0F - 14.0F, y + 7.0F + 34.0F + 4.0F - 14.0F, 14.0F, 0xFF0C121B, alpha);
+        if (friend != null) badge(friend, left + 8.0F + 34.0F + 4.0F - 14.0F, y + 7.0F + 34.0F + 4.0F - 14.0F, 14.0F, tone(0.03F, 0.06F, 0xFF), alpha);
         float textX = left + 8.0F + 34.0F + 11.0F, textW = width - 8.0F - 34.0F - 11.0F - 8.0F - (hover ? 104.0F : 70.0F);
         layout.text(layout.trim(name, textW, 12.5F, IcecoreMenuTheme.FONT_SEMIBOLD), textX, y + 7.0F + 1.0F + 7.8F, 12.5F, IcecoreMenuTheme.FONT_SEMIBOLD, alpha(INK_TEXT, faded));
         layout.text(layout.trim(line, textW, 10.5F, IcecoreMenuTheme.FONT_MEDIUM), textX, y + 7.0F + 1.0F + 15.6F + 2.0F + 6.8F, 10.5F, IcecoreMenuTheme.FONT_MEDIUM,
@@ -525,17 +627,54 @@ public final class IcecoreFriendsOverlay {
         if (chat == null || !chat.uuid.equals(friend.uuid)) {
             if (IcecoreSocial.recording) IcecoreSocial.stopVoice(true);
             chat = friend;
+            seededFor = "";
             chatScroll = chatSmooth = 0.0F;
             draft = "";
             picker = NO_PICKER;
             IcecoreSocial.openChat(friend.uuid);
         }
-        chatAt = System.currentTimeMillis();
+        long now = System.currentTimeMillis();
+        chatAt = now;
+        if (dmFriend == null || dmOut.target() > 0.0F) {
+            // .dm-window: opacity .2s, transform .28s cubic-bezier(.2,.9,.3,1.15) from translateY(16px) scale(.97).
+            dmIn.jump(0.0F);
+            dmIn.go(1.0F, now, 280, 0.2F, 0.9F, 0.3F, 1.15F);
+            dmFade.jump(dmFriend == null ? 0.0F : 1.0F);
+            dmFade.go(1.0F, now, 200, 0.0F, 0.0F, 1.0F, 1.0F);
+            dmOut.jump(0.0F);
+        }
+        dmFriend = chat;
+        // The launcher closes the friends panel when a chat opens.
+        if (open) {
+            setOpen(false);
+            IcecoreSocial.sound("panel", false);
+        }
         focus = CHAT;
+    }
+
+    private void setOpen(boolean value) {
+        if (open == value) return;
+        open = value;
+        long now = System.currentTimeMillis();
+        panelMove.go(open ? 1.0F : 0.0F, now, 300, 0.2F, 0.8F, 0.2F, 1.0F);
+        tabMove.go(open ? 1.0F : 0.0F, now, 280, 0.2F, 0.8F, 0.2F, 1.0F);
+        if (open) {
+            panelFade.go(1.0F, now, 200, 0.0F, 0.0F, 1.0F, 1.0F);
+            friendsAt = 0L;
+        } else {
+            panelFade.jump(panelFade.value(now));
+            if (focus == SEARCH || focus == ADD) focus = NONE;
+        }
+        System.out.println("[ICECORE] Friends panel " + (open ? "opened" : "closed"));
     }
 
     private void closeChat() {
         if (IcecoreSocial.recording) IcecoreSocial.stopVoice(true);
+        if (chat != null) {
+            // Slides down out of the corner instead of fading.
+            dmOut.jump(0.0F);
+            dmOut.go(1.0F, System.currentTimeMillis(), 300, 0.2F, 0.8F, 0.2F, 1.0F);
+        }
         chat = null;
         picker = NO_PICKER;
         if (focus == CHAT || focus == GIF_SEARCH) focus = NONE;
@@ -548,8 +687,12 @@ public final class IcecoreFriendsOverlay {
 
     /** The friend as the list has them now (their status changes while the chat is open). */
     private IcecoreSocial.Friend current() {
-        for (IcecoreSocial.Friend friend : IcecoreSocial.friends) if (friend.uuid.equals(chat.uuid)) return chat = friend;
-        return chat;
+        for (IcecoreSocial.Friend friend : IcecoreSocial.friends) {
+            if (!friend.uuid.equals(dmFriend.uuid)) continue;
+            if (chat != null) chat = friend;
+            return dmFriend = friend;
+        }
+        return dmFriend;
     }
 
     private float dmHeight() {
@@ -563,12 +706,29 @@ public final class IcecoreFriendsOverlay {
 
     private void drawChat(long now) {
         final IcecoreSocial.Friend friend = current();
-        float shown = dmShown;
-        int alpha = (int) (255 * shown);
+        float in = dmIn.value(now), out = dmOut.value(now);
+        int alpha = (int) (255 * clamp(dmFade.value(now), 0.0F, 1.0F));
         float h = dmHeight();
-        float x = W - 22.0F - DM_W, y = H - 22.0F - h + 16.0F * (1.0F - shown);
+        float x = W - 22.0F - DM_W, y = H - 22.0F - h + 16.0F * (1.0F - in) + (h + 60.0F) * out;
+        float grow = 0.97F + 0.03F * in;
+        IcecoreMenuTheme.push();
+        if (grow != 1.0F) {
+            // transform-origin: bottom right.
+            float ox = layout.x(x + DM_W), oy = layout.y(y + h);
+            IcecoreMenuTheme.translate(ox, oy);
+            IcecoreMenuTheme.scale(grow, grow);
+            IcecoreMenuTheme.translate(-ox, -oy);
+        }
+        try {
+            drawChatAt(friend, x, y, h, alpha, now);
+        } finally {
+            IcecoreMenuTheme.pop();
+        }
+    }
+
+    private void drawChatAt(final IcecoreSocial.Friend friend, float x, float y, float h, int alpha, long now) {
         for (int ring = 1; ring <= 5; ring++) layout.rect(x - ring * 3.0F, y + 6.0F - ring * 2.0F + ring * 2.0F, DM_W + ring * 6.0F, h + ring * 4.0F, 18.0F + ring * 3.0F, alpha(0x14000000, alpha));
-        IcecoreMenuTheme.gradientRect(layout.x(x), layout.y(y), layout.x(x + DM_W), layout.y(y + h), layout.s(18.0F), alpha(0xFF172333, alpha), alpha(0xFF0A1118, alpha), true);
+        IcecoreMenuTheme.gradientRect(layout.x(x), layout.y(y), layout.x(x + DM_W), layout.y(y + h), layout.s(18.0F), alpha(tone(0.08F, 0.10F, 0xFF), alpha), alpha(tone(0.02F, 0.06F, 0xFF), alpha), true);
         IcecoreMenuTheme.outline(layout.x(x), layout.y(y), layout.x(x + DM_W), layout.y(y + h), layout.s(18.0F), layout.s(1.0F), alpha(0x1CFFFFFF, alpha), alpha(0x1CFFFFFF, alpha));
         layout.rect(x + 8.0F, y + 1.0F, DM_W - 16.0F, 1.0F, 0.5F, alpha(0x14FFFFFF, alpha));
         drawing.add(new Hit(x, y, DM_W, h, BLOCK));
@@ -576,7 +736,7 @@ public final class IcecoreFriendsOverlay {
 
         // Head: face, name, "Direct messages", close.
         face(friend.uuid, friend.name, inX + 4.0F, inY + 2.0F, 38.0F, 10.0F, alpha);
-        badge(friend, inX + 4.0F + 38.0F - 10.0F, inY + 2.0F + 38.0F - 10.0F, 13.0F, 0xFF101A26, alpha);
+        badge(friend, inX + 4.0F + 38.0F - 10.0F, inY + 2.0F + 38.0F - 10.0F, 13.0F, tone(0.05F, 0.08F, 0xFF), alpha);
         float whoX = inX + 4.0F + 38.0F + 11.0F;
         layout.text(layout.trim(friend.name, inW - 140.0F, 14.0F, IcecoreMenuTheme.FONT_SEMIBOLD), whoX, inY + 2.0F + 12.0F, 14.0F, IcecoreMenuTheme.FONT_SEMIBOLD, alpha(0xFFFFFFFF, alpha));
         String sub = friend.online && (!friend.playing.isEmpty() || !friend.hosting.isEmpty()) ? describe(friend) : "Direct messages";
@@ -610,8 +770,24 @@ public final class IcecoreFriendsOverlay {
             layout.rect(inX + (inW - nw) / 2.0F, ny, nw, 26.0F, 13.0F, alpha(0xE6000000, (int) (alpha * fade)));
             layout.centeredText(layout.trim(note, nw - 20.0F, 11.0F, IcecoreMenuTheme.FONT_MEDIUM), inX + inW / 2.0F, ny + 13.0F, 11.0F, IcecoreMenuTheme.FONT_MEDIUM, alpha(0xFFFFFFFF, (int) (alpha * fade)));
         }
-        if (picker == EMOJI) drawEmojiPicker(inX + inW - DM_W + 0.0F, composerTop - 10.0F - 430.0F, alpha);
-        else if (picker == GIFS) drawGifPicker(friend, inX + inW - DM_W + 0.0F, composerTop - 10.0F - 430.0F, alpha, now);
+        if (picker != NO_PICKER && chat != null) {
+            // .gif-picker: opacity .16s, transform .2s cubic-bezier(.2,.9,.3,1.15) from translateY(8px) scale(.97).
+            long age = now - pickerAt;
+            float rise = bezier(0.2F, 0.9F, 0.3F, 1.15F, clamp(age / 200.0F, 0.0F, 1.0F));
+            int pickerAlpha = (int) (alpha * clamp(age / 160.0F, 0.0F, 1.0F));
+            float px = inX + inW - DM_W, py = composerTop - 10.0F - 430.0F + 8.0F * (1.0F - rise), grow = 0.97F + 0.03F * rise;
+            IcecoreMenuTheme.push();
+            float ox = layout.x(inX + inW), oy = layout.y(composerTop - 10.0F);
+            IcecoreMenuTheme.translate(ox, oy);
+            IcecoreMenuTheme.scale(grow, grow);
+            IcecoreMenuTheme.translate(-ox, -oy);
+            try {
+                if (picker == EMOJI) drawEmojiPicker(px, py, pickerAlpha);
+                else drawGifPicker(friend, px, py, pickerAlpha, now);
+            } finally {
+                IcecoreMenuTheme.pop();
+            }
+        }
     }
 
     private static final class Laid {
@@ -642,6 +818,13 @@ public final class IcecoreFriendsOverlay {
             } else layout.centeredText("Loading…", x + w / 2.0F, cy + 20.0F, 12.0F, IcecoreMenuTheme.FONT_MEDIUM, alpha(MUTED_TEXT, alpha));
             return;
         }
+        // New messages come in like the launcher's chat-in: up 8px and in, .32s cubic-bezier(.2,.9,.3,1.15).
+        boolean seed = IcecoreSocial.chatLoaded && !seededFor.equals(IcecoreSocial.chatWith);
+        if (seed) seededFor = IcecoreSocial.chatWith;
+        for (IcecoreSocial.Message message : messages) {
+            if (seed) bornAt.put(message.id, 0L);
+            else if (!bornAt.containsKey(message.id)) bornAt.put(message.id, seededFor.isEmpty() ? 0L : now);
+        }
         float otherMax = (w - 8.0F - 38.0F) * 0.8F, mineMax = (w - 8.0F) * 0.8F;
         List<Laid> laid = new ArrayList<>();
         float total = 0.0F;
@@ -671,7 +854,11 @@ public final class IcecoreFriendsOverlay {
             Laid item = laid.get(index);
             float start = end - item.height;
             if (end < top - 60.0F) break;
-            if (start < bottom + 10.0F) paintMessage(friend, item, index + 1 < laid.size() && laid.get(index + 1).grouped, x, start, w, top, bottom, alpha, now);
+            if (start < bottom + 10.0F) {
+                Long born = bornAt.get(item.message.id);
+                float fresh = born == null || born == 0L ? 1.0F : bezier(0.2F, 0.9F, 0.3F, 1.15F, clamp((now - born) / 320.0F, 0.0F, 1.0F));
+                paintMessage(friend, item, index + 1 < laid.size() && laid.get(index + 1).grouped, x, start + 8.0F * (1.0F - fresh), w, top, bottom, (int) (alpha * clamp(fresh, 0.0F, 1.0F)), now);
+            }
             end = start;
         }
         clipPop();
@@ -714,8 +901,8 @@ public final class IcecoreFriendsOverlay {
                 IcecoreMenuTheme.gradientRect(layout.x(bx), layout.y(y), layout.x(bx + bw), layout.y(y + bh), 0.0F, alpha(ICE_LIGHT, alpha), alpha(ICE_DEEP, alpha), false);
                 if (graphics != null) graphics.setClip(before);
                 IcecoreMenuTheme.pop();
-            } else IcecoreMenuTheme.roundedRect(layout.x(bx), layout.y(y), layout.x(bx + bw), layout.y(y + bh), layout.s(topLeft), layout.s(topRight), layout.s(18.0F), layout.s(18.0F), alpha(0xFF2A3545, alpha));
-            for (int row = 0; row < item.lines.size(); row++) drawLine(item.lines.get(row), bx + 12.0F, y + 7.0F + BUBBLE_LINE * row + BUBBLE_LINE / 2.0F, message.mine ? 0xFF04131C : 0xFFEEF3F8, alpha);
+            } else IcecoreMenuTheme.roundedRect(layout.x(bx), layout.y(y), layout.x(bx + bw), layout.y(y + bh), layout.s(topLeft), layout.s(topRight), layout.s(18.0F), layout.s(18.0F), alpha(tone(0.15F, 0.10F, 0xFF), alpha));
+            for (int row = 0; row < item.lines.size(); row++) drawLine(item.lines.get(row), bx + 12.0F, y + 7.0F + BUBBLE_LINE * row + BUBBLE_LINE / 2.0F, message.mine ? INK : 0xFFEEF3F8, alpha);
             y += bh + 4.0F;
         }
         if (!message.gif.isEmpty()) {
@@ -760,8 +947,8 @@ public final class IcecoreFriendsOverlay {
         boolean playing = url.equals(IcecoreSocial.playingVoice) && now - IcecoreSocial.playingSince < seconds * 1000L + 400L;
         boolean hover = over(x, y, w, 36.0F);
         if (message.mine) IcecoreMenuTheme.gradientRect(layout.x(x), layout.y(y), layout.x(x + w), layout.y(y + 36.0F), layout.s(18.0F), alpha(ICE_LIGHT, alpha), alpha(ICE_DEEP, alpha), false);
-        else layout.rect(x, y, w, 36.0F, 18.0F, alpha(hover ? 0xFF334052 : 0xFF2A3545, alpha));
-        int ink = message.mine ? 0xFF04131C : 0xFFEEF3F8;
+        else layout.rect(x, y, w, 36.0F, 18.0F, alpha(hover ? tone(0.19F, 0.11F, 0xFF) : tone(0.15F, 0.10F, 0xFF), alpha));
+        int ink = message.mine ? INK : 0xFFEEF3F8;
         IcecoreMenuTheme.circle(layout.x(x + 18.0F), layout.y(y + 18.0F), layout.s(13.0F), alpha(message.mine ? 0x2A000000 : 0x1FFFFFFF, alpha));
         if (playing) {
             layout.rect(x + 13.5F, y + 12.5F, 3.2F, 11.0F, 1.0F, alpha(ink, alpha));
@@ -792,7 +979,7 @@ public final class IcecoreFriendsOverlay {
 
     private void drawComposer(final IcecoreSocial.Friend friend, float x, float y, float w, int alpha, long now) {
         boolean focused = focus == CHAT;
-        layout.rect(x, y, w, 48.0F, 14.0F, alpha(0xCC0A1018, alpha));
+        layout.rect(x, y, w, 48.0F, 14.0F, alpha(tone(0.02F, 0.06F, 0xCC), alpha));
         if (focused) IcecoreMenuTheme.outline(layout.x(x - 3.0F), layout.y(y - 3.0F), layout.x(x + w + 3.0F), layout.y(y + 51.0F), layout.s(17.0F), layout.s(3.0F), alpha(see(ICE_DEEP, 0x24), alpha), alpha(see(ICE_DEEP, 0x24), alpha));
         border(x, y, w, 48.0F, 14.0F, focused ? see(ICE_DEEP, 0x8C) : 0x1AFFFFFF, alpha);
         float cy = y + 24.0F;
@@ -819,6 +1006,7 @@ public final class IcecoreFriendsOverlay {
                     if (head.startsWith("\u0000") || head.length() <= 1) pieces.remove(0);
                     else pieces.set(0, head.substring(1));
                 }
+                if (focused && selected && selectedField == CHAT) layout.rect(inputX + 5.0F, cy - 9.5F, lineWidth(pieces) + 2.0F, 19.0F, 2.0F, alpha(see(ICE_DEEP, 0x66), alpha));
                 float end = drawLine(pieces, inputX + 6.0F, cy, 0xFFEDF6FF, alpha);
                 if (focused && now % 1000L < 520L) layout.rect(end + 1.0F, cy - 8.0F, 1.0F, 16.0F, 0.0F, alpha(0xFFEDF6FF, alpha));
             }
@@ -834,6 +1022,7 @@ public final class IcecoreFriendsOverlay {
         });
         toolButton(emojiX, cy - 18.0F, 36.0F, picker == EMOJI, alpha, Glyph.SMILE, null, () -> {
             picker = picker == EMOJI ? NO_PICKER : EMOJI;
+            pickerAt = System.currentTimeMillis();
             pickerScroll = 0.0F;
             if (focus == GIF_SEARCH) focus = CHAT;
             IcecoreSocial.loadEmojiList();
@@ -844,6 +1033,7 @@ public final class IcecoreFriendsOverlay {
                 return;
             }
             picker = GIFS;
+            pickerAt = System.currentTimeMillis();
             pickerScroll = 0.0F;
             focus = GIF_SEARCH;
             IcecoreSocial.searchGifs(gifQuery);
@@ -851,7 +1041,7 @@ public final class IcecoreFriendsOverlay {
         boolean overSend = over(sendX, cy - 18.0F, sendW, 36.0F);
         IcecoreMenuTheme.gradientRect(layout.x(sendX), layout.y(cy - 18.0F - (overSend ? 1.0F : 0.0F)), layout.x(sendX + sendW), layout.y(cy + 18.0F - (overSend ? 1.0F : 0.0F)), layout.s(10.0F),
             alpha(mix(ICE_LIGHT, 0xFFFFFFFF, overSend ? 0.08F : 0.0F), alpha), alpha(mix(ICE_DEEP, 0xFFFFFFFF, overSend ? 0.08F : 0.0F), alpha), false);
-        glyph(Glyph.SEND_RIGHT, sendX + sendW / 2.0F, cy - (overSend ? 1.0F : 0.0F), 17.0F, alpha(0xFF04131C, alpha));
+        glyph(Glyph.SEND_RIGHT, sendX + sendW / 2.0F, cy - (overSend ? 1.0F : 0.0F), 17.0F, alpha(INK, alpha));
         drawing.add(new Hit(sendX, cy - 18.0F, sendW, 36.0F, this::sendTyped));
     }
 
@@ -886,7 +1076,7 @@ public final class IcecoreFriendsOverlay {
         pickerX = x;
         pickerY = y;
         for (int ring = 1; ring <= 4; ring++) layout.rect(x - ring * 3.0F, y + 6.0F - ring, DM_W + ring * 6.0F, 430.0F + ring * 4.0F, 16.0F + ring * 3.0F, alpha(0x12000000, alpha));
-        IcecoreMenuTheme.gradientRect(layout.x(x), layout.y(y), layout.x(x + DM_W), layout.y(y + 430.0F), layout.s(16.0F), alpha(0xFF151F2C, alpha), alpha(0xFF0A1017, alpha), true);
+        IcecoreMenuTheme.gradientRect(layout.x(x), layout.y(y), layout.x(x + DM_W), layout.y(y + 430.0F), layout.s(16.0F), alpha(tone(0.07F, 0.09F, 0xFF), alpha), alpha(tone(0.02F, 0.06F, 0xFF), alpha), true);
         IcecoreMenuTheme.outline(layout.x(x), layout.y(y), layout.x(x + DM_W), layout.y(y + 430.0F), layout.s(16.0F), layout.s(1.0F), alpha(0x1CFFFFFF, alpha), alpha(0x1CFFFFFF, alpha));
         drawing.add(new Hit(x, y, DM_W, 430.0F, BLOCK));
         drawing.add(new Hit(x, y, DM_W, 430.0F, () -> { }));
@@ -1067,6 +1257,7 @@ public final class IcecoreFriendsOverlay {
         }
         String shown = value;
         while (shown.length() > 1 && layout.textWidth(shown, size, IcecoreMenuTheme.FONT_MEDIUM) > width) shown = shown.substring(1);
+        if (active && selected && selectedField == focus) layout.rect(x - 1.0F, centerY - size * 0.7F, layout.textWidth(shown, size, IcecoreMenuTheme.FONT_MEDIUM) + 2.0F, size * 1.4F, 2.0F, alpha(see(ICE_DEEP, 0x66), alpha));
         layout.text(shown, x, centerY, size, IcecoreMenuTheme.FONT_MEDIUM, alpha(INK_TEXT, alpha));
         if (active && now % 1000L < 520L) layout.rect(x + layout.textWidth(shown, size, IcecoreMenuTheme.FONT_MEDIUM) + 1.0F, centerY - size * 0.62F, 1.0F, size * 1.24F, 0.0F, alpha(INK_TEXT, alpha));
     }
@@ -1180,6 +1371,66 @@ public final class IcecoreFriendsOverlay {
 
     private static float clamp(float value, float low, float high) {
         return Math.max(low, Math.min(high, value));
+    }
+
+    /** A colour of the game's theme (see IcecoreLook): its window colour, lifted towards white and tinted with the accent. */
+    private static int tone(float light, float tint, int alpha) {
+        return see(mix(mix(WINDOW_LOW | 0xFF000000, 0xFFFFFFFF, light), ICE_DEEP, tint), alpha);
+    }
+
+    /** CSS cubic-bezier(x1, y1, x2, y2) at time t from 0 to 1. */
+    static float bezier(float x1, float y1, float x2, float y2, float t) {
+        if (t <= 0.0F) return 0.0F;
+        if (t >= 1.0F) return 1.0F;
+        float low = 0.0F, high = 1.0F, u = t;
+        for (int step = 0; step < 24; step++) {
+            u = (low + high) / 2.0F;
+            if (cubic(x1, x2, u) < t) low = u;
+            else high = u;
+        }
+        return cubic(y1, y2, u);
+    }
+
+    private static float cubic(float a, float b, float u) {
+        float v = 1.0F - u;
+        return 3.0F * a * u * v * v + 3.0F * b * u * u * v + u * u * u;
+    }
+
+    /** One CSS transition: from where it was to a target, over a time, along a cubic-bezier. */
+    private static final class Move {
+        private float from, to;
+        private long at;
+        private int ms;
+        private float x1, y1, x2 = 1.0F, y2 = 1.0F;
+
+        float value(long now) {
+            if (ms <= 0 || now - at >= ms) return to;
+            return from + (to - from) * bezier(x1, y1, x2, y2, Math.max(0.0F, (now - at) / (float) ms));
+        }
+
+        boolean moving(long now) {
+            return ms > 0 && now - at < ms;
+        }
+
+        float target() {
+            return to;
+        }
+
+        void go(float target, long now, int duration, float a, float b, float c, float d) {
+            from = value(now);
+            to = target;
+            at = now;
+            ms = duration;
+            x1 = a;
+            y1 = b;
+            x2 = c;
+            y2 = d;
+        }
+
+        void jump(float value) {
+            from = to = value;
+            ms = 0;
+        }
     }
 
     private static float smooth(float t) {

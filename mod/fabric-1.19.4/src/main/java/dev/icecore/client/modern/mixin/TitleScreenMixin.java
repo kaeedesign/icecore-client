@@ -38,7 +38,7 @@ public abstract class TitleScreenMixin extends Screen {
 
     @Override
     public boolean keyPressed(int key, int scanCode, int modifiers) {
-        return IcecoreFriendsOverlay.INSTANCE.key(key) || super.keyPressed(key, scanCode, modifiers);
+        return IcecoreFriendsOverlay.INSTANCE.key(key, (modifiers & 10) != 0) || super.keyPressed(key, scanCode, modifiers);
     }
 
     @Override
