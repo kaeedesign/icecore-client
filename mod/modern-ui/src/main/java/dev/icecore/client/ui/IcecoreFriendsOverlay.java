@@ -127,6 +127,8 @@ public final class IcecoreFriendsOverlay {
 
     public boolean click(double mouseGuiX, double mouseGuiY, int button) {
         float x = (float) (mouseGuiX / layout.scale), y = (float) (mouseGuiY / layout.scale);
+        // Clicks near the right edge go to the log, so a click that does nothing can be traced.
+        if (x > W - 430.0F) System.out.println("[ICECORE] Friends click at " + Math.round(x) + "," + Math.round(y) + " of " + Math.round(W) + "x" + Math.round(H) + ", " + hits.size() + " targets");
         if (button != 0) return inside(x, y);
         for (int index = hits.size() - 1; index >= 0; index--) {
             Hit hit = hits.get(index);
@@ -264,6 +266,7 @@ public final class IcecoreFriendsOverlay {
             open = !open;
             if (open) friendsAt = 0L;
             else if (focus == SEARCH || focus == ADD) focus = NONE;
+            System.out.println("[ICECORE] Friends panel " + (open ? "opened" : "closed"));
         }));
     }
 

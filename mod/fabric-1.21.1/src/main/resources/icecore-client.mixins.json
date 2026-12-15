@@ -6,6 +6,7 @@
   "refmap": "icecore-client-refmap.json",
   "client": [
     "PauseScreenMixin",
+    "TitleScreenMixin",
     "WindowMixin",
     "AbstractClientPlayerMixin",
     "CameraMixin",

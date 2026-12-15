@@ -20,6 +20,12 @@ public final class IcecoreFriendsLayer {
         surface.draw(graphics, left, 0.0F, surface.width / guiScale, surface.height / guiScale, 1.0F);
     }
 
+    /** The island on the main menu (see TitleScreenMixin). */
+    public static void island(GuiGraphicsExtractor graphics, int width, int height) {
+        float guiScale = (float) Minecraft.getInstance().getWindow().getGuiScale();
+        IcecoreHudLayer.menuIsland(width, height, guiScale, (surface, x, y, w, h) -> surface.draw(graphics, x, y, w, h, surface.opacity));
+    }
+
     private IcecoreFriendsLayer() {
     }
 }

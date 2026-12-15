@@ -53,6 +53,13 @@ public final class IcecoreHudLayer {
         island(width, height, guiScale, flat, blitter);
     }
 
+    /** The island on the main menu: the same pill as in the game, at the top in the middle. */
+    public static void menuIsland(int width, int height, float guiScale, Blitter blitter) {
+        musicBox = null;
+        dev.icecore.client.mods.IcecoreHud.occupied = new float[0][];
+        island(width, height, guiScale, false, blitter);
+    }
+
     /** How visible the music card is drawn now (the player list fades it). */
     private static float widgetFade = 1.0F;
     private static IcecoreSurface islandSurface;
